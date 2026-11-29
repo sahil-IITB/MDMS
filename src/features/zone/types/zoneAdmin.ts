@@ -15,6 +15,7 @@ export interface ZoneMeter {
     lastSync: string;
     monthlyUsage: number;
     installedOn: string;
+    tariffPlan: string;
 }
 
 export interface ZoneUser {
@@ -37,4 +38,81 @@ export interface ZoneAlert {
     severity: ZoneAlertSeverity;
     status: ZoneAlertStatus;
     createdAt: string;
+}
+
+export interface ZoneProfile {
+    id: string;
+    name: string;
+    code: string;
+    region: string;
+    administrator: string;
+    serviceAreas: string[];
+    syncInterval: string;
+    alertThreshold: string;
+    emailAlerts: boolean;
+    smsAlerts: boolean;
+    weeklyReport: boolean;
+    maintenanceWindow: string;
+}
+
+export interface ZoneSettingsDefaults {
+    id: string;
+    syncInterval: string;
+    alertThreshold: string;
+    emailAlerts: boolean;
+    smsAlerts: boolean;
+    weeklyReport: boolean;
+    maintenanceWindow: string;
+}
+
+export interface ZoneDashboardStats {
+    id: string;
+    totalMeters: number;
+    onlineMeters: number;
+    offlineMeters: number;
+    maintenanceMeters: number;
+    registeredConsumers: number;
+    activeServiceAreas: number;
+    monthlyEnergyMwh: number;
+    yearlyEnergyMwh: number;
+    weeklyEnergyMwh: number;
+    averageDailyUsageKwh: number;
+    peakDemandKw: number;
+    collectionRate: number;
+    onlineRate: number;
+    lastFleetSync: string;
+    metersNeedingReview: number;
+    highestCoverageArea: string;
+    highestCoveragePercent: number;
+    averageUsageChangePercent: number;
+    collectionRateChangePercent: number;
+}
+
+export interface ZoneConsumptionPoint {
+    label: string;
+    usage: number;
+    previous: number;
+}
+
+export interface ZoneAreaUsage {
+    id: string;
+    area: string;
+    usage: number;
+}
+
+export interface ZoneReport {
+    id: string;
+    title: string;
+    detail: string;
+    updatedAt: string;
+    kind: "consumption" | "meters" | "users";
+}
+
+export interface ZoneMeterReading {
+    id: string;
+    meterId: string;
+    day: string;
+    reading: number;
+    consumption: number;
+    signal: "Good" | "Fair" | "Poor";
 }
