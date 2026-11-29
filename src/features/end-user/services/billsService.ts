@@ -33,3 +33,26 @@ export function getUserPayments() {
         params: { userId: END_USER_ID, _sort: "-paymentDate" },
     });
 }
+
+export async function payBill(bill: Bill): Promise<Bill> {
+    const paymentResponse = await API.post<Payment>("/payments", {
+        userId: Number(END_USER_ID),
+        billId: bill.id,
+        billMonthLabel: bill.monthLabel,
+        paymentDate: new Date().toISOString(),
+        amount: bill.amount,
+        method: "UPI",
+        transactionId: `TXN-${Date.now()}`,
+        status: "Successful",
+    });
+
+    try {
+        const billResponse = await API.patch<Bill>(`/bills/${encodeURIComponent(bill.id)}`, {
+            status: "Paid",
+        });
+        return billResponse.data;
+    } catch (error) {
+        await API.delete(`/payments/${encodeURIComponent(paymentResponse.data.id)}`).catch(() => undefined);
+        throw error;
+    }
+}
