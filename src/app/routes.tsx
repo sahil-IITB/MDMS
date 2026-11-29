@@ -1,3 +1,4 @@
+import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../shared/layout/AppLayout/AppLayout";
 import Login from "../features/auth/pages/Login";
@@ -17,12 +18,48 @@ import { ZoneReports } from "../features/zone/pages/ZoneReports";
 import { ZoneAlerts } from "../features/zone/pages/ZoneAlerts";
 import { ZoneSettings } from "../features/zone/pages/ZoneSettings";
 
+const EnterpriseDashboardPage = lazy(
+    () => import("../features/enterprise/pages/EnterpriseDashboardPage"),
+);
+const ZoneManagementPage = lazy(
+    () => import("../features/enterprise/pages/ZoneManagementPage"),
+);
+const ZoneDetailsPage = lazy(
+    () => import("../features/enterprise/pages/ZoneDetailsPage"),
+);
+const MeterManagementPage = lazy(
+    () => import("../features/enterprise/pages/MeterManagementPage"),
+);
+const UserRoleManagementPage = lazy(
+    () => import("../features/enterprise/pages/UserRoleManagementPage"),
+);
+const ReportsAnalyticsPage = lazy(
+    () => import("../features/enterprise/pages/ReportsAnalyticsPage"),
+);
+const AlertsPage = lazy(
+    () => import("../features/enterprise/pages/AlertsPage"),
+);
+const AuditLogsPage = lazy(
+    () => import("../features/enterprise/pages/AuditLogsPage"),
+);
+const SettingsPage = lazy(
+    () => import("../features/enterprise/pages/SettingsPage"),
+);
+
 function PlaceholderPage({title}: {title:string}) {
     return (
         <div style={{padding : "24px"}}>
             <h1>{title}</h1>
             <p>Page is under development</p>
         </div>
+    );
+}
+
+function LazyPage({ Component }: { Component: ComponentType }) {
+    return (
+        <Suspense fallback={<div role="status">Loading Enterprise page...</div>}>
+            <Component />
+        </Suspense>
     );
 }
 
@@ -58,17 +95,47 @@ function AppRoutes() {
             </Route>
 
             {/* ================= ENTERPRISE MODULE ================= */}
+            <Route
+                path="/enterprise"
+                element={<Navigate to="/enterprise/dashboard" replace />}
+            />
             <Route element={<AppLayout />}>
-                <Route path="/enterprise" element={<Navigate to="/enterprise/dashboard" replace />} />
-                <Route path="/enterprise/dashboard" element={<PlaceholderPage title="Enterprise Dashboard" />} />
-                <Route path="/enterprise/zones" element={<PlaceholderPage title="Zone Management" />} />
-                <Route path="/enterprise/zones/:zoneId" element={<PlaceholderPage title="Zone Details" />} />
-                <Route path="/enterprise/meters" element={<PlaceholderPage title="Enterprise Meter Management" />} />
-                <Route path="/enterprise/users" element={<PlaceholderPage title="Enterprise User & Role Management" />} />
-                <Route path="/enterprise/reports" element={<PlaceholderPage title="Enterprise Reports & Analytics" />} />
-                <Route path="/enterprise/alerts" element={<PlaceholderPage title="Enterprise Alerts" />} />
-                <Route path="/enterprise/audit-logs" element={<PlaceholderPage title="Audit Logs" />} />
-                <Route path="/enterprise/settings" element={<PlaceholderPage title="Enterprise Settings & Configuration" />} />
+                <Route
+                    path="/enterprise/dashboard"
+                    element={<LazyPage Component={EnterpriseDashboardPage} />}
+                />
+                <Route
+                    path="/enterprise/zones"
+                    element={<LazyPage Component={ZoneManagementPage} />}
+                />
+                <Route
+                    path="/enterprise/zones/:zoneId"
+                    element={<LazyPage Component={ZoneDetailsPage} />}
+                />
+                <Route
+                    path="/enterprise/meters"
+                    element={<LazyPage Component={MeterManagementPage} />}
+                />
+                <Route
+                    path="/enterprise/users"
+                    element={<LazyPage Component={UserRoleManagementPage} />}
+                />
+                <Route
+                    path="/enterprise/reports"
+                    element={<LazyPage Component={ReportsAnalyticsPage} />}
+                />
+                <Route
+                    path="/enterprise/alerts"
+                    element={<LazyPage Component={AlertsPage} />}
+                />
+                <Route
+                    path="/enterprise/audit-logs"
+                    element={<LazyPage Component={AuditLogsPage} />}
+                />
+                <Route
+                    path="/enterprise/settings"
+                    element={<LazyPage Component={SettingsPage} />}
+                />
             </Route>
 
             {/* ================= DEFAULT ROUTES ================= */}

@@ -48,11 +48,11 @@ const zoneNavItems = [
 ];
 
 const enterpriseNavItems = [
-    { label: "Enterprise dashboard", path: "/enterprise/dashboard", icon: LayoutDashboard },
-    { label: "Zone management", path: "/enterprise/zones", icon: MapPinned },
-    { label: "Meter management", path: "/enterprise/meters", icon: Gauge },
-    { label: "User management", path: "/enterprise/users", icon: Users },
-    { label: "Reports & analytics", path: "/enterprise/reports", icon: BarChart3 },
+    { label: "Dashboard", path: "/enterprise/dashboard", icon: LayoutDashboard },
+    { label: "Zone Management", path: "/enterprise/zones", icon: MapPinned },
+    { label: "Meter Management", path: "/enterprise/meters", icon: Gauge },
+    { label: "User & Role Management", path: "/enterprise/users", icon: Users },
+    { label: "Reports & Analytics", path: "/enterprise/reports", icon: BarChart3 },
     { label: "Alerts", path: "/enterprise/alerts", icon: Bell },
     { label: "Audit logs", path: "/enterprise/audit-logs", icon: ClipboardList },
     { label: "Settings", path: "/enterprise/settings", icon: Settings },

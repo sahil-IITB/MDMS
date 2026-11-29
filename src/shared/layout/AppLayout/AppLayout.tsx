@@ -30,7 +30,7 @@ function AppLayout(){
           : "Consumer";
 
     return (
-        <div className={`app-layout app-layout--${theme}`}>
+        <div className={`app-layout app-layout--${theme}`} data-theme={theme}>
             <Sidebar />
 
             <div className="app-layout__main">
