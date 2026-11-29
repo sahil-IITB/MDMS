@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
-import { ChartCard } from "../../../shared/components/ChartCard";
+import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
 import { BarChartView } from "../../../shared/components/charts";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
-import { StatCard } from "../../../shared/components/StatCard";
+import { StatCard } from "../../../shared/components/StatCard/StatCard";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { getOpenCriticalAlertCount, getRecentCriticalAlerts } from "../services/alertService";
 import { getMeterCount } from "../services/meterService";

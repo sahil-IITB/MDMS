@@ -4,7 +4,7 @@ import Button from "../../../shared/components/Button/Button";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import Loader from "../../../shared/components/Loader/Loader";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
-import { StatCard } from "../../../shared/components/StatCard";
+import { StatCard } from "../../../shared/components/StatCard/StatCard";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { EnterpriseMetersTable } from "../components/EnterpriseMetersTable";
 import { UsersTable } from "../components/UsersTable";
