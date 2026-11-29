@@ -1,1125 +1,1157 @@
 {
-    "users": [
-        {
-            "id": "1",
-            "name": "Sowrabh",
-            "email": "sowrabh@gmail.com",
-            "role": "Admin"
-        },
-        {
-            "id": "2",
-            "name": "Rahul",
-            "email": "rahul@gmail.com",
-            "role": "User"
-        },
-        {
-            "id": "3",
-            "name": "Kiran",
-            "email": "kiran@gmail.com",
-            "role": "User"
-        }
-    ],
-    "dailyData": [
-        {
-            "id": "1",
-            "date": "2026-11-01",
-            "units": 12.5
-        },
-        {
-            "id": "2",
-            "date": "2026-11-02",
-            "units": 14.2
-        },
-        {
-            "id": "3",
-            "date": "2026-11-03",
-            "units": 11.8
-        }
-    ],
-    "weeklyData": [
-        {
-            "id": "1",
-            "week": "Week 1",
-            "units": 85.4
-        },
-        {
-            "id": "2",
-            "week": "Week 2",
-            "units": 92.1
-        }
-    ],
-    "monthlyData": [
-        {
-            "id": "1",
-            "month": "October",
-            "units": 370.6
-        },
-        {
-            "id": "2",
-            "month": "November",
-            "units": 348.9
-        }
-    ],
-    "zones": [
-        {
-            "id": "zone-mng-north",
-            "name": "Mangalore North",
-            "code": "KA-MNG-04",
-            "region": "Karnataka \u00b7 Coastal",
-            "administrator": "Sowmya Kini",
-            "serviceAreas": [
-                "Kadri Hills",
-                "Bejai",
-                "Urwa",
-                "Kottara Chowki",
-                "Derebail",
-                "Kulshekar",
-                "Ashok Nagar",
-                "Lalbagh",
-                "Bendoor",
-                "Falnir",
-                "Bondel",
-                "Kadri Kambla"
-            ],
-            "syncInterval": "15 minutes",
-            "alertThreshold": "20",
-            "emailAlerts": true,
-            "smsAlerts": false,
-            "weeklyReport": true,
-            "maintenanceWindow": "02:00\u201304:00"
-        }
-    ],
-    "zoneMeters": [
-        {
-            "id": "m-20418",
-            "meterNumber": "MNG-20418",
-            "customer": "Rahul Sharma",
-            "email": "rahul.sharma@email.com",
-            "address": "12, Kadri Hills, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 16743.2,
-            "lastSync": "Today, 10:42 AM",
-            "monthlyUsage": 348.9,
-            "installedOn": "2023-08-16",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20419",
-            "meterNumber": "MNG-20419",
-            "customer": "Ananya Rao",
-            "email": "ananya.rao@email.com",
-            "address": "8, Bejai Main Road, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 12538.6,
-            "lastSync": "Today, 10:35 AM",
-            "monthlyUsage": 292.4,
-            "installedOn": "2022-11-03",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20420",
-            "meterNumber": "MNG-20420",
-            "customer": "Vikram Hegde",
-            "email": "vikram.h@email.com",
-            "address": "41, Kottara Chowki, Mangalore",
-            "meterType": "Prepaid meter",
-            "status": "Offline",
-            "lastReading": 9872.1,
-            "lastSync": "Yesterday, 7:18 PM",
-            "monthlyUsage": 0,
-            "installedOn": "2021-04-29",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20421",
-            "meterNumber": "MNG-20421",
-            "customer": "Meera Pai",
-            "email": "meera.pai@email.com",
-            "address": "3, Urwa Market, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 22109.7,
-            "lastSync": "Today, 10:21 AM",
-            "monthlyUsage": 410.2,
-            "installedOn": "2024-01-11",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20422",
-            "meterNumber": "MNG-20422",
-            "customer": "Arjun Shetty",
-            "email": "arjun.s@email.com",
-            "address": "19, Derebail, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Maintenance",
-            "lastReading": 11084.3,
-            "lastSync": "Nov 26, 2:10 PM",
-            "monthlyUsage": 126.7,
-            "installedOn": "2020-09-07",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20423",
-            "meterNumber": "MNG-20423",
-            "customer": "Nisha D'Souza",
-            "email": "nisha.ds@email.com",
-            "address": "5, Kulshekar, Mangalore",
-            "meterType": "Prepaid meter",
-            "status": "Active",
-            "lastReading": 18326.9,
-            "lastSync": "Today, 9:57 AM",
-            "monthlyUsage": 305.1,
-            "installedOn": "2023-05-22",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20424",
-            "meterNumber": "MNG-20424",
-            "customer": "Kiran Bhat",
-            "email": "kiran.bhat@email.com",
-            "address": "27, Ashok Nagar, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 14520.4,
-            "lastSync": "Today, 9:46 AM",
-            "monthlyUsage": 267.8,
-            "installedOn": "2022-02-14",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20425",
-            "meterNumber": "MNG-20425",
-            "customer": "Priya Kamath",
-            "email": "priya.k@email.com",
-            "address": "14, Lalbagh, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Offline",
-            "lastReading": 7610.2,
-            "lastSync": "Nov 25, 8:32 PM",
-            "monthlyUsage": 0,
-            "installedOn": "2021-12-01",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20426",
-            "meterNumber": "MNG-20426",
-            "customer": "Devraj Alva",
-            "email": "devraj.alva@email.com",
-            "address": "6, Bendoor, Mangalore",
-            "meterType": "Prepaid meter",
-            "status": "Active",
-            "lastReading": 19882.8,
-            "lastSync": "Today, 9:31 AM",
-            "monthlyUsage": 382.6,
-            "installedOn": "2024-06-19",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20427",
-            "meterNumber": "MNG-20427",
-            "customer": "Sana Ahmed",
-            "email": "sana.ahmed@email.com",
-            "address": "33, Falnir, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 13240.1,
-            "lastSync": "Today, 9:18 AM",
-            "monthlyUsage": 318.5,
-            "installedOn": "2023-10-28",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20428",
-            "meterNumber": "MNG-20428",
-            "customer": "Rohan Nayak",
-            "email": "rohan.nayak@email.com",
-            "address": "2, Bondel, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Maintenance",
-            "lastReading": 9044.8,
-            "lastSync": "Nov 27, 4:05 PM",
-            "monthlyUsage": 88.4,
-            "installedOn": "2019-07-12",
-            "tariffPlan": "Residential \u00b7 Standard"
-        },
-        {
-            "id": "m-20429",
-            "meterNumber": "MNG-20429",
-            "customer": "Divya Prabhu",
-            "email": "divya.p@email.com",
-            "address": "17, Kadri Kambla, Mangalore",
-            "meterType": "Smart meter",
-            "status": "Active",
-            "lastReading": 17402.5,
-            "lastSync": "Today, 8:54 AM",
-            "monthlyUsage": 337.9,
-            "installedOn": "2022-05-30",
-            "tariffPlan": "Residential \u00b7 Standard"
-        }
-    ],
-    "zoneUsers": [
-        {
-            "id": "zu-01",
-            "name": "Sowmya Kini",
-            "email": "sowmya.kini@mdms.in",
-            "phone": "+91 98450 22011",
-            "role": "Zone Admin",
-            "status": "Active",
-            "lastActive": "Today, 10:36 AM",
-            "joinedOn": "2024-02-12"
-        },
-        {
-            "id": "zu-02",
-            "name": "Naveen Kumar",
-            "email": "naveen.kumar@mdms.in",
-            "phone": "+91 98450 22012",
-            "role": "Field Operator",
-            "status": "Active",
-            "lastActive": "Today, 9:55 AM",
-            "joinedOn": "2024-03-05"
-        },
-        {
-            "id": "zu-03",
-            "name": "Fatima Lobo",
-            "email": "fatima.lobo@mdms.in",
-            "phone": "+91 98450 22013",
-            "role": "Customer Support",
-            "status": "Active",
-            "lastActive": "Today, 9:12 AM",
-            "joinedOn": "2024-04-18"
-        },
-        {
-            "id": "zu-04",
-            "name": "Prakash Shetty",
-            "email": "prakash.shetty@mdms.in",
-            "phone": "+91 98450 22014",
-            "role": "Field Operator",
-            "status": "Invited",
-            "lastActive": "Invite pending",
-            "joinedOn": "2024-11-20"
-        },
-        {
-            "id": "zu-05",
-            "name": "Asha D'Mello",
-            "email": "asha.dmello@mdms.in",
-            "phone": "+91 98450 22015",
-            "role": "Customer Support",
-            "status": "Active",
-            "lastActive": "Yesterday, 5:42 PM",
-            "joinedOn": "2024-06-09"
-        },
-        {
-            "id": "zu-06",
-            "name": "Harish Poojary",
-            "email": "harish.p@mdms.in",
-            "phone": "+91 98450 22016",
-            "role": "Field Operator",
-            "status": "Suspended",
-            "lastActive": "Nov 22, 11:08 AM",
-            "joinedOn": "2023-11-01"
-        },
-        {
-            "id": "zu-07",
-            "name": "Sanjana Rao",
-            "email": "sanjana.rao@mdms.in",
-            "phone": "+91 98450 22017",
-            "role": "Customer Support",
-            "status": "Active",
-            "lastActive": "Today, 8:48 AM",
-            "joinedOn": "2024-08-27"
-        }
-    ],
-    "zoneAlerts": [
-        {
-            "id": "za-01",
-            "title": "Unexpected consumption spike",
-            "detail": "Usage is 42% above the customer's 30-day average.",
-            "meterNumber": "MNG-20421",
-            "location": "Urwa Market",
-            "severity": "Critical",
-            "status": "Open",
-            "createdAt": "Today, 10:12 AM"
-        },
-        {
-            "id": "za-02",
-            "title": "Meter stopped reporting",
-            "detail": "No reading has been received for more than 16 hours.",
-            "meterNumber": "MNG-20420",
-            "location": "Kottara Chowki",
-            "severity": "Warning",
-            "status": "Open",
-            "createdAt": "Today, 9:44 AM"
-        },
-        {
-            "id": "za-03",
-            "title": "Repeated connection drops",
-            "detail": "The device has disconnected 8 times in the last 24 hours.",
-            "meterNumber": "MNG-20425",
-            "location": "Lalbagh",
-            "severity": "Warning",
-            "status": "Acknowledged",
-            "createdAt": "Yesterday, 8:32 PM"
-        },
-        {
-            "id": "za-04",
-            "title": "Voltage outside safe range",
-            "detail": "Voltage fell below the configured 210 V threshold.",
-            "meterNumber": "MNG-20428",
-            "location": "Bondel",
-            "severity": "Critical",
-            "status": "Open",
-            "createdAt": "Yesterday, 4:07 PM"
-        },
-        {
-            "id": "za-05",
-            "title": "Scheduled maintenance reminder",
-            "detail": "Preventive inspection is due within the next 7 days.",
-            "meterNumber": "MNG-20422",
-            "location": "Derebail",
-            "severity": "Info",
-            "status": "Resolved",
-            "createdAt": "Nov 26, 2:10 PM"
-        },
-        {
-            "id": "za-06",
-            "title": "High evening demand",
-            "detail": "Zone peak demand reached 91% of its configured limit.",
-            "meterNumber": "Zone wide",
-            "location": "Mangalore North",
-            "severity": "Warning",
-            "status": "Acknowledged",
-            "createdAt": "Nov 25, 7:48 PM"
-        }
-    ],
-    "zoneMonthlyConsumption": [
-        {
-            "label": "Jun",
-            "usage": 18.4,
-            "previous": 17.2
-        },
-        {
-            "label": "Jul",
-            "usage": 20.1,
-            "previous": 18.8
-        },
-        {
-            "label": "Aug",
-            "usage": 19.2,
-            "previous": 19.6
-        },
-        {
-            "label": "Sep",
-            "usage": 21.8,
-            "previous": 20.4
-        },
-        {
-            "label": "Oct",
-            "usage": 22.6,
-            "previous": 21.1
-        },
-        {
-            "label": "Nov",
-            "usage": 24.3,
-            "previous": 22.7
-        }
-    ],
-    "zoneHourlyDemand": [
-        {
-            "label": "00",
-            "usage": 18
-        },
-        {
-            "label": "02",
-            "usage": 12
-        },
-        {
-            "label": "04",
-            "usage": 9
-        },
-        {
-            "label": "06",
-            "usage": 16
-        },
-        {
-            "label": "08",
-            "usage": 39
-        },
-        {
-            "label": "10",
-            "usage": 52
-        },
-        {
-            "label": "12",
-            "usage": 48
-        },
-        {
-            "label": "14",
-            "usage": 44
-        },
-        {
-            "label": "16",
-            "usage": 61
-        },
-        {
-            "label": "18",
-            "usage": 88
-        },
-        {
-            "label": "20",
-            "usage": 96
-        },
-        {
-            "label": "22",
-            "usage": 63
-        }
-    ],
-    "zoneReports": [
-        {
-            "id": "zr-01",
-            "title": "Monthly energy and billing summary",
-            "detail": "Usage, billing, and collection performance",
-            "updatedAt": "Updated today",
-            "kind": "consumption"
-        },
-        {
-            "id": "zr-02",
-            "title": "Meter health and connectivity",
-            "detail": "Offline devices, signal health, and sync history",
-            "updatedAt": "Updated today",
-            "kind": "meters"
-        },
-        {
-            "id": "zr-03",
-            "title": "Consumer enrollment",
-            "detail": "New registrations and account status",
-            "updatedAt": "Updated yesterday",
-            "kind": "users"
-        }
-    ],
-    "zoneAreaUsage": [
-        {
-            "id": "area-kadri",
-            "area": "Kadri",
-            "usage": 5.2
-        },
-        {
-            "id": "area-bejai",
-            "area": "Bejai",
-            "usage": 4.7
-        },
-        {
-            "id": "area-urwa",
-            "area": "Urwa",
-            "usage": 3.8
-        },
-        {
-            "id": "area-kottara",
-            "area": "Kottara",
-            "usage": 3.4
-        },
-        {
-            "id": "area-derebail",
-            "area": "Derebail",
-            "usage": 2.9
-        },
-        {
-            "id": "area-other",
-            "area": "Other",
-            "usage": 4.3
-        }
-    ],
-    "zoneDashboardStats": [
-        {
-            "id": "zone-mng-north",
-            "totalMeters": 2846,
-            "onlineMeters": 2703,
-            "registeredConsumers": 2412,
-            "activeServiceAreas": 12,
-            "monthlyEnergyMwh": 24320,
-            "yearlyEnergyMwh": 241902,
-            "weeklyEnergyMwh": 4218,
-            "averageDailyUsageKwh": 786,
-            "peakDemandKw": 1842,
-            "collectionRate": 96.4,
-            "onlineRate": 95,
-            "lastFleetSync": "Today at 10:45 AM",
-            "metersNeedingReview": 143,
-            "highestCoverageArea": "Kadri Hills",
-            "highestCoveragePercent": 99.2,
-            "averageUsageChangePercent": 7.1,
-            "collectionRateChangePercent": 1.2,
-            "maintenanceMeters": 45,
-            "offlineMeters": 98
-        }
-    ],
-    "zoneWeeklyConsumption": [
-        {
-            "label": "Mon",
-            "usage": 13.8,
-            "previous": 12.4
-        },
-        {
-            "label": "Tue",
-            "usage": 14.4,
-            "previous": 13.7
-        },
-        {
-            "label": "Wed",
-            "usage": 12.9,
-            "previous": 14.1
-        },
-        {
-            "label": "Thu",
-            "usage": 14.8,
-            "previous": 13.2
-        },
-        {
-            "label": "Fri",
-            "usage": 15.2,
-            "previous": 14.6
-        },
-        {
-            "label": "Sat",
-            "usage": 17.1,
-            "previous": 16.8
-        },
-        {
-            "label": "Sun",
-            "usage": 15.6,
-            "previous": 15.1
-        }
-    ],
-    "zoneYearlyConsumption": [
-        {
-            "label": "Jun",
-            "usage": 18.4,
-            "previous": 17.2
-        },
-        {
-            "label": "Jul",
-            "usage": 20.1,
-            "previous": 18.8
-        },
-        {
-            "label": "Aug",
-            "usage": 19.2,
-            "previous": 19.6
-        },
-        {
-            "label": "Sep",
-            "usage": 21.8,
-            "previous": 20.4
-        },
-        {
-            "label": "Oct",
-            "usage": 22.6,
-            "previous": 21.1
-        },
-        {
-            "label": "Nov",
-            "usage": 24.3,
-            "previous": 22.7
-        }
-    ],
-    "zoneMeterReadings": [
-        {
-            "id": "m-20418-reading-1",
-            "meterId": "m-20418",
-            "day": "2026-11-28",
-            "reading": 16743.2,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20418-reading-2",
-            "meterId": "m-20418",
-            "day": "2026-11-27",
-            "reading": 16728.2,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20418-reading-3",
-            "meterId": "m-20418",
-            "day": "2026-11-26",
-            "reading": 16713.9,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20418-reading-4",
-            "meterId": "m-20418",
-            "day": "2026-11-25",
-            "reading": 16700.1,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20418-reading-5",
-            "meterId": "m-20418",
-            "day": "2026-11-24",
-            "reading": 16683.9,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20419-reading-1",
-            "meterId": "m-20419",
-            "day": "2026-11-28",
-            "reading": 12538.6,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20419-reading-2",
-            "meterId": "m-20419",
-            "day": "2026-11-27",
-            "reading": 12523.6,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20419-reading-3",
-            "meterId": "m-20419",
-            "day": "2026-11-26",
-            "reading": 12509.3,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20419-reading-4",
-            "meterId": "m-20419",
-            "day": "2026-11-25",
-            "reading": 12495.5,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20419-reading-5",
-            "meterId": "m-20419",
-            "day": "2026-11-24",
-            "reading": 12479.3,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20420-reading-1",
-            "meterId": "m-20420",
-            "day": "2026-11-28",
-            "reading": 9872.1,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20420-reading-2",
-            "meterId": "m-20420",
-            "day": "2026-11-27",
-            "reading": 9857.1,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20420-reading-3",
-            "meterId": "m-20420",
-            "day": "2026-11-26",
-            "reading": 9842.8,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20420-reading-4",
-            "meterId": "m-20420",
-            "day": "2026-11-25",
-            "reading": 9829.0,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20420-reading-5",
-            "meterId": "m-20420",
-            "day": "2026-11-24",
-            "reading": 9812.8,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20421-reading-1",
-            "meterId": "m-20421",
-            "day": "2026-11-28",
-            "reading": 22109.7,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20421-reading-2",
-            "meterId": "m-20421",
-            "day": "2026-11-27",
-            "reading": 22094.7,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20421-reading-3",
-            "meterId": "m-20421",
-            "day": "2026-11-26",
-            "reading": 22080.4,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20421-reading-4",
-            "meterId": "m-20421",
-            "day": "2026-11-25",
-            "reading": 22066.6,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20421-reading-5",
-            "meterId": "m-20421",
-            "day": "2026-11-24",
-            "reading": 22050.4,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20422-reading-1",
-            "meterId": "m-20422",
-            "day": "2026-11-28",
-            "reading": 11084.3,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20422-reading-2",
-            "meterId": "m-20422",
-            "day": "2026-11-27",
-            "reading": 11069.3,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20422-reading-3",
-            "meterId": "m-20422",
-            "day": "2026-11-26",
-            "reading": 11055.0,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20422-reading-4",
-            "meterId": "m-20422",
-            "day": "2026-11-25",
-            "reading": 11041.2,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20422-reading-5",
-            "meterId": "m-20422",
-            "day": "2026-11-24",
-            "reading": 11025.0,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20423-reading-1",
-            "meterId": "m-20423",
-            "day": "2026-11-28",
-            "reading": 18326.9,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20423-reading-2",
-            "meterId": "m-20423",
-            "day": "2026-11-27",
-            "reading": 18311.9,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20423-reading-3",
-            "meterId": "m-20423",
-            "day": "2026-11-26",
-            "reading": 18297.6,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20423-reading-4",
-            "meterId": "m-20423",
-            "day": "2026-11-25",
-            "reading": 18283.8,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20423-reading-5",
-            "meterId": "m-20423",
-            "day": "2026-11-24",
-            "reading": 18267.6,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20424-reading-1",
-            "meterId": "m-20424",
-            "day": "2026-11-28",
-            "reading": 14520.4,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20424-reading-2",
-            "meterId": "m-20424",
-            "day": "2026-11-27",
-            "reading": 14505.4,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20424-reading-3",
-            "meterId": "m-20424",
-            "day": "2026-11-26",
-            "reading": 14491.1,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20424-reading-4",
-            "meterId": "m-20424",
-            "day": "2026-11-25",
-            "reading": 14477.3,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20424-reading-5",
-            "meterId": "m-20424",
-            "day": "2026-11-24",
-            "reading": 14461.1,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20425-reading-1",
-            "meterId": "m-20425",
-            "day": "2026-11-28",
-            "reading": 7610.2,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20425-reading-2",
-            "meterId": "m-20425",
-            "day": "2026-11-27",
-            "reading": 7595.2,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20425-reading-3",
-            "meterId": "m-20425",
-            "day": "2026-11-26",
-            "reading": 7580.9,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20425-reading-4",
-            "meterId": "m-20425",
-            "day": "2026-11-25",
-            "reading": 7567.1,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20425-reading-5",
-            "meterId": "m-20425",
-            "day": "2026-11-24",
-            "reading": 7550.9,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20426-reading-1",
-            "meterId": "m-20426",
-            "day": "2026-11-28",
-            "reading": 19882.8,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20426-reading-2",
-            "meterId": "m-20426",
-            "day": "2026-11-27",
-            "reading": 19867.8,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20426-reading-3",
-            "meterId": "m-20426",
-            "day": "2026-11-26",
-            "reading": 19853.5,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20426-reading-4",
-            "meterId": "m-20426",
-            "day": "2026-11-25",
-            "reading": 19839.7,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20426-reading-5",
-            "meterId": "m-20426",
-            "day": "2026-11-24",
-            "reading": 19823.5,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20427-reading-1",
-            "meterId": "m-20427",
-            "day": "2026-11-28",
-            "reading": 13240.1,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20427-reading-2",
-            "meterId": "m-20427",
-            "day": "2026-11-27",
-            "reading": 13225.1,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20427-reading-3",
-            "meterId": "m-20427",
-            "day": "2026-11-26",
-            "reading": 13210.8,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20427-reading-4",
-            "meterId": "m-20427",
-            "day": "2026-11-25",
-            "reading": 13197.0,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20427-reading-5",
-            "meterId": "m-20427",
-            "day": "2026-11-24",
-            "reading": 13180.8,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20428-reading-1",
-            "meterId": "m-20428",
-            "day": "2026-11-28",
-            "reading": 9044.8,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20428-reading-2",
-            "meterId": "m-20428",
-            "day": "2026-11-27",
-            "reading": 9029.8,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20428-reading-3",
-            "meterId": "m-20428",
-            "day": "2026-11-26",
-            "reading": 9015.5,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20428-reading-4",
-            "meterId": "m-20428",
-            "day": "2026-11-25",
-            "reading": 9001.7,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20428-reading-5",
-            "meterId": "m-20428",
-            "day": "2026-11-24",
-            "reading": 8985.5,
-            "consumption": 12.7,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20429-reading-1",
-            "meterId": "m-20429",
-            "day": "2026-11-28",
-            "reading": 17402.5,
-            "consumption": 15.0,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20429-reading-2",
-            "meterId": "m-20429",
-            "day": "2026-11-27",
-            "reading": 17387.5,
-            "consumption": 14.3,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20429-reading-3",
-            "meterId": "m-20429",
-            "day": "2026-11-26",
-            "reading": 17373.2,
-            "consumption": 13.8,
-            "signal": "Good"
-        },
-        {
-            "id": "m-20429-reading-4",
-            "meterId": "m-20429",
-            "day": "2026-11-25",
-            "reading": 17359.4,
-            "consumption": 16.2,
-            "signal": "Fair"
-        },
-        {
-            "id": "m-20429-reading-5",
-            "meterId": "m-20429",
-            "day": "2026-11-24",
-            "reading": 17343.2,
-            "consumption": 12.7,
-            "signal": "Good"
-        }
-    ],
-    "zoneSettingsDefaults": [
-        {
-            "id": "zone-mng-north",
-            "syncInterval": "15 minutes",
-            "alertThreshold": "20",
-            "emailAlerts": true,
-            "smsAlerts": false,
-            "weeklyReport": true,
-            "maintenanceWindow": "02:00\u201304:00"
-        }
-    ],
-    "zoneTariffPlans": [
-        {
-            "id": "residential-standard",
-            "name": "Residential \u00b7 Standard"
-        }
-    ]
+  "users": [
+    {
+      "id": "1",
+      "name": "Sowrabh",
+      "email": "sowrabh@gmail.com",
+      "role": "Admin"
+    },
+    {
+      "id": "2",
+      "name": "Rahul",
+      "email": "rahul@gmail.com",
+      "role": "User"
+    },
+    {
+      "id": "3",
+      "name": "Kiran",
+      "email": "kiran@gmail.com",
+      "role": "User"
+    }
+  ],
+  "dailyData": [
+    {
+      "id": "1",
+      "date": "2026-11-01",
+      "units": 12.5
+    },
+    {
+      "id": "2",
+      "date": "2026-11-02",
+      "units": 14.2
+    },
+    {
+      "id": "3",
+      "date": "2026-11-03",
+      "units": 11.8
+    }
+  ],
+  "weeklyData": [
+    {
+      "id": "1",
+      "week": "Week 1",
+      "units": 85.4
+    },
+    {
+      "id": "2",
+      "week": "Week 2",
+      "units": 92.1
+    }
+  ],
+  "monthlyData": [
+    {
+      "id": "1",
+      "month": "October",
+      "units": 370.6
+    },
+    {
+      "id": "2",
+      "month": "November",
+      "units": 348.9
+    }
+  ],
+  "zones": [
+    {
+      "id": "zone-mng-north",
+      "name": "Mangalore North",
+      "code": "KA-MNG-04",
+      "region": "Karnataka · Coastal",
+      "administrator": "Sowmya Kini",
+      "serviceAreas": [
+        "Kadri Hills",
+        "Bejai",
+        "Urwa",
+        "Kottara Chowki",
+        "Derebail",
+        "Kulshekar",
+        "Ashok Nagar",
+        "Lalbagh",
+        "Bendoor",
+        "Falnir",
+        "Bondel",
+        "Kadri Kambla"
+      ],
+      "syncInterval": "15 minutes",
+      "alertThreshold": "20",
+      "emailAlerts": true,
+      "smsAlerts": false,
+      "weeklyReport": true,
+      "maintenanceWindow": "02:00–04:00"
+    }
+  ],
+  "zoneMeters": [
+    {
+      "id": "m-20418",
+      "meterNumber": "MNG-20418",
+      "customer": "Rahul Sharma",
+      "email": "rahul.sharma@email.com",
+      "address": "12, Kadri Hills, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 16743.2,
+      "lastSync": "Today, 10:42 AM",
+      "monthlyUsage": 348.9,
+      "installedOn": "2023-08-16",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20419",
+      "meterNumber": "MNG-20419",
+      "customer": "Ananya Rao",
+      "email": "ananya.rao@email.com",
+      "address": "8, Bejai Main Road, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 12538.6,
+      "lastSync": "Today, 10:35 AM",
+      "monthlyUsage": 292.4,
+      "installedOn": "2022-11-03",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20420",
+      "meterNumber": "MNG-20420",
+      "customer": "Vikram Hegde",
+      "email": "vikram.h@email.com",
+      "address": "41, Kottara Chowki, Mangalore",
+      "meterType": "Prepaid meter",
+      "status": "Offline",
+      "lastReading": 9872.1,
+      "lastSync": "Yesterday, 7:18 PM",
+      "monthlyUsage": 0,
+      "installedOn": "2021-04-29",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20421",
+      "meterNumber": "MNG-20421",
+      "customer": "Meera Pai",
+      "email": "meera.pai@email.com",
+      "address": "3, Urwa Market, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 22109.7,
+      "lastSync": "Today, 10:21 AM",
+      "monthlyUsage": 410.2,
+      "installedOn": "2024-01-11",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20422",
+      "meterNumber": "MNG-20422",
+      "customer": "Arjun Shetty",
+      "email": "arjun.s@email.com",
+      "address": "19, Derebail, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Maintenance",
+      "lastReading": 11084.3,
+      "lastSync": "Nov 26, 2:10 PM",
+      "monthlyUsage": 126.7,
+      "installedOn": "2020-09-07",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20423",
+      "meterNumber": "MNG-20423",
+      "customer": "Nisha D'Souza",
+      "email": "nisha.ds@email.com",
+      "address": "5, Kulshekar, Mangalore",
+      "meterType": "Prepaid meter",
+      "status": "Active",
+      "lastReading": 18326.9,
+      "lastSync": "Today, 9:57 AM",
+      "monthlyUsage": 305.1,
+      "installedOn": "2023-05-22",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20424",
+      "meterNumber": "MNG-20424",
+      "customer": "Kiran Bhat",
+      "email": "kiran.bhat@email.com",
+      "address": "27, Ashok Nagar, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 14520.4,
+      "lastSync": "Today, 9:46 AM",
+      "monthlyUsage": 267.8,
+      "installedOn": "2022-02-14",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20425",
+      "meterNumber": "MNG-20425",
+      "customer": "Priya Kamath",
+      "email": "priya.k@email.com",
+      "address": "14, Lalbagh, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Offline",
+      "lastReading": 7610.2,
+      "lastSync": "Nov 25, 8:32 PM",
+      "monthlyUsage": 0,
+      "installedOn": "2021-12-01",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20426",
+      "meterNumber": "MNG-20426",
+      "customer": "Devraj Alva",
+      "email": "devraj.alva@email.com",
+      "address": "6, Bendoor, Mangalore",
+      "meterType": "Prepaid meter",
+      "status": "Active",
+      "lastReading": 19882.8,
+      "lastSync": "Today, 9:31 AM",
+      "monthlyUsage": 382.6,
+      "installedOn": "2024-06-19",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20427",
+      "meterNumber": "MNG-20427",
+      "customer": "Sana Ahmed",
+      "email": "sana.ahmed@email.com",
+      "address": "33, Falnir, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 13240.1,
+      "lastSync": "Today, 9:18 AM",
+      "monthlyUsage": 318.5,
+      "installedOn": "2023-10-28",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20428",
+      "meterNumber": "MNG-20428",
+      "customer": "Rohan Nayak",
+      "email": "rohan.nayak@email.com",
+      "address": "2, Bondel, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Maintenance",
+      "lastReading": 9044.8,
+      "lastSync": "Nov 27, 4:05 PM",
+      "monthlyUsage": 88.4,
+      "installedOn": "2019-07-12",
+      "tariffPlan": "Residential · Standard"
+    },
+    {
+      "id": "m-20429",
+      "meterNumber": "MNG-20429",
+      "customer": "Divya Prabhu",
+      "email": "divya.p@email.com",
+      "address": "17, Kadri Kambla, Mangalore",
+      "meterType": "Smart meter",
+      "status": "Active",
+      "lastReading": 17402.5,
+      "lastSync": "Today, 8:54 AM",
+      "monthlyUsage": 337.9,
+      "installedOn": "2022-05-30",
+      "tariffPlan": "Residential · Standard"
+    }
+  ],
+  "zoneUsers": [
+    {
+      "id": "zu-01",
+      "name": "Sowmya Kini",
+      "email": "sowmya.kini@mdms.in",
+      "phone": "+91 98450 22011",
+      "role": "Zone Admin",
+      "status": "Active",
+      "lastActive": "Today, 10:36 AM",
+      "joinedOn": "2024-02-12"
+    },
+    {
+      "id": "zu-02",
+      "name": "Naveen Kumar",
+      "email": "naveen.kumar@mdms.in",
+      "phone": "+91 98450 22012",
+      "role": "Field Operator",
+      "status": "Active",
+      "lastActive": "Today, 9:55 AM",
+      "joinedOn": "2024-03-05"
+    },
+    {
+      "id": "zu-03",
+      "name": "Fatima Lobo",
+      "email": "fatima.lobo@mdms.in",
+      "phone": "+91 98450 22013",
+      "role": "Customer Support",
+      "status": "Active",
+      "lastActive": "Today, 9:12 AM",
+      "joinedOn": "2024-04-18"
+    },
+    {
+      "id": "zu-04",
+      "name": "Prakash Shetty",
+      "email": "prakash.shetty@mdms.in",
+      "phone": "+91 98450 22014",
+      "role": "Field Operator",
+      "status": "Invited",
+      "lastActive": "Invite pending",
+      "joinedOn": "2024-11-20"
+    },
+    {
+      "id": "zu-05",
+      "name": "Asha D'Mello",
+      "email": "asha.dmello@mdms.in",
+      "phone": "+91 98450 22015",
+      "role": "Customer Support",
+      "status": "Active",
+      "lastActive": "Yesterday, 5:42 PM",
+      "joinedOn": "2024-06-09"
+    },
+    {
+      "id": "zu-06",
+      "name": "Harish Poojary",
+      "email": "harish.p@mdms.in",
+      "phone": "+91 98450 22016",
+      "role": "Field Operator",
+      "status": "Suspended",
+      "lastActive": "Nov 22, 11:08 AM",
+      "joinedOn": "2023-11-01"
+    },
+    {
+      "id": "zu-07",
+      "name": "Sanjana Rao",
+      "email": "sanjana.rao@mdms.in",
+      "phone": "+91 98450 22017",
+      "role": "Customer Support",
+      "status": "Active",
+      "lastActive": "Today, 8:48 AM",
+      "joinedOn": "2024-08-27"
+    }
+  ],
+  "zoneAlerts": [
+    {
+      "id": "za-01",
+      "title": "Unexpected consumption spike",
+      "detail": "Usage is 42% above the customer's 30-day average.",
+      "meterNumber": "MNG-20421",
+      "location": "Urwa Market",
+      "severity": "Critical",
+      "status": "Resolved",
+      "createdAt": "Today, 10:12 AM"
+    },
+    {
+      "id": "za-02",
+      "title": "Meter stopped reporting",
+      "detail": "No reading has been received for more than 16 hours.",
+      "meterNumber": "MNG-20420",
+      "location": "Kottara Chowki",
+      "severity": "Warning",
+      "status": "Open",
+      "createdAt": "Today, 9:44 AM"
+    },
+    {
+      "id": "za-03",
+      "title": "Repeated connection drops",
+      "detail": "The device has disconnected 8 times in the last 24 hours.",
+      "meterNumber": "MNG-20425",
+      "location": "Lalbagh",
+      "severity": "Warning",
+      "status": "Acknowledged",
+      "createdAt": "Yesterday, 8:32 PM"
+    },
+    {
+      "id": "za-04",
+      "title": "Voltage outside safe range",
+      "detail": "Voltage fell below the configured 210 V threshold.",
+      "meterNumber": "MNG-20428",
+      "location": "Bondel",
+      "severity": "Critical",
+      "status": "Open",
+      "createdAt": "Yesterday, 4:07 PM"
+    },
+    {
+      "id": "za-05",
+      "title": "Scheduled maintenance reminder",
+      "detail": "Preventive inspection is due within the next 7 days.",
+      "meterNumber": "MNG-20422",
+      "location": "Derebail",
+      "severity": "Info",
+      "status": "Resolved",
+      "createdAt": "Nov 26, 2:10 PM"
+    },
+    {
+      "id": "za-06",
+      "title": "High evening demand",
+      "detail": "Zone peak demand reached 91% of its configured limit.",
+      "meterNumber": "Zone wide",
+      "location": "Mangalore North",
+      "severity": "Warning",
+      "status": "Acknowledged",
+      "createdAt": "Nov 25, 7:48 PM"
+    }
+  ],
+  "zoneMonthlyConsumption": [
+    {
+      "label": "Jun",
+      "usage": 18.4,
+      "previous": 17.2,
+      "id": "uYJiLqiO9jA"
+    },
+    {
+      "label": "Jul",
+      "usage": 20.1,
+      "previous": 18.8,
+      "id": "fczg0wrXZKg"
+    },
+    {
+      "label": "Aug",
+      "usage": 19.2,
+      "previous": 19.6,
+      "id": "6jnW8Wtg43I"
+    },
+    {
+      "label": "Sep",
+      "usage": 21.8,
+      "previous": 20.4,
+      "id": "VH19kyksN60"
+    },
+    {
+      "label": "Oct",
+      "usage": 22.6,
+      "previous": 21.1,
+      "id": "aEy7s812hxM"
+    },
+    {
+      "label": "Nov",
+      "usage": 24.3,
+      "previous": 22.7,
+      "id": "UCek43lyH6s"
+    }
+  ],
+  "zoneHourlyDemand": [
+    {
+      "label": "00",
+      "usage": 18,
+      "id": "IQA-yZBq6-4"
+    },
+    {
+      "label": "02",
+      "usage": 12,
+      "id": "s1cPiDLZUCY"
+    },
+    {
+      "label": "04",
+      "usage": 9,
+      "id": "4TN6P6nMqM8"
+    },
+    {
+      "label": "06",
+      "usage": 16,
+      "id": "rdPY88ykZGs"
+    },
+    {
+      "label": "08",
+      "usage": 39,
+      "id": "AWWzYSG9uhk"
+    },
+    {
+      "label": "10",
+      "usage": 52,
+      "id": "2v_tKiCZHuE"
+    },
+    {
+      "label": "12",
+      "usage": 48,
+      "id": "h1dZswTHm9s"
+    },
+    {
+      "label": "14",
+      "usage": 44,
+      "id": "B3CIpcrlf0c"
+    },
+    {
+      "label": "16",
+      "usage": 61,
+      "id": "KJeOrPEJZ9o"
+    },
+    {
+      "label": "18",
+      "usage": 88,
+      "id": "UCbBKAGfULk"
+    },
+    {
+      "label": "20",
+      "usage": 96,
+      "id": "E-tGoV1YHkQ"
+    },
+    {
+      "label": "22",
+      "usage": 63,
+      "id": "Yhk6C58UjzY"
+    }
+  ],
+  "zoneReports": [
+    {
+      "id": "zr-01",
+      "title": "Monthly energy and billing summary",
+      "detail": "Usage, billing, and collection performance",
+      "updatedAt": "Updated today",
+      "kind": "consumption"
+    },
+    {
+      "id": "zr-02",
+      "title": "Meter health and connectivity",
+      "detail": "Offline devices, signal health, and sync history",
+      "updatedAt": "Updated today",
+      "kind": "meters"
+    },
+    {
+      "id": "zr-03",
+      "title": "Consumer enrollment",
+      "detail": "New registrations and account status",
+      "updatedAt": "Updated yesterday",
+      "kind": "users"
+    }
+  ],
+  "zoneAreaUsage": [
+    {
+      "id": "area-kadri",
+      "area": "Kadri",
+      "usage": 5.2
+    },
+    {
+      "id": "area-bejai",
+      "area": "Bejai",
+      "usage": 4.7
+    },
+    {
+      "id": "area-urwa",
+      "area": "Urwa",
+      "usage": 3.8
+    },
+    {
+      "id": "area-kottara",
+      "area": "Kottara",
+      "usage": 3.4
+    },
+    {
+      "id": "area-derebail",
+      "area": "Derebail",
+      "usage": 2.9
+    },
+    {
+      "id": "area-other",
+      "area": "Other",
+      "usage": 4.3
+    }
+  ],
+  "zoneDashboardStats": [
+    {
+      "id": "zone-mng-north",
+      "totalMeters": 2846,
+      "onlineMeters": 2703,
+      "registeredConsumers": 2412,
+      "activeServiceAreas": 12,
+      "monthlyEnergyMwh": 24320,
+      "yearlyEnergyMwh": 241902,
+      "weeklyEnergyMwh": 4218,
+      "averageDailyUsageKwh": 786,
+      "peakDemandKw": 1842,
+      "collectionRate": 96.4,
+      "onlineRate": 95,
+      "lastFleetSync": "Today at 10:45 AM",
+      "metersNeedingReview": 143,
+      "highestCoverageArea": "Kadri Hills",
+      "highestCoveragePercent": 99.2,
+      "averageUsageChangePercent": 7.1,
+      "collectionRateChangePercent": 1.2,
+      "maintenanceMeters": 45,
+      "offlineMeters": 98
+    }
+  ],
+  "zoneWeeklyConsumption": [
+    {
+      "label": "Mon",
+      "usage": 13.8,
+      "previous": 12.4,
+      "id": "5xGCrzxCvlQ"
+    },
+    {
+      "label": "Tue",
+      "usage": 14.4,
+      "previous": 13.7,
+      "id": "33MWEb8Bz08"
+    },
+    {
+      "label": "Wed",
+      "usage": 12.9,
+      "previous": 14.1,
+      "id": "n6oiYg9hX_c"
+    },
+    {
+      "label": "Thu",
+      "usage": 14.8,
+      "previous": 13.2,
+      "id": "yt03PZf3kbA"
+    },
+    {
+      "label": "Fri",
+      "usage": 15.2,
+      "previous": 14.6,
+      "id": "4KEEwGFmsgY"
+    },
+    {
+      "label": "Sat",
+      "usage": 17.1,
+      "previous": 16.8,
+      "id": "IQYEULrXBFU"
+    },
+    {
+      "label": "Sun",
+      "usage": 15.6,
+      "previous": 15.1,
+      "id": "bgfupgKMXa4"
+    }
+  ],
+  "zoneYearlyConsumption": [
+    {
+      "label": "Jun",
+      "usage": 18.4,
+      "previous": 17.2,
+      "id": "yX_nc0glxiQ"
+    },
+    {
+      "label": "Jul",
+      "usage": 20.1,
+      "previous": 18.8,
+      "id": "G-irGdd6kVE"
+    },
+    {
+      "label": "Aug",
+      "usage": 19.2,
+      "previous": 19.6,
+      "id": "iu1PXtq6Heg"
+    },
+    {
+      "label": "Sep",
+      "usage": 21.8,
+      "previous": 20.4,
+      "id": "015k1PzhmBE"
+    },
+    {
+      "label": "Oct",
+      "usage": 22.6,
+      "previous": 21.1,
+      "id": "rn3CBxJLM8c"
+    },
+    {
+      "label": "Nov",
+      "usage": 24.3,
+      "previous": 22.7,
+      "id": "gDoCmLN26WM"
+    }
+  ],
+  "zoneMeterReadings": [
+    {
+      "id": "m-20418-reading-1",
+      "meterId": "m-20418",
+      "day": "2026-11-28",
+      "reading": 16743.2,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20418-reading-2",
+      "meterId": "m-20418",
+      "day": "2026-11-27",
+      "reading": 16728.2,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20418-reading-3",
+      "meterId": "m-20418",
+      "day": "2026-11-26",
+      "reading": 16713.9,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20418-reading-4",
+      "meterId": "m-20418",
+      "day": "2026-11-25",
+      "reading": 16700.1,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20418-reading-5",
+      "meterId": "m-20418",
+      "day": "2026-11-24",
+      "reading": 16683.9,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20419-reading-1",
+      "meterId": "m-20419",
+      "day": "2026-11-28",
+      "reading": 12538.6,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20419-reading-2",
+      "meterId": "m-20419",
+      "day": "2026-11-27",
+      "reading": 12523.6,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20419-reading-3",
+      "meterId": "m-20419",
+      "day": "2026-11-26",
+      "reading": 12509.3,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20419-reading-4",
+      "meterId": "m-20419",
+      "day": "2026-11-25",
+      "reading": 12495.5,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20419-reading-5",
+      "meterId": "m-20419",
+      "day": "2026-11-24",
+      "reading": 12479.3,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20420-reading-1",
+      "meterId": "m-20420",
+      "day": "2026-11-28",
+      "reading": 9872.1,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20420-reading-2",
+      "meterId": "m-20420",
+      "day": "2026-11-27",
+      "reading": 9857.1,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20420-reading-3",
+      "meterId": "m-20420",
+      "day": "2026-11-26",
+      "reading": 9842.8,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20420-reading-4",
+      "meterId": "m-20420",
+      "day": "2026-11-25",
+      "reading": 9829,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20420-reading-5",
+      "meterId": "m-20420",
+      "day": "2026-11-24",
+      "reading": 9812.8,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20421-reading-1",
+      "meterId": "m-20421",
+      "day": "2026-11-28",
+      "reading": 22109.7,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20421-reading-2",
+      "meterId": "m-20421",
+      "day": "2026-11-27",
+      "reading": 22094.7,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20421-reading-3",
+      "meterId": "m-20421",
+      "day": "2026-11-26",
+      "reading": 22080.4,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20421-reading-4",
+      "meterId": "m-20421",
+      "day": "2026-11-25",
+      "reading": 22066.6,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20421-reading-5",
+      "meterId": "m-20421",
+      "day": "2026-11-24",
+      "reading": 22050.4,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20422-reading-1",
+      "meterId": "m-20422",
+      "day": "2026-11-28",
+      "reading": 11084.3,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20422-reading-2",
+      "meterId": "m-20422",
+      "day": "2026-11-27",
+      "reading": 11069.3,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20422-reading-3",
+      "meterId": "m-20422",
+      "day": "2026-11-26",
+      "reading": 11055,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20422-reading-4",
+      "meterId": "m-20422",
+      "day": "2026-11-25",
+      "reading": 11041.2,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20422-reading-5",
+      "meterId": "m-20422",
+      "day": "2026-11-24",
+      "reading": 11025,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20423-reading-1",
+      "meterId": "m-20423",
+      "day": "2026-11-28",
+      "reading": 18326.9,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20423-reading-2",
+      "meterId": "m-20423",
+      "day": "2026-11-27",
+      "reading": 18311.9,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20423-reading-3",
+      "meterId": "m-20423",
+      "day": "2026-11-26",
+      "reading": 18297.6,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20423-reading-4",
+      "meterId": "m-20423",
+      "day": "2026-11-25",
+      "reading": 18283.8,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20423-reading-5",
+      "meterId": "m-20423",
+      "day": "2026-11-24",
+      "reading": 18267.6,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20424-reading-1",
+      "meterId": "m-20424",
+      "day": "2026-11-28",
+      "reading": 14520.4,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20424-reading-2",
+      "meterId": "m-20424",
+      "day": "2026-11-27",
+      "reading": 14505.4,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20424-reading-3",
+      "meterId": "m-20424",
+      "day": "2026-11-26",
+      "reading": 14491.1,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20424-reading-4",
+      "meterId": "m-20424",
+      "day": "2026-11-25",
+      "reading": 14477.3,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20424-reading-5",
+      "meterId": "m-20424",
+      "day": "2026-11-24",
+      "reading": 14461.1,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20425-reading-1",
+      "meterId": "m-20425",
+      "day": "2026-11-28",
+      "reading": 7610.2,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20425-reading-2",
+      "meterId": "m-20425",
+      "day": "2026-11-27",
+      "reading": 7595.2,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20425-reading-3",
+      "meterId": "m-20425",
+      "day": "2026-11-26",
+      "reading": 7580.9,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20425-reading-4",
+      "meterId": "m-20425",
+      "day": "2026-11-25",
+      "reading": 7567.1,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20425-reading-5",
+      "meterId": "m-20425",
+      "day": "2026-11-24",
+      "reading": 7550.9,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20426-reading-1",
+      "meterId": "m-20426",
+      "day": "2026-11-28",
+      "reading": 19882.8,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20426-reading-2",
+      "meterId": "m-20426",
+      "day": "2026-11-27",
+      "reading": 19867.8,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20426-reading-3",
+      "meterId": "m-20426",
+      "day": "2026-11-26",
+      "reading": 19853.5,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20426-reading-4",
+      "meterId": "m-20426",
+      "day": "2026-11-25",
+      "reading": 19839.7,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20426-reading-5",
+      "meterId": "m-20426",
+      "day": "2026-11-24",
+      "reading": 19823.5,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20427-reading-1",
+      "meterId": "m-20427",
+      "day": "2026-11-28",
+      "reading": 13240.1,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20427-reading-2",
+      "meterId": "m-20427",
+      "day": "2026-11-27",
+      "reading": 13225.1,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20427-reading-3",
+      "meterId": "m-20427",
+      "day": "2026-11-26",
+      "reading": 13210.8,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20427-reading-4",
+      "meterId": "m-20427",
+      "day": "2026-11-25",
+      "reading": 13197,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20427-reading-5",
+      "meterId": "m-20427",
+      "day": "2026-11-24",
+      "reading": 13180.8,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20428-reading-1",
+      "meterId": "m-20428",
+      "day": "2026-11-28",
+      "reading": 9044.8,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20428-reading-2",
+      "meterId": "m-20428",
+      "day": "2026-11-27",
+      "reading": 9029.8,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20428-reading-3",
+      "meterId": "m-20428",
+      "day": "2026-11-26",
+      "reading": 9015.5,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20428-reading-4",
+      "meterId": "m-20428",
+      "day": "2026-11-25",
+      "reading": 9001.7,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20428-reading-5",
+      "meterId": "m-20428",
+      "day": "2026-11-24",
+      "reading": 8985.5,
+      "consumption": 12.7,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20429-reading-1",
+      "meterId": "m-20429",
+      "day": "2026-11-28",
+      "reading": 17402.5,
+      "consumption": 15,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20429-reading-2",
+      "meterId": "m-20429",
+      "day": "2026-11-27",
+      "reading": 17387.5,
+      "consumption": 14.3,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20429-reading-3",
+      "meterId": "m-20429",
+      "day": "2026-11-26",
+      "reading": 17373.2,
+      "consumption": 13.8,
+      "signal": "Good"
+    },
+    {
+      "id": "m-20429-reading-4",
+      "meterId": "m-20429",
+      "day": "2026-11-25",
+      "reading": 17359.4,
+      "consumption": 16.2,
+      "signal": "Fair"
+    },
+    {
+      "id": "m-20429-reading-5",
+      "meterId": "m-20429",
+      "day": "2026-11-24",
+      "reading": 17343.2,
+      "consumption": 12.7,
+      "signal": "Good"
+    }
+  ],
+  "zoneSettingsDefaults": [
+    {
+      "id": "zone-mng-north",
+      "syncInterval": "15 minutes",
+      "alertThreshold": "20",
+      "emailAlerts": true,
+      "smsAlerts": false,
+      "weeklyReport": true,
+      "maintenanceWindow": "02:00–04:00"
+    }
+  ],
+  "zoneTariffPlans": [
+    {
+      "id": "residential-standard",
+      "name": "Residential · Standard"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
