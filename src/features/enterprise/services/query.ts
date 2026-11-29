@@ -3,6 +3,8 @@ import type { ListParams, PagedResult } from "../types/enterprise.types";
 
 type Query = Record<string, string | number>;
 type FilterValue = string | number;
+type NormalizedFilterValue = FilterValue | boolean | null;
+type OperatorValue = NormalizedFilterValue | NormalizedFilterValue[];
 
 interface JsonServerPage<T> {
     items: number;
@@ -35,6 +37,17 @@ function getFilterParts(key: string): { field: string; operator: string } {
     return { field, operator };
 }
 
+function coerceFilterValue(value: FilterValue): NormalizedFilterValue {
+    if (typeof value !== "string") return value;
+    if (value === "true") return true;
+    if (value === "false") return false;
+    if (value === "null") return null;
+    if (value.trim() === "") return value;
+
+    const numericValue = Number(value);
+    return Number.isFinite(numericValue) ? numericValue : value;
+}
+
 export function toQueryParams(params: ListParams): Query {
     const query: Query = {
         _page: params.page,
@@ -46,14 +59,21 @@ export function toQueryParams(params: ListParams): Query {
     }
 
     const where: Record<string, unknown> = {};
-    const fieldFilters = new Map<string, Record<string, FilterValue>>();
+    const fieldFilters = new Map<string, Record<string, OperatorValue>>();
 
     Object.entries(params.filters ?? {}).forEach(([key, value]) => {
         if (value === undefined || value === "" || value === "all") return;
 
         const { field, operator } = getFilterParts(key);
         const operators = fieldFilters.get(field) ?? {};
-        operators[operator] = value;
+        if (operator === "in") {
+            const values = typeof value === "string" ? value.split(",") : [value];
+            operators[operator] = values.map((item) =>
+                typeof item === "string" ? coerceFilterValue(item.trim()) : item,
+            );
+        } else {
+            operators[operator] = coerceFilterValue(value);
+        }
         fieldFilters.set(field, operators);
     });
 

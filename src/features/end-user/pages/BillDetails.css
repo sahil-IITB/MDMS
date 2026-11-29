@@ -157,6 +157,33 @@
     gap: 7px;
 }
 
+.bill-demo-payment-note {
+    padding: 0 20px 14px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.bill-demo-payment-message {
+    margin: 0 20px 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.bill-demo-payment-message--success {
+    border-color: rgba(22, 163, 74, 0.2);
+    background: rgba(22, 163, 74, 0.08);
+    color: #15803d;
+}
+
+.bill-demo-payment-message--error {
+    border-color: rgba(220, 38, 38, 0.2);
+    background: rgba(220, 38, 38, 0.08);
+    color: #b91c1c;
+}
+
 .bill-readings .empty-state {
     border-top: 1px solid var(--border);
 }

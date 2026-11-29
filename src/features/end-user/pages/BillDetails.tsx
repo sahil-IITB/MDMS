@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Download, Printer, ReceiptText } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import DataTable, { type DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
@@ -146,6 +147,38 @@ function BillDetails() {
     const bill = currentDetails?.status === "success" ? currentDetails.bill : null;
     const days = currentDetails?.status === "success" ? currentDetails.days : [];
     const error = currentDetails?.status === "error" ? currentDetails.message : "";
+
+    const confirmDemoPayment = async () => {
+        if (!bill) return;
+
+        setPaymentConfirmationOpen(false);
+        setPaymentInProgress(true);
+        setPaymentMessage(null);
+        try {
+            const updatedBill = await simulateBillPayment(bill.id);
+            setDetailsState({
+                billId: bill.id,
+                status: "success",
+                bill: updatedBill,
+                days,
+            });
+            setPaymentMessage({
+                status: "success",
+                text: "Demo payment recorded. No real payment was charged.",
+            });
+        } catch (paymentError) {
+            setPaymentMessage({
+                status: "error",
+                text:
+                    paymentError instanceof Error &&
+                    paymentError.message.includes("could not be restored")
+                        ? paymentError.message
+                        : "Demo payment could not be recorded. No real payment was charged. Please try again.",
+            });
+        } finally {
+            setPaymentInProgress(false);
+        }
+    };
 
     const columns: DataTableColumn<BillDay>[] = [
         {
@@ -295,6 +328,14 @@ function BillDetails() {
                     />
                 </>
             ) : null}
+            <ConfirmDialog
+                isOpen={paymentConfirmationOpen}
+                title="Confirm demo payment"
+                message={`Mark the ${bill ? formatBillMonth(bill.month) : ""} bill as paid? This is a local demo; no money will be charged.`}
+                confirmText="Confirm demo payment"
+                onConfirm={confirmDemoPayment}
+                onCancel={() => setPaymentConfirmationOpen(false)}
+            />
         </div>
     );
 }

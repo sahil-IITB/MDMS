@@ -5,7 +5,11 @@ import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import FormField from "../../../shared/components/FormField/FormField";
 import Loader from "../../../shared/components/Loader/Loader";
 import PageHeader from "../../../shared/components/PageHeader";
-import { getCurrentUserProfile } from "../services/profileService";
+import {
+    getCurrentUserProfile,
+    updateCurrentUserProfile,
+    updateNotificationPreferences,
+} from "../services/profileService";
 import type { NotificationPreferences, UserProfile } from "../types/profile";
 import "./ProfileSettings.css";
 
@@ -30,6 +34,8 @@ function ProfileSettings() {
     const [phone, setPhone] = useState("");
     const [profileErrors, setProfileErrors] = useState({ name: "", email: "", phone: "" });
     const [profileMessage, setProfileMessage] = useState("");
+    const [profileSaveError, setProfileSaveError] = useState("");
+    const [profileSaving, setProfileSaving] = useState(false);
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -38,6 +44,8 @@ function ProfileSettings() {
     const [securityMessage, setSecurityMessage] = useState("");
     const [preferences, setPreferences] = useState<NotificationPreferences>({ email: true, sms: false });
     const [notificationMessage, setNotificationMessage] = useState("");
+    const [notificationSaveError, setNotificationSaveError] = useState("");
+    const [notificationSaving, setNotificationSaving] = useState(false);
 
     useEffect(() => {
         let isCurrent = true;
@@ -66,13 +74,14 @@ function ProfileSettings() {
         };
     }, [loadAttempt]);
 
-    const handleProfileSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const nextErrors = { name: "", email: "", phone: "" };
+        const normalizedName = name.trim();
         const normalizedEmail = email.trim();
         const normalizedPhone = phone.trim();
 
-        if (!name.trim()) nextErrors.name = "Name is required";
+        if (!normalizedName) nextErrors.name = "Name is required";
         if (!normalizedEmail) nextErrors.email = "Email address is required";
         else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
             nextErrors.email = "Enter a valid email address";
@@ -84,9 +93,26 @@ function ProfileSettings() {
 
         setProfileErrors(nextErrors);
         setProfileMessage("");
+        setProfileSaveError("");
 
-        if (!nextErrors.name && !nextErrors.email && !nextErrors.phone) {
-            setProfileMessage("Details are valid. Profile changes are not saved in Phase 1.");
+        if (nextErrors.name || nextErrors.email || nextErrors.phone) return;
+
+        setProfileSaving(true);
+        try {
+            const response = await updateCurrentUserProfile({
+                name: normalizedName,
+                email: normalizedEmail,
+                phone: normalizedPhone,
+            });
+            setName(response.data.name);
+            setEmail(response.data.email);
+            setPhone(response.data.phone);
+            setLoadState({ status: "success", profile: response.data });
+            setProfileMessage("Profile saved to the local demo account.");
+        } catch {
+            setProfileSaveError("Profile changes could not be saved. Check the API connection and try again.");
+        } finally {
+            setProfileSaving(false);
         }
     };
 
@@ -108,13 +134,29 @@ function ProfileSettings() {
         setSecurityMessage("");
 
         if (!nextErrors.current && !nextErrors.next && !nextErrors.confirm) {
-            setSecurityMessage("Password meets the requirements. Password changes are not saved in Phase 1.");
+            setSecurityMessage("Password meets the requirements. Password changes require an authenticated backend and are not saved in this demo.");
         }
     };
 
-    const handlePreferenceChange = (key: keyof NotificationPreferences, value: boolean) => {
-        setPreferences((current) => ({ ...current, [key]: value }));
-        setNotificationMessage("Preference updated for this session. Changes are not saved in Phase 1.");
+    const handlePreferenceChange = async (key: keyof NotificationPreferences, value: boolean) => {
+        const previousPreferences = preferences;
+        const nextPreferences = { ...previousPreferences, [key]: value };
+        setPreferences(nextPreferences);
+        setNotificationMessage("");
+        setNotificationSaveError("");
+        setNotificationSaving(true);
+
+        try {
+            const response = await updateNotificationPreferences(nextPreferences);
+            setPreferences(response.data.notificationPreferences);
+            setLoadState({ status: "success", profile: response.data });
+            setNotificationMessage("Notification preferences saved to the local demo account.");
+        } catch {
+            setPreferences(previousPreferences);
+            setNotificationSaveError("Notification preferences could not be saved. Your previous settings were restored.");
+        } finally {
+            setNotificationSaving(false);
+        }
     };
 
     return (
@@ -177,6 +219,8 @@ function ProfileSettings() {
                                         onChange={(value) => {
                                             setName(value);
                                             setProfileErrors((errors) => ({ ...errors, name: "" }));
+                                            setProfileMessage("");
+                                            setProfileSaveError("");
                                         }}
                                         error={profileErrors.name}
                                         required
@@ -189,6 +233,8 @@ function ProfileSettings() {
                                         onChange={(value) => {
                                             setEmail(value);
                                             setProfileErrors((errors) => ({ ...errors, email: "" }));
+                                            setProfileMessage("");
+                                            setProfileSaveError("");
                                         }}
                                         error={profileErrors.email}
                                         required
@@ -201,14 +247,19 @@ function ProfileSettings() {
                                         onChange={(value) => {
                                             setPhone(value);
                                             setProfileErrors((errors) => ({ ...errors, phone: "" }));
+                                            setProfileMessage("");
+                                            setProfileSaveError("");
                                         }}
                                         error={profileErrors.phone}
                                         required
                                     />
                                 </div>
                                 {profileMessage && <p className="profile-settings-message" role="status"><Check size={16} />{profileMessage}</p>}
+                                {profileSaveError && <p className="profile-settings-message profile-settings-message--error" role="alert">{profileSaveError}</p>}
                                 <div className="profile-settings-actions">
-                                    <Button type="submit">Save changes</Button>
+                                    <Button type="submit" disabled={profileSaving}>
+                                        {profileSaving ? "Saving…" : "Save changes"}
+                                    </Button>
                                 </div>
                             </form>
                         ) : null}
@@ -284,7 +335,7 @@ function ProfileSettings() {
                                     <div className="profile-settings-section-heading__icon"><Bell size={18} /></div>
                                     <div>
                                         <h2>Notification preferences</h2>
-                                        <p>Choose how you’d like to receive account updates.</p>
+                                        <p>Choose how you’d like to receive account updates. Changes are saved to this local demo account.</p>
                                     </div>
                                 </div>
                                 <div className="notification-preferences">
@@ -298,6 +349,7 @@ function ProfileSettings() {
                                             type="checkbox"
                                             role="switch"
                                             checked={preferences.email}
+                                            disabled={notificationSaving}
                                             onChange={(event) => handlePreferenceChange("email", event.target.checked)}
                                         />
                                     </label>
@@ -311,11 +363,13 @@ function ProfileSettings() {
                                             type="checkbox"
                                             role="switch"
                                             checked={preferences.sms}
+                                            disabled={notificationSaving}
                                             onChange={(event) => handlePreferenceChange("sms", event.target.checked)}
                                         />
                                     </label>
                                 </div>
                                 {notificationMessage && <p className="profile-settings-message" role="status"><Check size={16} />{notificationMessage}</p>}
+                                {notificationSaveError && <p className="profile-settings-message profile-settings-message--error" role="alert">{notificationSaveError}</p>}
                             </div>
                         ) : null}
                     </div>
