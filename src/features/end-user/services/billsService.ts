@@ -1,5 +1,5 @@
 import API from "../../../services/http";
-import type { Bill, BillDay, BillsQuery, PaginatedBillsResponse } from "../types/bill";
+import type { Bill, BillDay, BillsQuery, PaginatedBillsResponse, Payment } from "../types/bill";
 
 const BILLS_PER_PAGE = 8;
 const END_USER_ID = "2";
@@ -25,5 +25,11 @@ export function getBillById(billId: string) {
 export function getBillDays(billId: string) {
     return API.get<BillDay[]>("/billDays", {
         params: { billId, _sort: "date" },
+    });
+}
+
+export function getUserPayments() {
+    return API.get<Payment[]>("/payments", {
+        params: { userId: END_USER_ID, _sort: "-paymentDate" },
     });
 }

@@ -1,1157 +1,5246 @@
 {
-  "users": [
-    {
-      "id": "1",
-      "name": "Sowrabh",
-      "email": "sowrabh@gmail.com",
-      "role": "Admin"
-    },
-    {
-      "id": "2",
-      "name": "Rahul",
-      "email": "rahul@gmail.com",
-      "role": "User"
-    },
-    {
-      "id": "3",
-      "name": "Kiran",
-      "email": "kiran@gmail.com",
-      "role": "User"
-    }
-  ],
-  "dailyData": [
-    {
-      "id": "1",
-      "date": "2026-11-01",
-      "units": 12.5
-    },
-    {
-      "id": "2",
-      "date": "2026-11-02",
-      "units": 14.2
-    },
-    {
-      "id": "3",
-      "date": "2026-11-03",
-      "units": 11.8
-    }
-  ],
-  "weeklyData": [
-    {
-      "id": "1",
-      "week": "Week 1",
-      "units": 85.4
-    },
-    {
-      "id": "2",
-      "week": "Week 2",
-      "units": 92.1
-    }
-  ],
-  "monthlyData": [
-    {
-      "id": "1",
-      "month": "October",
-      "units": 370.6
-    },
-    {
-      "id": "2",
-      "month": "November",
-      "units": 348.9
-    }
-  ],
-  "zones": [
-    {
-      "id": "zone-mng-north",
-      "name": "Mangalore North",
-      "code": "KA-MNG-04",
-      "region": "Karnataka · Coastal",
-      "administrator": "Sowmya Kini",
-      "serviceAreas": [
-        "Kadri Hills",
-        "Bejai",
-        "Urwa",
-        "Kottara Chowki",
-        "Derebail",
-        "Kulshekar",
-        "Ashok Nagar",
-        "Lalbagh",
-        "Bendoor",
-        "Falnir",
-        "Bondel",
-        "Kadri Kambla"
-      ],
-      "syncInterval": "15 minutes",
-      "alertThreshold": "20",
-      "emailAlerts": true,
-      "smsAlerts": false,
-      "weeklyReport": true,
-      "maintenanceWindow": "02:00–04:00"
-    }
-  ],
-  "zoneMeters": [
-    {
-      "id": "m-20418",
-      "meterNumber": "MNG-20418",
-      "customer": "Rahul Sharma",
-      "email": "rahul.sharma@email.com",
-      "address": "12, Kadri Hills, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 16743.2,
-      "lastSync": "Today, 10:42 AM",
-      "monthlyUsage": 348.9,
-      "installedOn": "2023-08-16",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20419",
-      "meterNumber": "MNG-20419",
-      "customer": "Ananya Rao",
-      "email": "ananya.rao@email.com",
-      "address": "8, Bejai Main Road, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 12538.6,
-      "lastSync": "Today, 10:35 AM",
-      "monthlyUsage": 292.4,
-      "installedOn": "2022-11-03",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20420",
-      "meterNumber": "MNG-20420",
-      "customer": "Vikram Hegde",
-      "email": "vikram.h@email.com",
-      "address": "41, Kottara Chowki, Mangalore",
-      "meterType": "Prepaid meter",
-      "status": "Offline",
-      "lastReading": 9872.1,
-      "lastSync": "Yesterday, 7:18 PM",
-      "monthlyUsage": 0,
-      "installedOn": "2021-04-29",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20421",
-      "meterNumber": "MNG-20421",
-      "customer": "Meera Pai",
-      "email": "meera.pai@email.com",
-      "address": "3, Urwa Market, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 22109.7,
-      "lastSync": "Today, 10:21 AM",
-      "monthlyUsage": 410.2,
-      "installedOn": "2024-01-11",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20422",
-      "meterNumber": "MNG-20422",
-      "customer": "Arjun Shetty",
-      "email": "arjun.s@email.com",
-      "address": "19, Derebail, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Maintenance",
-      "lastReading": 11084.3,
-      "lastSync": "Nov 26, 2:10 PM",
-      "monthlyUsage": 126.7,
-      "installedOn": "2020-09-07",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20423",
-      "meterNumber": "MNG-20423",
-      "customer": "Nisha D'Souza",
-      "email": "nisha.ds@email.com",
-      "address": "5, Kulshekar, Mangalore",
-      "meterType": "Prepaid meter",
-      "status": "Active",
-      "lastReading": 18326.9,
-      "lastSync": "Today, 9:57 AM",
-      "monthlyUsage": 305.1,
-      "installedOn": "2023-05-22",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20424",
-      "meterNumber": "MNG-20424",
-      "customer": "Kiran Bhat",
-      "email": "kiran.bhat@email.com",
-      "address": "27, Ashok Nagar, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 14520.4,
-      "lastSync": "Today, 9:46 AM",
-      "monthlyUsage": 267.8,
-      "installedOn": "2022-02-14",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20425",
-      "meterNumber": "MNG-20425",
-      "customer": "Priya Kamath",
-      "email": "priya.k@email.com",
-      "address": "14, Lalbagh, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Offline",
-      "lastReading": 7610.2,
-      "lastSync": "Nov 25, 8:32 PM",
-      "monthlyUsage": 0,
-      "installedOn": "2021-12-01",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20426",
-      "meterNumber": "MNG-20426",
-      "customer": "Devraj Alva",
-      "email": "devraj.alva@email.com",
-      "address": "6, Bendoor, Mangalore",
-      "meterType": "Prepaid meter",
-      "status": "Active",
-      "lastReading": 19882.8,
-      "lastSync": "Today, 9:31 AM",
-      "monthlyUsage": 382.6,
-      "installedOn": "2024-06-19",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20427",
-      "meterNumber": "MNG-20427",
-      "customer": "Sana Ahmed",
-      "email": "sana.ahmed@email.com",
-      "address": "33, Falnir, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 13240.1,
-      "lastSync": "Today, 9:18 AM",
-      "monthlyUsage": 318.5,
-      "installedOn": "2023-10-28",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20428",
-      "meterNumber": "MNG-20428",
-      "customer": "Rohan Nayak",
-      "email": "rohan.nayak@email.com",
-      "address": "2, Bondel, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Maintenance",
-      "lastReading": 9044.8,
-      "lastSync": "Nov 27, 4:05 PM",
-      "monthlyUsage": 88.4,
-      "installedOn": "2019-07-12",
-      "tariffPlan": "Residential · Standard"
-    },
-    {
-      "id": "m-20429",
-      "meterNumber": "MNG-20429",
-      "customer": "Divya Prabhu",
-      "email": "divya.p@email.com",
-      "address": "17, Kadri Kambla, Mangalore",
-      "meterType": "Smart meter",
-      "status": "Active",
-      "lastReading": 17402.5,
-      "lastSync": "Today, 8:54 AM",
-      "monthlyUsage": 337.9,
-      "installedOn": "2022-05-30",
-      "tariffPlan": "Residential · Standard"
-    }
-  ],
-  "zoneUsers": [
-    {
-      "id": "zu-01",
-      "name": "Sowmya Kini",
-      "email": "sowmya.kini@mdms.in",
-      "phone": "+91 98450 22011",
-      "role": "Zone Admin",
-      "status": "Active",
-      "lastActive": "Today, 10:36 AM",
-      "joinedOn": "2024-02-12"
-    },
-    {
-      "id": "zu-02",
-      "name": "Naveen Kumar",
-      "email": "naveen.kumar@mdms.in",
-      "phone": "+91 98450 22012",
-      "role": "Field Operator",
-      "status": "Active",
-      "lastActive": "Today, 9:55 AM",
-      "joinedOn": "2024-03-05"
-    },
-    {
-      "id": "zu-03",
-      "name": "Fatima Lobo",
-      "email": "fatima.lobo@mdms.in",
-      "phone": "+91 98450 22013",
-      "role": "Customer Support",
-      "status": "Active",
-      "lastActive": "Today, 9:12 AM",
-      "joinedOn": "2024-04-18"
-    },
-    {
-      "id": "zu-04",
-      "name": "Prakash Shetty",
-      "email": "prakash.shetty@mdms.in",
-      "phone": "+91 98450 22014",
-      "role": "Field Operator",
-      "status": "Invited",
-      "lastActive": "Invite pending",
-      "joinedOn": "2024-11-20"
-    },
-    {
-      "id": "zu-05",
-      "name": "Asha D'Mello",
-      "email": "asha.dmello@mdms.in",
-      "phone": "+91 98450 22015",
-      "role": "Customer Support",
-      "status": "Active",
-      "lastActive": "Yesterday, 5:42 PM",
-      "joinedOn": "2024-06-09"
-    },
-    {
-      "id": "zu-06",
-      "name": "Harish Poojary",
-      "email": "harish.p@mdms.in",
-      "phone": "+91 98450 22016",
-      "role": "Field Operator",
-      "status": "Suspended",
-      "lastActive": "Nov 22, 11:08 AM",
-      "joinedOn": "2023-11-01"
-    },
-    {
-      "id": "zu-07",
-      "name": "Sanjana Rao",
-      "email": "sanjana.rao@mdms.in",
-      "phone": "+91 98450 22017",
-      "role": "Customer Support",
-      "status": "Active",
-      "lastActive": "Today, 8:48 AM",
-      "joinedOn": "2024-08-27"
-    }
-  ],
-  "zoneAlerts": [
-    {
-      "id": "za-01",
-      "title": "Unexpected consumption spike",
-      "detail": "Usage is 42% above the customer's 30-day average.",
-      "meterNumber": "MNG-20421",
-      "location": "Urwa Market",
-      "severity": "Critical",
-      "status": "Resolved",
-      "createdAt": "Today, 10:12 AM"
-    },
-    {
-      "id": "za-02",
-      "title": "Meter stopped reporting",
-      "detail": "No reading has been received for more than 16 hours.",
-      "meterNumber": "MNG-20420",
-      "location": "Kottara Chowki",
-      "severity": "Warning",
-      "status": "Open",
-      "createdAt": "Today, 9:44 AM"
-    },
-    {
-      "id": "za-03",
-      "title": "Repeated connection drops",
-      "detail": "The device has disconnected 8 times in the last 24 hours.",
-      "meterNumber": "MNG-20425",
-      "location": "Lalbagh",
-      "severity": "Warning",
-      "status": "Acknowledged",
-      "createdAt": "Yesterday, 8:32 PM"
-    },
-    {
-      "id": "za-04",
-      "title": "Voltage outside safe range",
-      "detail": "Voltage fell below the configured 210 V threshold.",
-      "meterNumber": "MNG-20428",
-      "location": "Bondel",
-      "severity": "Critical",
-      "status": "Open",
-      "createdAt": "Yesterday, 4:07 PM"
-    },
-    {
-      "id": "za-05",
-      "title": "Scheduled maintenance reminder",
-      "detail": "Preventive inspection is due within the next 7 days.",
-      "meterNumber": "MNG-20422",
-      "location": "Derebail",
-      "severity": "Info",
-      "status": "Resolved",
-      "createdAt": "Nov 26, 2:10 PM"
-    },
-    {
-      "id": "za-06",
-      "title": "High evening demand",
-      "detail": "Zone peak demand reached 91% of its configured limit.",
-      "meterNumber": "Zone wide",
-      "location": "Mangalore North",
-      "severity": "Warning",
-      "status": "Acknowledged",
-      "createdAt": "Nov 25, 7:48 PM"
-    }
-  ],
-  "zoneMonthlyConsumption": [
-    {
-      "label": "Jun",
-      "usage": 18.4,
-      "previous": 17.2,
-      "id": "uYJiLqiO9jA"
-    },
-    {
-      "label": "Jul",
-      "usage": 20.1,
-      "previous": 18.8,
-      "id": "fczg0wrXZKg"
-    },
-    {
-      "label": "Aug",
-      "usage": 19.2,
-      "previous": 19.6,
-      "id": "6jnW8Wtg43I"
-    },
-    {
-      "label": "Sep",
-      "usage": 21.8,
-      "previous": 20.4,
-      "id": "VH19kyksN60"
-    },
-    {
-      "label": "Oct",
-      "usage": 22.6,
-      "previous": 21.1,
-      "id": "aEy7s812hxM"
-    },
-    {
-      "label": "Nov",
-      "usage": 24.3,
-      "previous": 22.7,
-      "id": "UCek43lyH6s"
-    }
-  ],
-  "zoneHourlyDemand": [
-    {
-      "label": "00",
-      "usage": 18,
-      "id": "IQA-yZBq6-4"
-    },
-    {
-      "label": "02",
-      "usage": 12,
-      "id": "s1cPiDLZUCY"
-    },
-    {
-      "label": "04",
-      "usage": 9,
-      "id": "4TN6P6nMqM8"
-    },
-    {
-      "label": "06",
-      "usage": 16,
-      "id": "rdPY88ykZGs"
-    },
-    {
-      "label": "08",
-      "usage": 39,
-      "id": "AWWzYSG9uhk"
-    },
-    {
-      "label": "10",
-      "usage": 52,
-      "id": "2v_tKiCZHuE"
-    },
-    {
-      "label": "12",
-      "usage": 48,
-      "id": "h1dZswTHm9s"
-    },
-    {
-      "label": "14",
-      "usage": 44,
-      "id": "B3CIpcrlf0c"
-    },
-    {
-      "label": "16",
-      "usage": 61,
-      "id": "KJeOrPEJZ9o"
-    },
-    {
-      "label": "18",
-      "usage": 88,
-      "id": "UCbBKAGfULk"
-    },
-    {
-      "label": "20",
-      "usage": 96,
-      "id": "E-tGoV1YHkQ"
-    },
-    {
-      "label": "22",
-      "usage": 63,
-      "id": "Yhk6C58UjzY"
-    }
-  ],
-  "zoneReports": [
-    {
-      "id": "zr-01",
-      "title": "Monthly energy and billing summary",
-      "detail": "Usage, billing, and collection performance",
-      "updatedAt": "Updated today",
-      "kind": "consumption"
-    },
-    {
-      "id": "zr-02",
-      "title": "Meter health and connectivity",
-      "detail": "Offline devices, signal health, and sync history",
-      "updatedAt": "Updated today",
-      "kind": "meters"
-    },
-    {
-      "id": "zr-03",
-      "title": "Consumer enrollment",
-      "detail": "New registrations and account status",
-      "updatedAt": "Updated yesterday",
-      "kind": "users"
-    }
-  ],
-  "zoneAreaUsage": [
-    {
-      "id": "area-kadri",
-      "area": "Kadri",
-      "usage": 5.2
-    },
-    {
-      "id": "area-bejai",
-      "area": "Bejai",
-      "usage": 4.7
-    },
-    {
-      "id": "area-urwa",
-      "area": "Urwa",
-      "usage": 3.8
-    },
-    {
-      "id": "area-kottara",
-      "area": "Kottara",
-      "usage": 3.4
-    },
-    {
-      "id": "area-derebail",
-      "area": "Derebail",
-      "usage": 2.9
-    },
-    {
-      "id": "area-other",
-      "area": "Other",
-      "usage": 4.3
-    }
-  ],
-  "zoneDashboardStats": [
-    {
-      "id": "zone-mng-north",
-      "totalMeters": 2846,
-      "onlineMeters": 2703,
-      "registeredConsumers": 2412,
-      "activeServiceAreas": 12,
-      "monthlyEnergyMwh": 24320,
-      "yearlyEnergyMwh": 241902,
-      "weeklyEnergyMwh": 4218,
-      "averageDailyUsageKwh": 786,
-      "peakDemandKw": 1842,
-      "collectionRate": 96.4,
-      "onlineRate": 95,
-      "lastFleetSync": "Today at 10:45 AM",
-      "metersNeedingReview": 143,
-      "highestCoverageArea": "Kadri Hills",
-      "highestCoveragePercent": 99.2,
-      "averageUsageChangePercent": 7.1,
-      "collectionRateChangePercent": 1.2,
-      "maintenanceMeters": 45,
-      "offlineMeters": 98
-    }
-  ],
-  "zoneWeeklyConsumption": [
-    {
-      "label": "Mon",
-      "usage": 13.8,
-      "previous": 12.4,
-      "id": "5xGCrzxCvlQ"
-    },
-    {
-      "label": "Tue",
-      "usage": 14.4,
-      "previous": 13.7,
-      "id": "33MWEb8Bz08"
-    },
-    {
-      "label": "Wed",
-      "usage": 12.9,
-      "previous": 14.1,
-      "id": "n6oiYg9hX_c"
-    },
-    {
-      "label": "Thu",
-      "usage": 14.8,
-      "previous": 13.2,
-      "id": "yt03PZf3kbA"
-    },
-    {
-      "label": "Fri",
-      "usage": 15.2,
-      "previous": 14.6,
-      "id": "4KEEwGFmsgY"
-    },
-    {
-      "label": "Sat",
-      "usage": 17.1,
-      "previous": 16.8,
-      "id": "IQYEULrXBFU"
-    },
-    {
-      "label": "Sun",
-      "usage": 15.6,
-      "previous": 15.1,
-      "id": "bgfupgKMXa4"
-    }
-  ],
-  "zoneYearlyConsumption": [
-    {
-      "label": "Jun",
-      "usage": 18.4,
-      "previous": 17.2,
-      "id": "yX_nc0glxiQ"
-    },
-    {
-      "label": "Jul",
-      "usage": 20.1,
-      "previous": 18.8,
-      "id": "G-irGdd6kVE"
-    },
-    {
-      "label": "Aug",
-      "usage": 19.2,
-      "previous": 19.6,
-      "id": "iu1PXtq6Heg"
-    },
-    {
-      "label": "Sep",
-      "usage": 21.8,
-      "previous": 20.4,
-      "id": "015k1PzhmBE"
-    },
-    {
-      "label": "Oct",
-      "usage": 22.6,
-      "previous": 21.1,
-      "id": "rn3CBxJLM8c"
-    },
-    {
-      "label": "Nov",
-      "usage": 24.3,
-      "previous": 22.7,
-      "id": "gDoCmLN26WM"
-    }
-  ],
-  "zoneMeterReadings": [
-    {
-      "id": "m-20418-reading-1",
-      "meterId": "m-20418",
-      "day": "2026-11-28",
-      "reading": 16743.2,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20418-reading-2",
-      "meterId": "m-20418",
-      "day": "2026-11-27",
-      "reading": 16728.2,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20418-reading-3",
-      "meterId": "m-20418",
-      "day": "2026-11-26",
-      "reading": 16713.9,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20418-reading-4",
-      "meterId": "m-20418",
-      "day": "2026-11-25",
-      "reading": 16700.1,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20418-reading-5",
-      "meterId": "m-20418",
-      "day": "2026-11-24",
-      "reading": 16683.9,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20419-reading-1",
-      "meterId": "m-20419",
-      "day": "2026-11-28",
-      "reading": 12538.6,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20419-reading-2",
-      "meterId": "m-20419",
-      "day": "2026-11-27",
-      "reading": 12523.6,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20419-reading-3",
-      "meterId": "m-20419",
-      "day": "2026-11-26",
-      "reading": 12509.3,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20419-reading-4",
-      "meterId": "m-20419",
-      "day": "2026-11-25",
-      "reading": 12495.5,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20419-reading-5",
-      "meterId": "m-20419",
-      "day": "2026-11-24",
-      "reading": 12479.3,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20420-reading-1",
-      "meterId": "m-20420",
-      "day": "2026-11-28",
-      "reading": 9872.1,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20420-reading-2",
-      "meterId": "m-20420",
-      "day": "2026-11-27",
-      "reading": 9857.1,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20420-reading-3",
-      "meterId": "m-20420",
-      "day": "2026-11-26",
-      "reading": 9842.8,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20420-reading-4",
-      "meterId": "m-20420",
-      "day": "2026-11-25",
-      "reading": 9829,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20420-reading-5",
-      "meterId": "m-20420",
-      "day": "2026-11-24",
-      "reading": 9812.8,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20421-reading-1",
-      "meterId": "m-20421",
-      "day": "2026-11-28",
-      "reading": 22109.7,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20421-reading-2",
-      "meterId": "m-20421",
-      "day": "2026-11-27",
-      "reading": 22094.7,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20421-reading-3",
-      "meterId": "m-20421",
-      "day": "2026-11-26",
-      "reading": 22080.4,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20421-reading-4",
-      "meterId": "m-20421",
-      "day": "2026-11-25",
-      "reading": 22066.6,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20421-reading-5",
-      "meterId": "m-20421",
-      "day": "2026-11-24",
-      "reading": 22050.4,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20422-reading-1",
-      "meterId": "m-20422",
-      "day": "2026-11-28",
-      "reading": 11084.3,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20422-reading-2",
-      "meterId": "m-20422",
-      "day": "2026-11-27",
-      "reading": 11069.3,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20422-reading-3",
-      "meterId": "m-20422",
-      "day": "2026-11-26",
-      "reading": 11055,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20422-reading-4",
-      "meterId": "m-20422",
-      "day": "2026-11-25",
-      "reading": 11041.2,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20422-reading-5",
-      "meterId": "m-20422",
-      "day": "2026-11-24",
-      "reading": 11025,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20423-reading-1",
-      "meterId": "m-20423",
-      "day": "2026-11-28",
-      "reading": 18326.9,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20423-reading-2",
-      "meterId": "m-20423",
-      "day": "2026-11-27",
-      "reading": 18311.9,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20423-reading-3",
-      "meterId": "m-20423",
-      "day": "2026-11-26",
-      "reading": 18297.6,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20423-reading-4",
-      "meterId": "m-20423",
-      "day": "2026-11-25",
-      "reading": 18283.8,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20423-reading-5",
-      "meterId": "m-20423",
-      "day": "2026-11-24",
-      "reading": 18267.6,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20424-reading-1",
-      "meterId": "m-20424",
-      "day": "2026-11-28",
-      "reading": 14520.4,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20424-reading-2",
-      "meterId": "m-20424",
-      "day": "2026-11-27",
-      "reading": 14505.4,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20424-reading-3",
-      "meterId": "m-20424",
-      "day": "2026-11-26",
-      "reading": 14491.1,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20424-reading-4",
-      "meterId": "m-20424",
-      "day": "2026-11-25",
-      "reading": 14477.3,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20424-reading-5",
-      "meterId": "m-20424",
-      "day": "2026-11-24",
-      "reading": 14461.1,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20425-reading-1",
-      "meterId": "m-20425",
-      "day": "2026-11-28",
-      "reading": 7610.2,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20425-reading-2",
-      "meterId": "m-20425",
-      "day": "2026-11-27",
-      "reading": 7595.2,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20425-reading-3",
-      "meterId": "m-20425",
-      "day": "2026-11-26",
-      "reading": 7580.9,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20425-reading-4",
-      "meterId": "m-20425",
-      "day": "2026-11-25",
-      "reading": 7567.1,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20425-reading-5",
-      "meterId": "m-20425",
-      "day": "2026-11-24",
-      "reading": 7550.9,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20426-reading-1",
-      "meterId": "m-20426",
-      "day": "2026-11-28",
-      "reading": 19882.8,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20426-reading-2",
-      "meterId": "m-20426",
-      "day": "2026-11-27",
-      "reading": 19867.8,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20426-reading-3",
-      "meterId": "m-20426",
-      "day": "2026-11-26",
-      "reading": 19853.5,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20426-reading-4",
-      "meterId": "m-20426",
-      "day": "2026-11-25",
-      "reading": 19839.7,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20426-reading-5",
-      "meterId": "m-20426",
-      "day": "2026-11-24",
-      "reading": 19823.5,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20427-reading-1",
-      "meterId": "m-20427",
-      "day": "2026-11-28",
-      "reading": 13240.1,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20427-reading-2",
-      "meterId": "m-20427",
-      "day": "2026-11-27",
-      "reading": 13225.1,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20427-reading-3",
-      "meterId": "m-20427",
-      "day": "2026-11-26",
-      "reading": 13210.8,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20427-reading-4",
-      "meterId": "m-20427",
-      "day": "2026-11-25",
-      "reading": 13197,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20427-reading-5",
-      "meterId": "m-20427",
-      "day": "2026-11-24",
-      "reading": 13180.8,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20428-reading-1",
-      "meterId": "m-20428",
-      "day": "2026-11-28",
-      "reading": 9044.8,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20428-reading-2",
-      "meterId": "m-20428",
-      "day": "2026-11-27",
-      "reading": 9029.8,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20428-reading-3",
-      "meterId": "m-20428",
-      "day": "2026-11-26",
-      "reading": 9015.5,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20428-reading-4",
-      "meterId": "m-20428",
-      "day": "2026-11-25",
-      "reading": 9001.7,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20428-reading-5",
-      "meterId": "m-20428",
-      "day": "2026-11-24",
-      "reading": 8985.5,
-      "consumption": 12.7,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20429-reading-1",
-      "meterId": "m-20429",
-      "day": "2026-11-28",
-      "reading": 17402.5,
-      "consumption": 15,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20429-reading-2",
-      "meterId": "m-20429",
-      "day": "2026-11-27",
-      "reading": 17387.5,
-      "consumption": 14.3,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20429-reading-3",
-      "meterId": "m-20429",
-      "day": "2026-11-26",
-      "reading": 17373.2,
-      "consumption": 13.8,
-      "signal": "Good"
-    },
-    {
-      "id": "m-20429-reading-4",
-      "meterId": "m-20429",
-      "day": "2026-11-25",
-      "reading": 17359.4,
-      "consumption": 16.2,
-      "signal": "Fair"
-    },
-    {
-      "id": "m-20429-reading-5",
-      "meterId": "m-20429",
-      "day": "2026-11-24",
-      "reading": 17343.2,
-      "consumption": 12.7,
-      "signal": "Good"
-    }
-  ],
-  "zoneSettingsDefaults": [
-    {
-      "id": "zone-mng-north",
-      "syncInterval": "15 minutes",
-      "alertThreshold": "20",
-      "emailAlerts": true,
-      "smsAlerts": false,
-      "weeklyReport": true,
-      "maintenanceWindow": "02:00–04:00"
-    }
-  ],
-  "zoneTariffPlans": [
-    {
-      "id": "residential-standard",
-      "name": "Residential · Standard"
-    }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+    "users": [
+        {
+            "id": "1",
+            "name": "Sowrabh",
+            "email": "sowrabh@gmail.com",
+            "role": "Admin"
+        },
+        {
+            "id": "2",
+            "name": "Rahul",
+            "email": "rahul@gmail.com",
+            "role": "User",
+            "phone": "+91 98765 43210",
+            "notificationPreferences": {
+                "email": true,
+                "sms": false
+            }
+        },
+        {
+            "id": "3",
+            "name": "Kiran",
+            "email": "kiran@gmail.com",
+            "role": "User"
+        }
+    ],
+    "dailyData": [
+        {
+            "id": "1",
+            "date": "2026-11-01",
+            "units": 12.5
+        },
+        {
+            "id": "2",
+            "date": "2026-11-02",
+            "units": 14.2
+        },
+        {
+            "id": "3",
+            "date": "2026-11-03",
+            "units": 11.8
+        }
+    ],
+    "weeklyData": [
+        {
+            "id": "1",
+            "week": "Week 1",
+            "units": 85.4
+        },
+        {
+            "id": "2",
+            "week": "Week 2",
+            "units": 92.1
+        }
+    ],
+    "monthlyData": [
+        {
+            "id": "1",
+            "month": "October",
+            "units": 370.6
+        },
+        {
+            "id": "2",
+            "month": "November",
+            "units": 348.9
+        }
+    ],
+    "zones": [
+        {
+            "id": "zone-mng-north",
+            "name": "Mangalore North",
+            "code": "KA-MNG-04",
+            "region": "Karnataka · Coastal",
+            "administrator": "Sowmya Kini",
+            "serviceAreas": [
+                "Kadri Hills",
+                "Bejai",
+                "Urwa",
+                "Kottara Chowki",
+                "Derebail",
+                "Kulshekar",
+                "Ashok Nagar",
+                "Lalbagh",
+                "Bendoor",
+                "Falnir",
+                "Bondel",
+                "Kadri Kambla"
+            ],
+            "syncInterval": "15 minutes",
+            "alertThreshold": "20",
+            "emailAlerts": true,
+            "smsAlerts": false,
+            "weeklyReport": true,
+            "maintenanceWindow": "02:00–04:00"
+        }
+    ],
+    "zoneMeters": [
+        {
+            "id": "m-20418",
+            "meterNumber": "MNG-20418",
+            "customer": "Rahul Sharma",
+            "email": "rahul.sharma@email.com",
+            "address": "12, Kadri Hills, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 16743.2,
+            "lastSync": "Today, 10:42 AM",
+            "monthlyUsage": 348.9,
+            "installedOn": "2023-08-16",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20419",
+            "meterNumber": "MNG-20419",
+            "customer": "Ananya Rao",
+            "email": "ananya.rao@email.com",
+            "address": "8, Bejai Main Road, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 12538.6,
+            "lastSync": "Today, 10:35 AM",
+            "monthlyUsage": 292.4,
+            "installedOn": "2022-11-03",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20420",
+            "meterNumber": "MNG-20420",
+            "customer": "Vikram Hegde",
+            "email": "vikram.h@email.com",
+            "address": "41, Kottara Chowki, Mangalore",
+            "meterType": "Prepaid meter",
+            "status": "Offline",
+            "lastReading": 9872.1,
+            "lastSync": "Yesterday, 7:18 PM",
+            "monthlyUsage": 0,
+            "installedOn": "2021-04-29",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20421",
+            "meterNumber": "MNG-20421",
+            "customer": "Meera Pai",
+            "email": "meera.pai@email.com",
+            "address": "3, Urwa Market, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 22109.7,
+            "lastSync": "Today, 10:21 AM",
+            "monthlyUsage": 410.2,
+            "installedOn": "2024-01-11",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20422",
+            "meterNumber": "MNG-20422",
+            "customer": "Arjun Shetty",
+            "email": "arjun.s@email.com",
+            "address": "19, Derebail, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Maintenance",
+            "lastReading": 11084.3,
+            "lastSync": "Nov 26, 2:10 PM",
+            "monthlyUsage": 126.7,
+            "installedOn": "2020-09-07",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20423",
+            "meterNumber": "MNG-20423",
+            "customer": "Nisha D'Souza",
+            "email": "nisha.ds@email.com",
+            "address": "5, Kulshekar, Mangalore",
+            "meterType": "Prepaid meter",
+            "status": "Active",
+            "lastReading": 18326.9,
+            "lastSync": "Today, 9:57 AM",
+            "monthlyUsage": 305.1,
+            "installedOn": "2023-05-22",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20424",
+            "meterNumber": "MNG-20424",
+            "customer": "Kiran Bhat",
+            "email": "kiran.bhat@email.com",
+            "address": "27, Ashok Nagar, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 14520.4,
+            "lastSync": "Today, 9:46 AM",
+            "monthlyUsage": 267.8,
+            "installedOn": "2022-02-14",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20425",
+            "meterNumber": "MNG-20425",
+            "customer": "Priya Kamath",
+            "email": "priya.k@email.com",
+            "address": "14, Lalbagh, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Offline",
+            "lastReading": 7610.2,
+            "lastSync": "Nov 25, 8:32 PM",
+            "monthlyUsage": 0,
+            "installedOn": "2021-12-01",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20426",
+            "meterNumber": "MNG-20426",
+            "customer": "Devraj Alva",
+            "email": "devraj.alva@email.com",
+            "address": "6, Bendoor, Mangalore",
+            "meterType": "Prepaid meter",
+            "status": "Active",
+            "lastReading": 19882.8,
+            "lastSync": "Today, 9:31 AM",
+            "monthlyUsage": 382.6,
+            "installedOn": "2024-06-19",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20427",
+            "meterNumber": "MNG-20427",
+            "customer": "Sana Ahmed",
+            "email": "sana.ahmed@email.com",
+            "address": "33, Falnir, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 13240.1,
+            "lastSync": "Today, 9:18 AM",
+            "monthlyUsage": 318.5,
+            "installedOn": "2023-10-28",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20428",
+            "meterNumber": "MNG-20428",
+            "customer": "Rohan Nayak",
+            "email": "rohan.nayak@email.com",
+            "address": "2, Bondel, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Maintenance",
+            "lastReading": 9044.8,
+            "lastSync": "Nov 27, 4:05 PM",
+            "monthlyUsage": 88.4,
+            "installedOn": "2019-07-12",
+            "tariffPlan": "Residential · Standard"
+        },
+        {
+            "id": "m-20429",
+            "meterNumber": "MNG-20429",
+            "customer": "Divya Prabhu",
+            "email": "divya.p@email.com",
+            "address": "17, Kadri Kambla, Mangalore",
+            "meterType": "Smart meter",
+            "status": "Active",
+            "lastReading": 17402.5,
+            "lastSync": "Today, 8:54 AM",
+            "monthlyUsage": 337.9,
+            "installedOn": "2022-05-30",
+            "tariffPlan": "Residential · Standard"
+        }
+    ],
+    "zoneUsers": [
+        {
+            "id": "zu-01",
+            "name": "Sowmya Kini",
+            "email": "sowmya.kini@mdms.in",
+            "phone": "+91 98450 22011",
+            "role": "Zone Admin",
+            "status": "Active",
+            "lastActive": "Today, 10:36 AM",
+            "joinedOn": "2024-02-12"
+        },
+        {
+            "id": "zu-02",
+            "name": "Naveen Kumar",
+            "email": "naveen.kumar@mdms.in",
+            "phone": "+91 98450 22012",
+            "role": "Field Operator",
+            "status": "Active",
+            "lastActive": "Today, 9:55 AM",
+            "joinedOn": "2024-03-05"
+        },
+        {
+            "id": "zu-03",
+            "name": "Fatima Lobo",
+            "email": "fatima.lobo@mdms.in",
+            "phone": "+91 98450 22013",
+            "role": "Customer Support",
+            "status": "Active",
+            "lastActive": "Today, 9:12 AM",
+            "joinedOn": "2024-04-18"
+        },
+        {
+            "id": "zu-04",
+            "name": "Prakash Shetty",
+            "email": "prakash.shetty@mdms.in",
+            "phone": "+91 98450 22014",
+            "role": "Field Operator",
+            "status": "Invited",
+            "lastActive": "Invite pending",
+            "joinedOn": "2024-11-20"
+        },
+        {
+            "id": "zu-05",
+            "name": "Asha D'Mello",
+            "email": "asha.dmello@mdms.in",
+            "phone": "+91 98450 22015",
+            "role": "Customer Support",
+            "status": "Active",
+            "lastActive": "Yesterday, 5:42 PM",
+            "joinedOn": "2024-06-09"
+        },
+        {
+            "id": "zu-06",
+            "name": "Harish Poojary",
+            "email": "harish.p@mdms.in",
+            "phone": "+91 98450 22016",
+            "role": "Field Operator",
+            "status": "Suspended",
+            "lastActive": "Nov 22, 11:08 AM",
+            "joinedOn": "2023-11-01"
+        },
+        {
+            "id": "zu-07",
+            "name": "Sanjana Rao",
+            "email": "sanjana.rao@mdms.in",
+            "phone": "+91 98450 22017",
+            "role": "Customer Support",
+            "status": "Active",
+            "lastActive": "Today, 8:48 AM",
+            "joinedOn": "2024-08-27"
+        }
+    ],
+    "zoneAlerts": [
+        {
+            "id": "za-01",
+            "title": "Unexpected consumption spike",
+            "detail": "Usage is 42% above the customer's 30-day average.",
+            "meterNumber": "MNG-20421",
+            "location": "Urwa Market",
+            "severity": "Critical",
+            "status": "Resolved",
+            "createdAt": "Today, 10:12 AM"
+        },
+        {
+            "id": "za-02",
+            "title": "Meter stopped reporting",
+            "detail": "No reading has been received for more than 16 hours.",
+            "meterNumber": "MNG-20420",
+            "location": "Kottara Chowki",
+            "severity": "Warning",
+            "status": "Open",
+            "createdAt": "Today, 9:44 AM"
+        },
+        {
+            "id": "za-03",
+            "title": "Repeated connection drops",
+            "detail": "The device has disconnected 8 times in the last 24 hours.",
+            "meterNumber": "MNG-20425",
+            "location": "Lalbagh",
+            "severity": "Warning",
+            "status": "Acknowledged",
+            "createdAt": "Yesterday, 8:32 PM"
+        },
+        {
+            "id": "za-04",
+            "title": "Voltage outside safe range",
+            "detail": "Voltage fell below the configured 210 V threshold.",
+            "meterNumber": "MNG-20428",
+            "location": "Bondel",
+            "severity": "Critical",
+            "status": "Open",
+            "createdAt": "Yesterday, 4:07 PM"
+        },
+        {
+            "id": "za-05",
+            "title": "Scheduled maintenance reminder",
+            "detail": "Preventive inspection is due within the next 7 days.",
+            "meterNumber": "MNG-20422",
+            "location": "Derebail",
+            "severity": "Info",
+            "status": "Resolved",
+            "createdAt": "Nov 26, 2:10 PM"
+        },
+        {
+            "id": "za-06",
+            "title": "High evening demand",
+            "detail": "Zone peak demand reached 91% of its configured limit.",
+            "meterNumber": "Zone wide",
+            "location": "Mangalore North",
+            "severity": "Warning",
+            "status": "Acknowledged",
+            "createdAt": "Nov 25, 7:48 PM"
+        }
+    ],
+    "zoneMonthlyConsumption": [
+        {
+            "label": "Jun",
+            "usage": 18.4,
+            "previous": 17.2,
+            "id": "uYJiLqiO9jA"
+        },
+        {
+            "label": "Jul",
+            "usage": 20.1,
+            "previous": 18.8,
+            "id": "fczg0wrXZKg"
+        },
+        {
+            "label": "Aug",
+            "usage": 19.2,
+            "previous": 19.6,
+            "id": "6jnW8Wtg43I"
+        },
+        {
+            "label": "Sep",
+            "usage": 21.8,
+            "previous": 20.4,
+            "id": "VH19kyksN60"
+        },
+        {
+            "label": "Oct",
+            "usage": 22.6,
+            "previous": 21.1,
+            "id": "aEy7s812hxM"
+        },
+        {
+            "label": "Nov",
+            "usage": 24.3,
+            "previous": 22.7,
+            "id": "UCek43lyH6s"
+        }
+    ],
+    "zoneHourlyDemand": [
+        {
+            "label": "00",
+            "usage": 18,
+            "id": "IQA-yZBq6-4"
+        },
+        {
+            "label": "02",
+            "usage": 12,
+            "id": "s1cPiDLZUCY"
+        },
+        {
+            "label": "04",
+            "usage": 9,
+            "id": "4TN6P6nMqM8"
+        },
+        {
+            "label": "06",
+            "usage": 16,
+            "id": "rdPY88ykZGs"
+        },
+        {
+            "label": "08",
+            "usage": 39,
+            "id": "AWWzYSG9uhk"
+        },
+        {
+            "label": "10",
+            "usage": 52,
+            "id": "2v_tKiCZHuE"
+        },
+        {
+            "label": "12",
+            "usage": 48,
+            "id": "h1dZswTHm9s"
+        },
+        {
+            "label": "14",
+            "usage": 44,
+            "id": "B3CIpcrlf0c"
+        },
+        {
+            "label": "16",
+            "usage": 61,
+            "id": "KJeOrPEJZ9o"
+        },
+        {
+            "label": "18",
+            "usage": 88,
+            "id": "UCbBKAGfULk"
+        },
+        {
+            "label": "20",
+            "usage": 96,
+            "id": "E-tGoV1YHkQ"
+        },
+        {
+            "label": "22",
+            "usage": 63,
+            "id": "Yhk6C58UjzY"
+        }
+    ],
+    "zoneReports": [
+        {
+            "id": "zr-01",
+            "title": "Monthly energy and billing summary",
+            "detail": "Usage, billing, and collection performance",
+            "updatedAt": "Updated today",
+            "kind": "consumption"
+        },
+        {
+            "id": "zr-02",
+            "title": "Meter health and connectivity",
+            "detail": "Offline devices, signal health, and sync history",
+            "updatedAt": "Updated today",
+            "kind": "meters"
+        },
+        {
+            "id": "zr-03",
+            "title": "Consumer enrollment",
+            "detail": "New registrations and account status",
+            "updatedAt": "Updated yesterday",
+            "kind": "users"
+        }
+    ],
+    "zoneAreaUsage": [
+        {
+            "id": "area-kadri",
+            "area": "Kadri",
+            "usage": 5.2
+        },
+        {
+            "id": "area-bejai",
+            "area": "Bejai",
+            "usage": 4.7
+        },
+        {
+            "id": "area-urwa",
+            "area": "Urwa",
+            "usage": 3.8
+        },
+        {
+            "id": "area-kottara",
+            "area": "Kottara",
+            "usage": 3.4
+        },
+        {
+            "id": "area-derebail",
+            "area": "Derebail",
+            "usage": 2.9
+        },
+        {
+            "id": "area-other",
+            "area": "Other",
+            "usage": 4.3
+        }
+    ],
+    "zoneDashboardStats": [
+        {
+            "id": "zone-mng-north",
+            "totalMeters": 2846,
+            "onlineMeters": 2703,
+            "registeredConsumers": 2412,
+            "activeServiceAreas": 12,
+            "monthlyEnergyMwh": 24320,
+            "yearlyEnergyMwh": 241902,
+            "weeklyEnergyMwh": 4218,
+            "averageDailyUsageKwh": 786,
+            "peakDemandKw": 1842,
+            "collectionRate": 96.4,
+            "onlineRate": 95,
+            "lastFleetSync": "Today at 10:45 AM",
+            "metersNeedingReview": 143,
+            "highestCoverageArea": "Kadri Hills",
+            "highestCoveragePercent": 99.2,
+            "averageUsageChangePercent": 7.1,
+            "collectionRateChangePercent": 1.2,
+            "maintenanceMeters": 45,
+            "offlineMeters": 98
+        }
+    ],
+    "zoneWeeklyConsumption": [
+        {
+            "label": "Mon",
+            "usage": 13.8,
+            "previous": 12.4,
+            "id": "5xGCrzxCvlQ"
+        },
+        {
+            "label": "Tue",
+            "usage": 14.4,
+            "previous": 13.7,
+            "id": "33MWEb8Bz08"
+        },
+        {
+            "label": "Wed",
+            "usage": 12.9,
+            "previous": 14.1,
+            "id": "n6oiYg9hX_c"
+        },
+        {
+            "label": "Thu",
+            "usage": 14.8,
+            "previous": 13.2,
+            "id": "yt03PZf3kbA"
+        },
+        {
+            "label": "Fri",
+            "usage": 15.2,
+            "previous": 14.6,
+            "id": "4KEEwGFmsgY"
+        },
+        {
+            "label": "Sat",
+            "usage": 17.1,
+            "previous": 16.8,
+            "id": "IQYEULrXBFU"
+        },
+        {
+            "label": "Sun",
+            "usage": 15.6,
+            "previous": 15.1,
+            "id": "bgfupgKMXa4"
+        }
+    ],
+    "zoneYearlyConsumption": [
+        {
+            "label": "Jun",
+            "usage": 18.4,
+            "previous": 17.2,
+            "id": "yX_nc0glxiQ"
+        },
+        {
+            "label": "Jul",
+            "usage": 20.1,
+            "previous": 18.8,
+            "id": "G-irGdd6kVE"
+        },
+        {
+            "label": "Aug",
+            "usage": 19.2,
+            "previous": 19.6,
+            "id": "iu1PXtq6Heg"
+        },
+        {
+            "label": "Sep",
+            "usage": 21.8,
+            "previous": 20.4,
+            "id": "015k1PzhmBE"
+        },
+        {
+            "label": "Oct",
+            "usage": 22.6,
+            "previous": 21.1,
+            "id": "rn3CBxJLM8c"
+        },
+        {
+            "label": "Nov",
+            "usage": 24.3,
+            "previous": 22.7,
+            "id": "gDoCmLN26WM"
+        }
+    ],
+    "zoneMeterReadings": [
+        {
+            "id": "m-20418-reading-1",
+            "meterId": "m-20418",
+            "day": "2026-11-28",
+            "reading": 16743.2,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20418-reading-2",
+            "meterId": "m-20418",
+            "day": "2026-11-27",
+            "reading": 16728.2,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20418-reading-3",
+            "meterId": "m-20418",
+            "day": "2026-11-26",
+            "reading": 16713.9,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20418-reading-4",
+            "meterId": "m-20418",
+            "day": "2026-11-25",
+            "reading": 16700.1,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20418-reading-5",
+            "meterId": "m-20418",
+            "day": "2026-11-24",
+            "reading": 16683.9,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20419-reading-1",
+            "meterId": "m-20419",
+            "day": "2026-11-28",
+            "reading": 12538.6,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20419-reading-2",
+            "meterId": "m-20419",
+            "day": "2026-11-27",
+            "reading": 12523.6,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20419-reading-3",
+            "meterId": "m-20419",
+            "day": "2026-11-26",
+            "reading": 12509.3,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20419-reading-4",
+            "meterId": "m-20419",
+            "day": "2026-11-25",
+            "reading": 12495.5,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20419-reading-5",
+            "meterId": "m-20419",
+            "day": "2026-11-24",
+            "reading": 12479.3,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20420-reading-1",
+            "meterId": "m-20420",
+            "day": "2026-11-28",
+            "reading": 9872.1,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20420-reading-2",
+            "meterId": "m-20420",
+            "day": "2026-11-27",
+            "reading": 9857.1,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20420-reading-3",
+            "meterId": "m-20420",
+            "day": "2026-11-26",
+            "reading": 9842.8,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20420-reading-4",
+            "meterId": "m-20420",
+            "day": "2026-11-25",
+            "reading": 9829,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20420-reading-5",
+            "meterId": "m-20420",
+            "day": "2026-11-24",
+            "reading": 9812.8,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20421-reading-1",
+            "meterId": "m-20421",
+            "day": "2026-11-28",
+            "reading": 22109.7,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20421-reading-2",
+            "meterId": "m-20421",
+            "day": "2026-11-27",
+            "reading": 22094.7,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20421-reading-3",
+            "meterId": "m-20421",
+            "day": "2026-11-26",
+            "reading": 22080.4,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20421-reading-4",
+            "meterId": "m-20421",
+            "day": "2026-11-25",
+            "reading": 22066.6,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20421-reading-5",
+            "meterId": "m-20421",
+            "day": "2026-11-24",
+            "reading": 22050.4,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20422-reading-1",
+            "meterId": "m-20422",
+            "day": "2026-11-28",
+            "reading": 11084.3,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20422-reading-2",
+            "meterId": "m-20422",
+            "day": "2026-11-27",
+            "reading": 11069.3,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20422-reading-3",
+            "meterId": "m-20422",
+            "day": "2026-11-26",
+            "reading": 11055,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20422-reading-4",
+            "meterId": "m-20422",
+            "day": "2026-11-25",
+            "reading": 11041.2,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20422-reading-5",
+            "meterId": "m-20422",
+            "day": "2026-11-24",
+            "reading": 11025,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20423-reading-1",
+            "meterId": "m-20423",
+            "day": "2026-11-28",
+            "reading": 18326.9,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20423-reading-2",
+            "meterId": "m-20423",
+            "day": "2026-11-27",
+            "reading": 18311.9,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20423-reading-3",
+            "meterId": "m-20423",
+            "day": "2026-11-26",
+            "reading": 18297.6,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20423-reading-4",
+            "meterId": "m-20423",
+            "day": "2026-11-25",
+            "reading": 18283.8,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20423-reading-5",
+            "meterId": "m-20423",
+            "day": "2026-11-24",
+            "reading": 18267.6,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20424-reading-1",
+            "meterId": "m-20424",
+            "day": "2026-11-28",
+            "reading": 14520.4,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20424-reading-2",
+            "meterId": "m-20424",
+            "day": "2026-11-27",
+            "reading": 14505.4,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20424-reading-3",
+            "meterId": "m-20424",
+            "day": "2026-11-26",
+            "reading": 14491.1,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20424-reading-4",
+            "meterId": "m-20424",
+            "day": "2026-11-25",
+            "reading": 14477.3,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20424-reading-5",
+            "meterId": "m-20424",
+            "day": "2026-11-24",
+            "reading": 14461.1,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20425-reading-1",
+            "meterId": "m-20425",
+            "day": "2026-11-28",
+            "reading": 7610.2,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20425-reading-2",
+            "meterId": "m-20425",
+            "day": "2026-11-27",
+            "reading": 7595.2,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20425-reading-3",
+            "meterId": "m-20425",
+            "day": "2026-11-26",
+            "reading": 7580.9,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20425-reading-4",
+            "meterId": "m-20425",
+            "day": "2026-11-25",
+            "reading": 7567.1,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20425-reading-5",
+            "meterId": "m-20425",
+            "day": "2026-11-24",
+            "reading": 7550.9,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20426-reading-1",
+            "meterId": "m-20426",
+            "day": "2026-11-28",
+            "reading": 19882.8,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20426-reading-2",
+            "meterId": "m-20426",
+            "day": "2026-11-27",
+            "reading": 19867.8,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20426-reading-3",
+            "meterId": "m-20426",
+            "day": "2026-11-26",
+            "reading": 19853.5,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20426-reading-4",
+            "meterId": "m-20426",
+            "day": "2026-11-25",
+            "reading": 19839.7,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20426-reading-5",
+            "meterId": "m-20426",
+            "day": "2026-11-24",
+            "reading": 19823.5,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20427-reading-1",
+            "meterId": "m-20427",
+            "day": "2026-11-28",
+            "reading": 13240.1,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20427-reading-2",
+            "meterId": "m-20427",
+            "day": "2026-11-27",
+            "reading": 13225.1,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20427-reading-3",
+            "meterId": "m-20427",
+            "day": "2026-11-26",
+            "reading": 13210.8,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20427-reading-4",
+            "meterId": "m-20427",
+            "day": "2026-11-25",
+            "reading": 13197,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20427-reading-5",
+            "meterId": "m-20427",
+            "day": "2026-11-24",
+            "reading": 13180.8,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20428-reading-1",
+            "meterId": "m-20428",
+            "day": "2026-11-28",
+            "reading": 9044.8,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20428-reading-2",
+            "meterId": "m-20428",
+            "day": "2026-11-27",
+            "reading": 9029.8,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20428-reading-3",
+            "meterId": "m-20428",
+            "day": "2026-11-26",
+            "reading": 9015.5,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20428-reading-4",
+            "meterId": "m-20428",
+            "day": "2026-11-25",
+            "reading": 9001.7,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20428-reading-5",
+            "meterId": "m-20428",
+            "day": "2026-11-24",
+            "reading": 8985.5,
+            "consumption": 12.7,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20429-reading-1",
+            "meterId": "m-20429",
+            "day": "2026-11-28",
+            "reading": 17402.5,
+            "consumption": 15,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20429-reading-2",
+            "meterId": "m-20429",
+            "day": "2026-11-27",
+            "reading": 17387.5,
+            "consumption": 14.3,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20429-reading-3",
+            "meterId": "m-20429",
+            "day": "2026-11-26",
+            "reading": 17373.2,
+            "consumption": 13.8,
+            "signal": "Good"
+        },
+        {
+            "id": "m-20429-reading-4",
+            "meterId": "m-20429",
+            "day": "2026-11-25",
+            "reading": 17359.4,
+            "consumption": 16.2,
+            "signal": "Fair"
+        },
+        {
+            "id": "m-20429-reading-5",
+            "meterId": "m-20429",
+            "day": "2026-11-24",
+            "reading": 17343.2,
+            "consumption": 12.7,
+            "signal": "Good"
+        }
+    ],
+    "zoneSettingsDefaults": [
+        {
+            "id": "zone-mng-north",
+            "syncInterval": "15 minutes",
+            "alertThreshold": "20",
+            "emailAlerts": true,
+            "smsAlerts": false,
+            "weeklyReport": true,
+            "maintenanceWindow": "02:00–04:00"
+        }
+    ],
+    "zoneTariffPlans": [
+        {
+            "id": "residential-standard",
+            "name": "Residential · Standard"
+        }
+    ],
+    "$schema": "./node_modules/json-server/schema.json",
+    "dashboardSummary": [
+        {
+            "id": "1",
+            "userId": 2,
+            "userName": "Rahul",
+            "zoneName": "Mangalore North",
+            "meterNumber": "MNG-20418",
+            "lastSynced": "Today, 10:58 AM",
+            "currentConsumptionKwh": 14.8,
+            "currentMonthBill": 2486.5,
+            "billDueDate": "2026-11-30",
+            "outstandingBalance": 2486.5,
+            "lastPaymentAmount": 2240.0,
+            "lastPaymentDate": "2026-10-03"
+        }
+    ],
+    "bills": [
+        {
+            "id": "bill-2026-11",
+            "userId": 2,
+            "month": "2026-11",
+            "monthLabel": "November 2026",
+            "amount": 2486.5,
+            "dueDate": "2026-11-30",
+            "status": "Pending"
+        },
+        {
+            "id": "bill-2026-10",
+            "userId": 2,
+            "month": "2026-10",
+            "monthLabel": "October 2026",
+            "amount": 2240.0,
+            "dueDate": "2026-10-31",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-09",
+            "userId": 2,
+            "month": "2026-09",
+            "monthLabel": "September 2026",
+            "amount": 2318.75,
+            "dueDate": "2026-09-30",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-08",
+            "userId": 2,
+            "month": "2026-08",
+            "monthLabel": "August 2026",
+            "amount": 2186.25,
+            "dueDate": "2026-08-31",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-07",
+            "userId": 2,
+            "month": "2026-07",
+            "monthLabel": "July 2026",
+            "amount": 2524.0,
+            "dueDate": "2026-07-31",
+            "status": "Overdue"
+        },
+        {
+            "id": "bill-2026-06",
+            "userId": 2,
+            "month": "2026-06",
+            "monthLabel": "June 2026",
+            "amount": 2389.5,
+            "dueDate": "2026-06-30",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-05",
+            "userId": 2,
+            "month": "2026-05",
+            "monthLabel": "May 2026",
+            "amount": 2297.25,
+            "dueDate": "2026-05-31",
+            "status": "Overdue"
+        },
+        {
+            "id": "bill-2026-04",
+            "userId": 2,
+            "month": "2026-04",
+            "monthLabel": "April 2026",
+            "amount": 2168.0,
+            "dueDate": "2026-04-30",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-03",
+            "userId": 2,
+            "month": "2026-03",
+            "monthLabel": "March 2026",
+            "amount": 2206.75,
+            "dueDate": "2026-03-31",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2026-02",
+            "userId": 2,
+            "month": "2026-02",
+            "monthLabel": "February 2026",
+            "amount": 2450.0,
+            "dueDate": "2026-02-28",
+            "status": "Overdue"
+        },
+        {
+            "id": "bill-2026-01",
+            "userId": 2,
+            "month": "2026-01",
+            "monthLabel": "January 2026",
+            "amount": 2138.5,
+            "dueDate": "2026-01-31",
+            "status": "Paid"
+        },
+        {
+            "id": "bill-2025-12",
+            "userId": 2,
+            "month": "2025-12",
+            "monthLabel": "December 2025",
+            "amount": 2196.0,
+            "dueDate": "2025-12-31",
+            "status": "Paid"
+        }
+    ],
+    "billDays": [
+        {
+            "id": "bill-2026-11-day-01",
+            "billId": "bill-2026-11",
+            "date": "2026-11-01",
+            "reading": 15014.5,
+            "consumption": 14.5,
+            "cost": 87.92
+        },
+        {
+            "id": "bill-2026-11-day-02",
+            "billId": "bill-2026-11",
+            "date": "2026-11-02",
+            "reading": 15029.7,
+            "consumption": 15.2,
+            "cost": 92.16
+        },
+        {
+            "id": "bill-2026-11-day-03",
+            "billId": "bill-2026-11",
+            "date": "2026-11-03",
+            "reading": 15045.6,
+            "consumption": 15.9,
+            "cost": 96.4
+        },
+        {
+            "id": "bill-2026-11-day-04",
+            "billId": "bill-2026-11",
+            "date": "2026-11-04",
+            "reading": 15056.1,
+            "consumption": 10.5,
+            "cost": 63.66
+        },
+        {
+            "id": "bill-2026-11-day-05",
+            "billId": "bill-2026-11",
+            "date": "2026-11-05",
+            "reading": 15067.3,
+            "consumption": 11.2,
+            "cost": 67.91
+        },
+        {
+            "id": "bill-2026-11-day-06",
+            "billId": "bill-2026-11",
+            "date": "2026-11-06",
+            "reading": 15079.2,
+            "consumption": 11.9,
+            "cost": 72.15
+        },
+        {
+            "id": "bill-2026-11-day-07",
+            "billId": "bill-2026-11",
+            "date": "2026-11-07",
+            "reading": 15091.8,
+            "consumption": 12.6,
+            "cost": 76.4
+        },
+        {
+            "id": "bill-2026-11-day-08",
+            "billId": "bill-2026-11",
+            "date": "2026-11-08",
+            "reading": 15105.1,
+            "consumption": 13.3,
+            "cost": 80.64
+        },
+        {
+            "id": "bill-2026-11-day-09",
+            "billId": "bill-2026-11",
+            "date": "2026-11-09",
+            "reading": 15119.1,
+            "consumption": 14.0,
+            "cost": 84.88
+        },
+        {
+            "id": "bill-2026-11-day-10",
+            "billId": "bill-2026-11",
+            "date": "2026-11-10",
+            "reading": 15133.8,
+            "consumption": 14.7,
+            "cost": 89.13
+        },
+        {
+            "id": "bill-2026-11-day-11",
+            "billId": "bill-2026-11",
+            "date": "2026-11-11",
+            "reading": 15149.2,
+            "consumption": 15.4,
+            "cost": 93.37
+        },
+        {
+            "id": "bill-2026-11-day-12",
+            "billId": "bill-2026-11",
+            "date": "2026-11-12",
+            "reading": 15165.3,
+            "consumption": 16.1,
+            "cost": 97.62
+        },
+        {
+            "id": "bill-2026-11-day-13",
+            "billId": "bill-2026-11",
+            "date": "2026-11-13",
+            "reading": 15176.0,
+            "consumption": 10.7,
+            "cost": 64.88
+        },
+        {
+            "id": "bill-2026-11-day-14",
+            "billId": "bill-2026-11",
+            "date": "2026-11-14",
+            "reading": 15187.4,
+            "consumption": 11.4,
+            "cost": 69.12
+        },
+        {
+            "id": "bill-2026-11-day-15",
+            "billId": "bill-2026-11",
+            "date": "2026-11-15",
+            "reading": 15199.5,
+            "consumption": 12.1,
+            "cost": 73.36
+        },
+        {
+            "id": "bill-2026-11-day-16",
+            "billId": "bill-2026-11",
+            "date": "2026-11-16",
+            "reading": 15212.3,
+            "consumption": 12.8,
+            "cost": 77.61
+        },
+        {
+            "id": "bill-2026-11-day-17",
+            "billId": "bill-2026-11",
+            "date": "2026-11-17",
+            "reading": 15225.8,
+            "consumption": 13.5,
+            "cost": 81.85
+        },
+        {
+            "id": "bill-2026-11-day-18",
+            "billId": "bill-2026-11",
+            "date": "2026-11-18",
+            "reading": 15240.0,
+            "consumption": 14.2,
+            "cost": 86.1
+        },
+        {
+            "id": "bill-2026-11-day-19",
+            "billId": "bill-2026-11",
+            "date": "2026-11-19",
+            "reading": 15254.9,
+            "consumption": 14.9,
+            "cost": 90.34
+        },
+        {
+            "id": "bill-2026-11-day-20",
+            "billId": "bill-2026-11",
+            "date": "2026-11-20",
+            "reading": 15270.5,
+            "consumption": 15.6,
+            "cost": 94.59
+        },
+        {
+            "id": "bill-2026-11-day-21",
+            "billId": "bill-2026-11",
+            "date": "2026-11-21",
+            "reading": 15286.8,
+            "consumption": 16.3,
+            "cost": 98.83
+        },
+        {
+            "id": "bill-2026-11-day-22",
+            "billId": "bill-2026-11",
+            "date": "2026-11-22",
+            "reading": 15297.7,
+            "consumption": 10.9,
+            "cost": 66.09
+        },
+        {
+            "id": "bill-2026-11-day-23",
+            "billId": "bill-2026-11",
+            "date": "2026-11-23",
+            "reading": 15309.3,
+            "consumption": 11.6,
+            "cost": 70.33
+        },
+        {
+            "id": "bill-2026-11-day-24",
+            "billId": "bill-2026-11",
+            "date": "2026-11-24",
+            "reading": 15321.6,
+            "consumption": 12.3,
+            "cost": 74.58
+        },
+        {
+            "id": "bill-2026-11-day-25",
+            "billId": "bill-2026-11",
+            "date": "2026-11-25",
+            "reading": 15334.6,
+            "consumption": 13.0,
+            "cost": 78.82
+        },
+        {
+            "id": "bill-2026-11-day-26",
+            "billId": "bill-2026-11",
+            "date": "2026-11-26",
+            "reading": 15348.3,
+            "consumption": 13.7,
+            "cost": 83.07
+        },
+        {
+            "id": "bill-2026-11-day-27",
+            "billId": "bill-2026-11",
+            "date": "2026-11-27",
+            "reading": 15362.7,
+            "consumption": 14.4,
+            "cost": 87.31
+        },
+        {
+            "id": "bill-2026-11-day-28",
+            "billId": "bill-2026-11",
+            "date": "2026-11-28",
+            "reading": 15377.8,
+            "consumption": 15.1,
+            "cost": 91.55
+        },
+        {
+            "id": "bill-2026-11-day-29",
+            "billId": "bill-2026-11",
+            "date": "2026-11-29",
+            "reading": 15393.6,
+            "consumption": 15.8,
+            "cost": 95.8
+        },
+        {
+            "id": "bill-2026-11-day-30",
+            "billId": "bill-2026-11",
+            "date": "2026-11-30",
+            "reading": 15410.1,
+            "consumption": 16.5,
+            "cost": 100.03
+        },
+        {
+            "id": "bill-2026-10-day-01",
+            "billId": "bill-2026-10",
+            "date": "2026-10-01",
+            "reading": 15014.2,
+            "consumption": 14.2,
+            "cost": 75.0
+        },
+        {
+            "id": "bill-2026-10-day-02",
+            "billId": "bill-2026-10",
+            "date": "2026-10-02",
+            "reading": 15029.1,
+            "consumption": 14.9,
+            "cost": 78.7
+        },
+        {
+            "id": "bill-2026-10-day-03",
+            "billId": "bill-2026-10",
+            "date": "2026-10-03",
+            "reading": 15044.7,
+            "consumption": 15.6,
+            "cost": 82.4
+        },
+        {
+            "id": "bill-2026-10-day-04",
+            "billId": "bill-2026-10",
+            "date": "2026-10-04",
+            "reading": 15061.0,
+            "consumption": 16.3,
+            "cost": 86.09
+        },
+        {
+            "id": "bill-2026-10-day-05",
+            "billId": "bill-2026-10",
+            "date": "2026-10-05",
+            "reading": 15071.9,
+            "consumption": 10.9,
+            "cost": 57.57
+        },
+        {
+            "id": "bill-2026-10-day-06",
+            "billId": "bill-2026-10",
+            "date": "2026-10-06",
+            "reading": 15083.5,
+            "consumption": 11.6,
+            "cost": 61.27
+        },
+        {
+            "id": "bill-2026-10-day-07",
+            "billId": "bill-2026-10",
+            "date": "2026-10-07",
+            "reading": 15095.8,
+            "consumption": 12.3,
+            "cost": 64.97
+        },
+        {
+            "id": "bill-2026-10-day-08",
+            "billId": "bill-2026-10",
+            "date": "2026-10-08",
+            "reading": 15108.8,
+            "consumption": 13.0,
+            "cost": 68.66
+        },
+        {
+            "id": "bill-2026-10-day-09",
+            "billId": "bill-2026-10",
+            "date": "2026-10-09",
+            "reading": 15122.5,
+            "consumption": 13.7,
+            "cost": 72.36
+        },
+        {
+            "id": "bill-2026-10-day-10",
+            "billId": "bill-2026-10",
+            "date": "2026-10-10",
+            "reading": 15136.9,
+            "consumption": 14.4,
+            "cost": 76.06
+        },
+        {
+            "id": "bill-2026-10-day-11",
+            "billId": "bill-2026-10",
+            "date": "2026-10-11",
+            "reading": 15152.0,
+            "consumption": 15.1,
+            "cost": 79.75
+        },
+        {
+            "id": "bill-2026-10-day-12",
+            "billId": "bill-2026-10",
+            "date": "2026-10-12",
+            "reading": 15167.8,
+            "consumption": 15.8,
+            "cost": 83.45
+        },
+        {
+            "id": "bill-2026-10-day-13",
+            "billId": "bill-2026-10",
+            "date": "2026-10-13",
+            "reading": 15184.3,
+            "consumption": 16.5,
+            "cost": 87.15
+        },
+        {
+            "id": "bill-2026-10-day-14",
+            "billId": "bill-2026-10",
+            "date": "2026-10-14",
+            "reading": 15195.4,
+            "consumption": 11.1,
+            "cost": 58.63
+        },
+        {
+            "id": "bill-2026-10-day-15",
+            "billId": "bill-2026-10",
+            "date": "2026-10-15",
+            "reading": 15207.2,
+            "consumption": 11.8,
+            "cost": 62.32
+        },
+        {
+            "id": "bill-2026-10-day-16",
+            "billId": "bill-2026-10",
+            "date": "2026-10-16",
+            "reading": 15219.7,
+            "consumption": 12.5,
+            "cost": 66.02
+        },
+        {
+            "id": "bill-2026-10-day-17",
+            "billId": "bill-2026-10",
+            "date": "2026-10-17",
+            "reading": 15232.9,
+            "consumption": 13.2,
+            "cost": 69.72
+        },
+        {
+            "id": "bill-2026-10-day-18",
+            "billId": "bill-2026-10",
+            "date": "2026-10-18",
+            "reading": 15246.8,
+            "consumption": 13.9,
+            "cost": 73.42
+        },
+        {
+            "id": "bill-2026-10-day-19",
+            "billId": "bill-2026-10",
+            "date": "2026-10-19",
+            "reading": 15261.4,
+            "consumption": 14.6,
+            "cost": 77.11
+        },
+        {
+            "id": "bill-2026-10-day-20",
+            "billId": "bill-2026-10",
+            "date": "2026-10-20",
+            "reading": 15276.7,
+            "consumption": 15.3,
+            "cost": 80.81
+        },
+        {
+            "id": "bill-2026-10-day-21",
+            "billId": "bill-2026-10",
+            "date": "2026-10-21",
+            "reading": 15292.7,
+            "consumption": 16.0,
+            "cost": 84.51
+        },
+        {
+            "id": "bill-2026-10-day-22",
+            "billId": "bill-2026-10",
+            "date": "2026-10-22",
+            "reading": 15303.3,
+            "consumption": 10.6,
+            "cost": 55.99
+        },
+        {
+            "id": "bill-2026-10-day-23",
+            "billId": "bill-2026-10",
+            "date": "2026-10-23",
+            "reading": 15314.6,
+            "consumption": 11.3,
+            "cost": 59.68
+        },
+        {
+            "id": "bill-2026-10-day-24",
+            "billId": "bill-2026-10",
+            "date": "2026-10-24",
+            "reading": 15326.6,
+            "consumption": 12.0,
+            "cost": 63.38
+        },
+        {
+            "id": "bill-2026-10-day-25",
+            "billId": "bill-2026-10",
+            "date": "2026-10-25",
+            "reading": 15339.3,
+            "consumption": 12.7,
+            "cost": 67.08
+        },
+        {
+            "id": "bill-2026-10-day-26",
+            "billId": "bill-2026-10",
+            "date": "2026-10-26",
+            "reading": 15352.7,
+            "consumption": 13.4,
+            "cost": 70.78
+        },
+        {
+            "id": "bill-2026-10-day-27",
+            "billId": "bill-2026-10",
+            "date": "2026-10-27",
+            "reading": 15366.8,
+            "consumption": 14.1,
+            "cost": 74.47
+        },
+        {
+            "id": "bill-2026-10-day-28",
+            "billId": "bill-2026-10",
+            "date": "2026-10-28",
+            "reading": 15381.6,
+            "consumption": 14.8,
+            "cost": 78.17
+        },
+        {
+            "id": "bill-2026-10-day-29",
+            "billId": "bill-2026-10",
+            "date": "2026-10-29",
+            "reading": 15397.1,
+            "consumption": 15.5,
+            "cost": 81.87
+        },
+        {
+            "id": "bill-2026-10-day-30",
+            "billId": "bill-2026-10",
+            "date": "2026-10-30",
+            "reading": 15413.3,
+            "consumption": 16.2,
+            "cost": 85.56
+        },
+        {
+            "id": "bill-2026-10-day-31",
+            "billId": "bill-2026-10",
+            "date": "2026-10-31",
+            "reading": 15424.1,
+            "consumption": 10.8,
+            "cost": 57.05
+        },
+        {
+            "id": "bill-2026-09-day-01",
+            "billId": "bill-2026-09",
+            "date": "2026-09-01",
+            "reading": 15013.9,
+            "consumption": 13.9,
+            "cost": 78.53
+        },
+        {
+            "id": "bill-2026-09-day-02",
+            "billId": "bill-2026-09",
+            "date": "2026-09-02",
+            "reading": 15028.5,
+            "consumption": 14.6,
+            "cost": 82.49
+        },
+        {
+            "id": "bill-2026-09-day-03",
+            "billId": "bill-2026-09",
+            "date": "2026-09-03",
+            "reading": 15043.8,
+            "consumption": 15.3,
+            "cost": 86.44
+        },
+        {
+            "id": "bill-2026-09-day-04",
+            "billId": "bill-2026-09",
+            "date": "2026-09-04",
+            "reading": 15059.8,
+            "consumption": 16.0,
+            "cost": 90.4
+        },
+        {
+            "id": "bill-2026-09-day-05",
+            "billId": "bill-2026-09",
+            "date": "2026-09-05",
+            "reading": 15070.4,
+            "consumption": 10.6,
+            "cost": 59.89
+        },
+        {
+            "id": "bill-2026-09-day-06",
+            "billId": "bill-2026-09",
+            "date": "2026-09-06",
+            "reading": 15081.7,
+            "consumption": 11.3,
+            "cost": 63.84
+        },
+        {
+            "id": "bill-2026-09-day-07",
+            "billId": "bill-2026-09",
+            "date": "2026-09-07",
+            "reading": 15093.7,
+            "consumption": 12.0,
+            "cost": 67.8
+        },
+        {
+            "id": "bill-2026-09-day-08",
+            "billId": "bill-2026-09",
+            "date": "2026-09-08",
+            "reading": 15106.4,
+            "consumption": 12.7,
+            "cost": 71.75
+        },
+        {
+            "id": "bill-2026-09-day-09",
+            "billId": "bill-2026-09",
+            "date": "2026-09-09",
+            "reading": 15119.8,
+            "consumption": 13.4,
+            "cost": 75.71
+        },
+        {
+            "id": "bill-2026-09-day-10",
+            "billId": "bill-2026-09",
+            "date": "2026-09-10",
+            "reading": 15133.9,
+            "consumption": 14.1,
+            "cost": 79.66
+        },
+        {
+            "id": "bill-2026-09-day-11",
+            "billId": "bill-2026-09",
+            "date": "2026-09-11",
+            "reading": 15148.7,
+            "consumption": 14.8,
+            "cost": 83.62
+        },
+        {
+            "id": "bill-2026-09-day-12",
+            "billId": "bill-2026-09",
+            "date": "2026-09-12",
+            "reading": 15164.2,
+            "consumption": 15.5,
+            "cost": 87.57
+        },
+        {
+            "id": "bill-2026-09-day-13",
+            "billId": "bill-2026-09",
+            "date": "2026-09-13",
+            "reading": 15180.4,
+            "consumption": 16.2,
+            "cost": 91.53
+        },
+        {
+            "id": "bill-2026-09-day-14",
+            "billId": "bill-2026-09",
+            "date": "2026-09-14",
+            "reading": 15191.2,
+            "consumption": 10.8,
+            "cost": 61.02
+        },
+        {
+            "id": "bill-2026-09-day-15",
+            "billId": "bill-2026-09",
+            "date": "2026-09-15",
+            "reading": 15202.7,
+            "consumption": 11.5,
+            "cost": 64.97
+        },
+        {
+            "id": "bill-2026-09-day-16",
+            "billId": "bill-2026-09",
+            "date": "2026-09-16",
+            "reading": 15214.9,
+            "consumption": 12.2,
+            "cost": 68.93
+        },
+        {
+            "id": "bill-2026-09-day-17",
+            "billId": "bill-2026-09",
+            "date": "2026-09-17",
+            "reading": 15227.8,
+            "consumption": 12.9,
+            "cost": 72.88
+        },
+        {
+            "id": "bill-2026-09-day-18",
+            "billId": "bill-2026-09",
+            "date": "2026-09-18",
+            "reading": 15241.4,
+            "consumption": 13.6,
+            "cost": 76.84
+        },
+        {
+            "id": "bill-2026-09-day-19",
+            "billId": "bill-2026-09",
+            "date": "2026-09-19",
+            "reading": 15255.7,
+            "consumption": 14.3,
+            "cost": 80.79
+        },
+        {
+            "id": "bill-2026-09-day-20",
+            "billId": "bill-2026-09",
+            "date": "2026-09-20",
+            "reading": 15270.7,
+            "consumption": 15.0,
+            "cost": 84.75
+        },
+        {
+            "id": "bill-2026-09-day-21",
+            "billId": "bill-2026-09",
+            "date": "2026-09-21",
+            "reading": 15286.4,
+            "consumption": 15.7,
+            "cost": 88.7
+        },
+        {
+            "id": "bill-2026-09-day-22",
+            "billId": "bill-2026-09",
+            "date": "2026-09-22",
+            "reading": 15302.8,
+            "consumption": 16.4,
+            "cost": 92.66
+        },
+        {
+            "id": "bill-2026-09-day-23",
+            "billId": "bill-2026-09",
+            "date": "2026-09-23",
+            "reading": 15313.8,
+            "consumption": 11.0,
+            "cost": 62.15
+        },
+        {
+            "id": "bill-2026-09-day-24",
+            "billId": "bill-2026-09",
+            "date": "2026-09-24",
+            "reading": 15325.5,
+            "consumption": 11.7,
+            "cost": 66.1
+        },
+        {
+            "id": "bill-2026-09-day-25",
+            "billId": "bill-2026-09",
+            "date": "2026-09-25",
+            "reading": 15337.9,
+            "consumption": 12.4,
+            "cost": 70.06
+        },
+        {
+            "id": "bill-2026-09-day-26",
+            "billId": "bill-2026-09",
+            "date": "2026-09-26",
+            "reading": 15351.0,
+            "consumption": 13.1,
+            "cost": 74.01
+        },
+        {
+            "id": "bill-2026-09-day-27",
+            "billId": "bill-2026-09",
+            "date": "2026-09-27",
+            "reading": 15364.8,
+            "consumption": 13.8,
+            "cost": 77.97
+        },
+        {
+            "id": "bill-2026-09-day-28",
+            "billId": "bill-2026-09",
+            "date": "2026-09-28",
+            "reading": 15379.3,
+            "consumption": 14.5,
+            "cost": 81.92
+        },
+        {
+            "id": "bill-2026-09-day-29",
+            "billId": "bill-2026-09",
+            "date": "2026-09-29",
+            "reading": 15394.5,
+            "consumption": 15.2,
+            "cost": 85.88
+        },
+        {
+            "id": "bill-2026-09-day-30",
+            "billId": "bill-2026-09",
+            "date": "2026-09-30",
+            "reading": 15410.4,
+            "consumption": 15.9,
+            "cost": 89.89
+        },
+        {
+            "id": "bill-2026-08-day-01",
+            "billId": "bill-2026-08",
+            "date": "2026-08-01",
+            "reading": 15013.6,
+            "consumption": 13.6,
+            "cost": 70.16
+        },
+        {
+            "id": "bill-2026-08-day-02",
+            "billId": "bill-2026-08",
+            "date": "2026-08-02",
+            "reading": 15027.9,
+            "consumption": 14.3,
+            "cost": 73.77
+        },
+        {
+            "id": "bill-2026-08-day-03",
+            "billId": "bill-2026-08",
+            "date": "2026-08-03",
+            "reading": 15042.9,
+            "consumption": 15.0,
+            "cost": 77.38
+        },
+        {
+            "id": "bill-2026-08-day-04",
+            "billId": "bill-2026-08",
+            "date": "2026-08-04",
+            "reading": 15058.6,
+            "consumption": 15.7,
+            "cost": 80.99
+        },
+        {
+            "id": "bill-2026-08-day-05",
+            "billId": "bill-2026-08",
+            "date": "2026-08-05",
+            "reading": 15075.0,
+            "consumption": 16.4,
+            "cost": 84.6
+        },
+        {
+            "id": "bill-2026-08-day-06",
+            "billId": "bill-2026-08",
+            "date": "2026-08-06",
+            "reading": 15086.0,
+            "consumption": 11.0,
+            "cost": 56.75
+        },
+        {
+            "id": "bill-2026-08-day-07",
+            "billId": "bill-2026-08",
+            "date": "2026-08-07",
+            "reading": 15097.7,
+            "consumption": 11.7,
+            "cost": 60.36
+        },
+        {
+            "id": "bill-2026-08-day-08",
+            "billId": "bill-2026-08",
+            "date": "2026-08-08",
+            "reading": 15110.1,
+            "consumption": 12.4,
+            "cost": 63.97
+        },
+        {
+            "id": "bill-2026-08-day-09",
+            "billId": "bill-2026-08",
+            "date": "2026-08-09",
+            "reading": 15123.2,
+            "consumption": 13.1,
+            "cost": 67.58
+        },
+        {
+            "id": "bill-2026-08-day-10",
+            "billId": "bill-2026-08",
+            "date": "2026-08-10",
+            "reading": 15137.0,
+            "consumption": 13.8,
+            "cost": 71.19
+        },
+        {
+            "id": "bill-2026-08-day-11",
+            "billId": "bill-2026-08",
+            "date": "2026-08-11",
+            "reading": 15151.5,
+            "consumption": 14.5,
+            "cost": 74.8
+        },
+        {
+            "id": "bill-2026-08-day-12",
+            "billId": "bill-2026-08",
+            "date": "2026-08-12",
+            "reading": 15166.7,
+            "consumption": 15.2,
+            "cost": 78.41
+        },
+        {
+            "id": "bill-2026-08-day-13",
+            "billId": "bill-2026-08",
+            "date": "2026-08-13",
+            "reading": 15182.6,
+            "consumption": 15.9,
+            "cost": 82.02
+        },
+        {
+            "id": "bill-2026-08-day-14",
+            "billId": "bill-2026-08",
+            "date": "2026-08-14",
+            "reading": 15193.1,
+            "consumption": 10.5,
+            "cost": 54.17
+        },
+        {
+            "id": "bill-2026-08-day-15",
+            "billId": "bill-2026-08",
+            "date": "2026-08-15",
+            "reading": 15204.3,
+            "consumption": 11.2,
+            "cost": 57.78
+        },
+        {
+            "id": "bill-2026-08-day-16",
+            "billId": "bill-2026-08",
+            "date": "2026-08-16",
+            "reading": 15216.2,
+            "consumption": 11.9,
+            "cost": 61.39
+        },
+        {
+            "id": "bill-2026-08-day-17",
+            "billId": "bill-2026-08",
+            "date": "2026-08-17",
+            "reading": 15228.8,
+            "consumption": 12.6,
+            "cost": 65.0
+        },
+        {
+            "id": "bill-2026-08-day-18",
+            "billId": "bill-2026-08",
+            "date": "2026-08-18",
+            "reading": 15242.1,
+            "consumption": 13.3,
+            "cost": 68.61
+        },
+        {
+            "id": "bill-2026-08-day-19",
+            "billId": "bill-2026-08",
+            "date": "2026-08-19",
+            "reading": 15256.1,
+            "consumption": 14.0,
+            "cost": 72.22
+        },
+        {
+            "id": "bill-2026-08-day-20",
+            "billId": "bill-2026-08",
+            "date": "2026-08-20",
+            "reading": 15270.8,
+            "consumption": 14.7,
+            "cost": 75.83
+        },
+        {
+            "id": "bill-2026-08-day-21",
+            "billId": "bill-2026-08",
+            "date": "2026-08-21",
+            "reading": 15286.2,
+            "consumption": 15.4,
+            "cost": 79.44
+        },
+        {
+            "id": "bill-2026-08-day-22",
+            "billId": "bill-2026-08",
+            "date": "2026-08-22",
+            "reading": 15302.3,
+            "consumption": 16.1,
+            "cost": 83.05
+        },
+        {
+            "id": "bill-2026-08-day-23",
+            "billId": "bill-2026-08",
+            "date": "2026-08-23",
+            "reading": 15313.0,
+            "consumption": 10.7,
+            "cost": 55.2
+        },
+        {
+            "id": "bill-2026-08-day-24",
+            "billId": "bill-2026-08",
+            "date": "2026-08-24",
+            "reading": 15324.4,
+            "consumption": 11.4,
+            "cost": 58.81
+        },
+        {
+            "id": "bill-2026-08-day-25",
+            "billId": "bill-2026-08",
+            "date": "2026-08-25",
+            "reading": 15336.5,
+            "consumption": 12.1,
+            "cost": 62.42
+        },
+        {
+            "id": "bill-2026-08-day-26",
+            "billId": "bill-2026-08",
+            "date": "2026-08-26",
+            "reading": 15349.3,
+            "consumption": 12.8,
+            "cost": 66.03
+        },
+        {
+            "id": "bill-2026-08-day-27",
+            "billId": "bill-2026-08",
+            "date": "2026-08-27",
+            "reading": 15362.8,
+            "consumption": 13.5,
+            "cost": 69.64
+        },
+        {
+            "id": "bill-2026-08-day-28",
+            "billId": "bill-2026-08",
+            "date": "2026-08-28",
+            "reading": 15377.0,
+            "consumption": 14.2,
+            "cost": 73.25
+        },
+        {
+            "id": "bill-2026-08-day-29",
+            "billId": "bill-2026-08",
+            "date": "2026-08-29",
+            "reading": 15391.9,
+            "consumption": 14.9,
+            "cost": 76.86
+        },
+        {
+            "id": "bill-2026-08-day-30",
+            "billId": "bill-2026-08",
+            "date": "2026-08-30",
+            "reading": 15407.5,
+            "consumption": 15.6,
+            "cost": 80.48
+        },
+        {
+            "id": "bill-2026-08-day-31",
+            "billId": "bill-2026-08",
+            "date": "2026-08-31",
+            "reading": 15423.8,
+            "consumption": 16.3,
+            "cost": 84.09
+        },
+        {
+            "id": "bill-2026-07-day-01",
+            "billId": "bill-2026-07",
+            "date": "2026-07-01",
+            "reading": 15013.3,
+            "consumption": 13.3,
+            "cost": 78.67
+        },
+        {
+            "id": "bill-2026-07-day-02",
+            "billId": "bill-2026-07",
+            "date": "2026-07-02",
+            "reading": 15027.3,
+            "consumption": 14.0,
+            "cost": 82.81
+        },
+        {
+            "id": "bill-2026-07-day-03",
+            "billId": "bill-2026-07",
+            "date": "2026-07-03",
+            "reading": 15042.0,
+            "consumption": 14.7,
+            "cost": 86.95
+        },
+        {
+            "id": "bill-2026-07-day-04",
+            "billId": "bill-2026-07",
+            "date": "2026-07-04",
+            "reading": 15057.4,
+            "consumption": 15.4,
+            "cost": 91.09
+        },
+        {
+            "id": "bill-2026-07-day-05",
+            "billId": "bill-2026-07",
+            "date": "2026-07-05",
+            "reading": 15073.5,
+            "consumption": 16.1,
+            "cost": 95.23
+        },
+        {
+            "id": "bill-2026-07-day-06",
+            "billId": "bill-2026-07",
+            "date": "2026-07-06",
+            "reading": 15084.2,
+            "consumption": 10.7,
+            "cost": 63.29
+        },
+        {
+            "id": "bill-2026-07-day-07",
+            "billId": "bill-2026-07",
+            "date": "2026-07-07",
+            "reading": 15095.6,
+            "consumption": 11.4,
+            "cost": 67.43
+        },
+        {
+            "id": "bill-2026-07-day-08",
+            "billId": "bill-2026-07",
+            "date": "2026-07-08",
+            "reading": 15107.7,
+            "consumption": 12.1,
+            "cost": 71.57
+        },
+        {
+            "id": "bill-2026-07-day-09",
+            "billId": "bill-2026-07",
+            "date": "2026-07-09",
+            "reading": 15120.5,
+            "consumption": 12.8,
+            "cost": 75.71
+        },
+        {
+            "id": "bill-2026-07-day-10",
+            "billId": "bill-2026-07",
+            "date": "2026-07-10",
+            "reading": 15134.0,
+            "consumption": 13.5,
+            "cost": 79.85
+        },
+        {
+            "id": "bill-2026-07-day-11",
+            "billId": "bill-2026-07",
+            "date": "2026-07-11",
+            "reading": 15148.2,
+            "consumption": 14.2,
+            "cost": 84.0
+        },
+        {
+            "id": "bill-2026-07-day-12",
+            "billId": "bill-2026-07",
+            "date": "2026-07-12",
+            "reading": 15163.1,
+            "consumption": 14.9,
+            "cost": 88.14
+        },
+        {
+            "id": "bill-2026-07-day-13",
+            "billId": "bill-2026-07",
+            "date": "2026-07-13",
+            "reading": 15178.7,
+            "consumption": 15.6,
+            "cost": 92.28
+        },
+        {
+            "id": "bill-2026-07-day-14",
+            "billId": "bill-2026-07",
+            "date": "2026-07-14",
+            "reading": 15195.0,
+            "consumption": 16.3,
+            "cost": 96.42
+        },
+        {
+            "id": "bill-2026-07-day-15",
+            "billId": "bill-2026-07",
+            "date": "2026-07-15",
+            "reading": 15205.9,
+            "consumption": 10.9,
+            "cost": 64.48
+        },
+        {
+            "id": "bill-2026-07-day-16",
+            "billId": "bill-2026-07",
+            "date": "2026-07-16",
+            "reading": 15217.5,
+            "consumption": 11.6,
+            "cost": 68.62
+        },
+        {
+            "id": "bill-2026-07-day-17",
+            "billId": "bill-2026-07",
+            "date": "2026-07-17",
+            "reading": 15229.8,
+            "consumption": 12.3,
+            "cost": 72.76
+        },
+        {
+            "id": "bill-2026-07-day-18",
+            "billId": "bill-2026-07",
+            "date": "2026-07-18",
+            "reading": 15242.8,
+            "consumption": 13.0,
+            "cost": 76.9
+        },
+        {
+            "id": "bill-2026-07-day-19",
+            "billId": "bill-2026-07",
+            "date": "2026-07-19",
+            "reading": 15256.5,
+            "consumption": 13.7,
+            "cost": 81.04
+        },
+        {
+            "id": "bill-2026-07-day-20",
+            "billId": "bill-2026-07",
+            "date": "2026-07-20",
+            "reading": 15270.9,
+            "consumption": 14.4,
+            "cost": 85.18
+        },
+        {
+            "id": "bill-2026-07-day-21",
+            "billId": "bill-2026-07",
+            "date": "2026-07-21",
+            "reading": 15286.0,
+            "consumption": 15.1,
+            "cost": 89.32
+        },
+        {
+            "id": "bill-2026-07-day-22",
+            "billId": "bill-2026-07",
+            "date": "2026-07-22",
+            "reading": 15301.8,
+            "consumption": 15.8,
+            "cost": 93.46
+        },
+        {
+            "id": "bill-2026-07-day-23",
+            "billId": "bill-2026-07",
+            "date": "2026-07-23",
+            "reading": 15318.3,
+            "consumption": 16.5,
+            "cost": 97.6
+        },
+        {
+            "id": "bill-2026-07-day-24",
+            "billId": "bill-2026-07",
+            "date": "2026-07-24",
+            "reading": 15329.4,
+            "consumption": 11.1,
+            "cost": 65.66
+        },
+        {
+            "id": "bill-2026-07-day-25",
+            "billId": "bill-2026-07",
+            "date": "2026-07-25",
+            "reading": 15341.2,
+            "consumption": 11.8,
+            "cost": 69.8
+        },
+        {
+            "id": "bill-2026-07-day-26",
+            "billId": "bill-2026-07",
+            "date": "2026-07-26",
+            "reading": 15353.7,
+            "consumption": 12.5,
+            "cost": 73.94
+        },
+        {
+            "id": "bill-2026-07-day-27",
+            "billId": "bill-2026-07",
+            "date": "2026-07-27",
+            "reading": 15366.9,
+            "consumption": 13.2,
+            "cost": 78.08
+        },
+        {
+            "id": "bill-2026-07-day-28",
+            "billId": "bill-2026-07",
+            "date": "2026-07-28",
+            "reading": 15380.8,
+            "consumption": 13.9,
+            "cost": 82.22
+        },
+        {
+            "id": "bill-2026-07-day-29",
+            "billId": "bill-2026-07",
+            "date": "2026-07-29",
+            "reading": 15395.4,
+            "consumption": 14.6,
+            "cost": 86.36
+        },
+        {
+            "id": "bill-2026-07-day-30",
+            "billId": "bill-2026-07",
+            "date": "2026-07-30",
+            "reading": 15410.7,
+            "consumption": 15.3,
+            "cost": 90.5
+        },
+        {
+            "id": "bill-2026-07-day-31",
+            "billId": "bill-2026-07",
+            "date": "2026-07-31",
+            "reading": 15426.7,
+            "consumption": 16.0,
+            "cost": 94.64
+        },
+        {
+            "id": "bill-2026-06-day-01",
+            "billId": "bill-2026-06",
+            "date": "2026-06-01",
+            "reading": 15013.0,
+            "consumption": 13.0,
+            "cost": 76.17
+        },
+        {
+            "id": "bill-2026-06-day-02",
+            "billId": "bill-2026-06",
+            "date": "2026-06-02",
+            "reading": 15026.7,
+            "consumption": 13.7,
+            "cost": 80.28
+        },
+        {
+            "id": "bill-2026-06-day-03",
+            "billId": "bill-2026-06",
+            "date": "2026-06-03",
+            "reading": 15041.1,
+            "consumption": 14.4,
+            "cost": 84.38
+        },
+        {
+            "id": "bill-2026-06-day-04",
+            "billId": "bill-2026-06",
+            "date": "2026-06-04",
+            "reading": 15056.2,
+            "consumption": 15.1,
+            "cost": 88.48
+        },
+        {
+            "id": "bill-2026-06-day-05",
+            "billId": "bill-2026-06",
+            "date": "2026-06-05",
+            "reading": 15072.0,
+            "consumption": 15.8,
+            "cost": 92.58
+        },
+        {
+            "id": "bill-2026-06-day-06",
+            "billId": "bill-2026-06",
+            "date": "2026-06-06",
+            "reading": 15088.5,
+            "consumption": 16.5,
+            "cost": 96.68
+        },
+        {
+            "id": "bill-2026-06-day-07",
+            "billId": "bill-2026-06",
+            "date": "2026-06-07",
+            "reading": 15099.6,
+            "consumption": 11.1,
+            "cost": 65.04
+        },
+        {
+            "id": "bill-2026-06-day-08",
+            "billId": "bill-2026-06",
+            "date": "2026-06-08",
+            "reading": 15111.4,
+            "consumption": 11.8,
+            "cost": 69.14
+        },
+        {
+            "id": "bill-2026-06-day-09",
+            "billId": "bill-2026-06",
+            "date": "2026-06-09",
+            "reading": 15123.9,
+            "consumption": 12.5,
+            "cost": 73.24
+        },
+        {
+            "id": "bill-2026-06-day-10",
+            "billId": "bill-2026-06",
+            "date": "2026-06-10",
+            "reading": 15137.1,
+            "consumption": 13.2,
+            "cost": 77.35
+        },
+        {
+            "id": "bill-2026-06-day-11",
+            "billId": "bill-2026-06",
+            "date": "2026-06-11",
+            "reading": 15151.0,
+            "consumption": 13.9,
+            "cost": 81.45
+        },
+        {
+            "id": "bill-2026-06-day-12",
+            "billId": "bill-2026-06",
+            "date": "2026-06-12",
+            "reading": 15165.6,
+            "consumption": 14.6,
+            "cost": 85.55
+        },
+        {
+            "id": "bill-2026-06-day-13",
+            "billId": "bill-2026-06",
+            "date": "2026-06-13",
+            "reading": 15180.9,
+            "consumption": 15.3,
+            "cost": 89.65
+        },
+        {
+            "id": "bill-2026-06-day-14",
+            "billId": "bill-2026-06",
+            "date": "2026-06-14",
+            "reading": 15196.9,
+            "consumption": 16.0,
+            "cost": 93.75
+        },
+        {
+            "id": "bill-2026-06-day-15",
+            "billId": "bill-2026-06",
+            "date": "2026-06-15",
+            "reading": 15207.5,
+            "consumption": 10.6,
+            "cost": 62.11
+        },
+        {
+            "id": "bill-2026-06-day-16",
+            "billId": "bill-2026-06",
+            "date": "2026-06-16",
+            "reading": 15218.8,
+            "consumption": 11.3,
+            "cost": 66.21
+        },
+        {
+            "id": "bill-2026-06-day-17",
+            "billId": "bill-2026-06",
+            "date": "2026-06-17",
+            "reading": 15230.8,
+            "consumption": 12.0,
+            "cost": 70.31
+        },
+        {
+            "id": "bill-2026-06-day-18",
+            "billId": "bill-2026-06",
+            "date": "2026-06-18",
+            "reading": 15243.5,
+            "consumption": 12.7,
+            "cost": 74.42
+        },
+        {
+            "id": "bill-2026-06-day-19",
+            "billId": "bill-2026-06",
+            "date": "2026-06-19",
+            "reading": 15256.9,
+            "consumption": 13.4,
+            "cost": 78.52
+        },
+        {
+            "id": "bill-2026-06-day-20",
+            "billId": "bill-2026-06",
+            "date": "2026-06-20",
+            "reading": 15271.0,
+            "consumption": 14.1,
+            "cost": 82.62
+        },
+        {
+            "id": "bill-2026-06-day-21",
+            "billId": "bill-2026-06",
+            "date": "2026-06-21",
+            "reading": 15285.8,
+            "consumption": 14.8,
+            "cost": 86.72
+        },
+        {
+            "id": "bill-2026-06-day-22",
+            "billId": "bill-2026-06",
+            "date": "2026-06-22",
+            "reading": 15301.3,
+            "consumption": 15.5,
+            "cost": 90.82
+        },
+        {
+            "id": "bill-2026-06-day-23",
+            "billId": "bill-2026-06",
+            "date": "2026-06-23",
+            "reading": 15317.5,
+            "consumption": 16.2,
+            "cost": 94.92
+        },
+        {
+            "id": "bill-2026-06-day-24",
+            "billId": "bill-2026-06",
+            "date": "2026-06-24",
+            "reading": 15328.3,
+            "consumption": 10.8,
+            "cost": 63.28
+        },
+        {
+            "id": "bill-2026-06-day-25",
+            "billId": "bill-2026-06",
+            "date": "2026-06-25",
+            "reading": 15339.8,
+            "consumption": 11.5,
+            "cost": 67.38
+        },
+        {
+            "id": "bill-2026-06-day-26",
+            "billId": "bill-2026-06",
+            "date": "2026-06-26",
+            "reading": 15352.0,
+            "consumption": 12.2,
+            "cost": 71.49
+        },
+        {
+            "id": "bill-2026-06-day-27",
+            "billId": "bill-2026-06",
+            "date": "2026-06-27",
+            "reading": 15364.9,
+            "consumption": 12.9,
+            "cost": 75.59
+        },
+        {
+            "id": "bill-2026-06-day-28",
+            "billId": "bill-2026-06",
+            "date": "2026-06-28",
+            "reading": 15378.5,
+            "consumption": 13.6,
+            "cost": 79.69
+        },
+        {
+            "id": "bill-2026-06-day-29",
+            "billId": "bill-2026-06",
+            "date": "2026-06-29",
+            "reading": 15392.8,
+            "consumption": 14.3,
+            "cost": 83.79
+        },
+        {
+            "id": "bill-2026-06-day-30",
+            "billId": "bill-2026-06",
+            "date": "2026-06-30",
+            "reading": 15407.8,
+            "consumption": 15.0,
+            "cost": 87.89
+        },
+        {
+            "id": "bill-2026-05-day-01",
+            "billId": "bill-2026-05",
+            "date": "2026-05-01",
+            "reading": 15012.7,
+            "consumption": 12.7,
+            "cost": 69.41
+        },
+        {
+            "id": "bill-2026-05-day-02",
+            "billId": "bill-2026-05",
+            "date": "2026-05-02",
+            "reading": 15026.1,
+            "consumption": 13.4,
+            "cost": 73.24
+        },
+        {
+            "id": "bill-2026-05-day-03",
+            "billId": "bill-2026-05",
+            "date": "2026-05-03",
+            "reading": 15040.2,
+            "consumption": 14.1,
+            "cost": 77.07
+        },
+        {
+            "id": "bill-2026-05-day-04",
+            "billId": "bill-2026-05",
+            "date": "2026-05-04",
+            "reading": 15055.0,
+            "consumption": 14.8,
+            "cost": 80.89
+        },
+        {
+            "id": "bill-2026-05-day-05",
+            "billId": "bill-2026-05",
+            "date": "2026-05-05",
+            "reading": 15070.5,
+            "consumption": 15.5,
+            "cost": 84.72
+        },
+        {
+            "id": "bill-2026-05-day-06",
+            "billId": "bill-2026-05",
+            "date": "2026-05-06",
+            "reading": 15086.7,
+            "consumption": 16.2,
+            "cost": 88.54
+        },
+        {
+            "id": "bill-2026-05-day-07",
+            "billId": "bill-2026-05",
+            "date": "2026-05-07",
+            "reading": 15097.5,
+            "consumption": 10.8,
+            "cost": 59.03
+        },
+        {
+            "id": "bill-2026-05-day-08",
+            "billId": "bill-2026-05",
+            "date": "2026-05-08",
+            "reading": 15109.0,
+            "consumption": 11.5,
+            "cost": 62.86
+        },
+        {
+            "id": "bill-2026-05-day-09",
+            "billId": "bill-2026-05",
+            "date": "2026-05-09",
+            "reading": 15121.2,
+            "consumption": 12.2,
+            "cost": 66.68
+        },
+        {
+            "id": "bill-2026-05-day-10",
+            "billId": "bill-2026-05",
+            "date": "2026-05-10",
+            "reading": 15134.1,
+            "consumption": 12.9,
+            "cost": 70.51
+        },
+        {
+            "id": "bill-2026-05-day-11",
+            "billId": "bill-2026-05",
+            "date": "2026-05-11",
+            "reading": 15147.7,
+            "consumption": 13.6,
+            "cost": 74.33
+        },
+        {
+            "id": "bill-2026-05-day-12",
+            "billId": "bill-2026-05",
+            "date": "2026-05-12",
+            "reading": 15162.0,
+            "consumption": 14.3,
+            "cost": 78.16
+        },
+        {
+            "id": "bill-2026-05-day-13",
+            "billId": "bill-2026-05",
+            "date": "2026-05-13",
+            "reading": 15177.0,
+            "consumption": 15.0,
+            "cost": 81.99
+        },
+        {
+            "id": "bill-2026-05-day-14",
+            "billId": "bill-2026-05",
+            "date": "2026-05-14",
+            "reading": 15192.7,
+            "consumption": 15.7,
+            "cost": 85.81
+        },
+        {
+            "id": "bill-2026-05-day-15",
+            "billId": "bill-2026-05",
+            "date": "2026-05-15",
+            "reading": 15209.1,
+            "consumption": 16.4,
+            "cost": 89.64
+        },
+        {
+            "id": "bill-2026-05-day-16",
+            "billId": "bill-2026-05",
+            "date": "2026-05-16",
+            "reading": 15220.1,
+            "consumption": 11.0,
+            "cost": 60.12
+        },
+        {
+            "id": "bill-2026-05-day-17",
+            "billId": "bill-2026-05",
+            "date": "2026-05-17",
+            "reading": 15231.8,
+            "consumption": 11.7,
+            "cost": 63.95
+        },
+        {
+            "id": "bill-2026-05-day-18",
+            "billId": "bill-2026-05",
+            "date": "2026-05-18",
+            "reading": 15244.2,
+            "consumption": 12.4,
+            "cost": 67.78
+        },
+        {
+            "id": "bill-2026-05-day-19",
+            "billId": "bill-2026-05",
+            "date": "2026-05-19",
+            "reading": 15257.3,
+            "consumption": 13.1,
+            "cost": 71.6
+        },
+        {
+            "id": "bill-2026-05-day-20",
+            "billId": "bill-2026-05",
+            "date": "2026-05-20",
+            "reading": 15271.1,
+            "consumption": 13.8,
+            "cost": 75.43
+        },
+        {
+            "id": "bill-2026-05-day-21",
+            "billId": "bill-2026-05",
+            "date": "2026-05-21",
+            "reading": 15285.6,
+            "consumption": 14.5,
+            "cost": 79.25
+        },
+        {
+            "id": "bill-2026-05-day-22",
+            "billId": "bill-2026-05",
+            "date": "2026-05-22",
+            "reading": 15300.8,
+            "consumption": 15.2,
+            "cost": 83.08
+        },
+        {
+            "id": "bill-2026-05-day-23",
+            "billId": "bill-2026-05",
+            "date": "2026-05-23",
+            "reading": 15316.7,
+            "consumption": 15.9,
+            "cost": 86.91
+        },
+        {
+            "id": "bill-2026-05-day-24",
+            "billId": "bill-2026-05",
+            "date": "2026-05-24",
+            "reading": 15327.2,
+            "consumption": 10.5,
+            "cost": 57.39
+        },
+        {
+            "id": "bill-2026-05-day-25",
+            "billId": "bill-2026-05",
+            "date": "2026-05-25",
+            "reading": 15338.4,
+            "consumption": 11.2,
+            "cost": 61.22
+        },
+        {
+            "id": "bill-2026-05-day-26",
+            "billId": "bill-2026-05",
+            "date": "2026-05-26",
+            "reading": 15350.3,
+            "consumption": 11.9,
+            "cost": 65.04
+        },
+        {
+            "id": "bill-2026-05-day-27",
+            "billId": "bill-2026-05",
+            "date": "2026-05-27",
+            "reading": 15362.9,
+            "consumption": 12.6,
+            "cost": 68.87
+        },
+        {
+            "id": "bill-2026-05-day-28",
+            "billId": "bill-2026-05",
+            "date": "2026-05-28",
+            "reading": 15376.2,
+            "consumption": 13.3,
+            "cost": 72.69
+        },
+        {
+            "id": "bill-2026-05-day-29",
+            "billId": "bill-2026-05",
+            "date": "2026-05-29",
+            "reading": 15390.2,
+            "consumption": 14.0,
+            "cost": 76.52
+        },
+        {
+            "id": "bill-2026-05-day-30",
+            "billId": "bill-2026-05",
+            "date": "2026-05-30",
+            "reading": 15404.9,
+            "consumption": 14.7,
+            "cost": 80.35
+        },
+        {
+            "id": "bill-2026-05-day-31",
+            "billId": "bill-2026-05",
+            "date": "2026-05-31",
+            "reading": 15420.3,
+            "consumption": 15.4,
+            "cost": 84.17
+        },
+        {
+            "id": "bill-2026-04-day-01",
+            "billId": "bill-2026-04",
+            "date": "2026-04-01",
+            "reading": 15012.4,
+            "consumption": 12.4,
+            "cost": 66.87
+        },
+        {
+            "id": "bill-2026-04-day-02",
+            "billId": "bill-2026-04",
+            "date": "2026-04-02",
+            "reading": 15025.5,
+            "consumption": 13.1,
+            "cost": 70.65
+        },
+        {
+            "id": "bill-2026-04-day-03",
+            "billId": "bill-2026-04",
+            "date": "2026-04-03",
+            "reading": 15039.3,
+            "consumption": 13.8,
+            "cost": 74.42
+        },
+        {
+            "id": "bill-2026-04-day-04",
+            "billId": "bill-2026-04",
+            "date": "2026-04-04",
+            "reading": 15053.8,
+            "consumption": 14.5,
+            "cost": 78.2
+        },
+        {
+            "id": "bill-2026-04-day-05",
+            "billId": "bill-2026-04",
+            "date": "2026-04-05",
+            "reading": 15069.0,
+            "consumption": 15.2,
+            "cost": 81.97
+        },
+        {
+            "id": "bill-2026-04-day-06",
+            "billId": "bill-2026-04",
+            "date": "2026-04-06",
+            "reading": 15084.9,
+            "consumption": 15.9,
+            "cost": 85.75
+        },
+        {
+            "id": "bill-2026-04-day-07",
+            "billId": "bill-2026-04",
+            "date": "2026-04-07",
+            "reading": 15095.4,
+            "consumption": 10.5,
+            "cost": 56.63
+        },
+        {
+            "id": "bill-2026-04-day-08",
+            "billId": "bill-2026-04",
+            "date": "2026-04-08",
+            "reading": 15106.6,
+            "consumption": 11.2,
+            "cost": 60.4
+        },
+        {
+            "id": "bill-2026-04-day-09",
+            "billId": "bill-2026-04",
+            "date": "2026-04-09",
+            "reading": 15118.5,
+            "consumption": 11.9,
+            "cost": 64.18
+        },
+        {
+            "id": "bill-2026-04-day-10",
+            "billId": "bill-2026-04",
+            "date": "2026-04-10",
+            "reading": 15131.1,
+            "consumption": 12.6,
+            "cost": 67.95
+        },
+        {
+            "id": "bill-2026-04-day-11",
+            "billId": "bill-2026-04",
+            "date": "2026-04-11",
+            "reading": 15144.4,
+            "consumption": 13.3,
+            "cost": 71.73
+        },
+        {
+            "id": "bill-2026-04-day-12",
+            "billId": "bill-2026-04",
+            "date": "2026-04-12",
+            "reading": 15158.4,
+            "consumption": 14.0,
+            "cost": 75.5
+        },
+        {
+            "id": "bill-2026-04-day-13",
+            "billId": "bill-2026-04",
+            "date": "2026-04-13",
+            "reading": 15173.1,
+            "consumption": 14.7,
+            "cost": 79.28
+        },
+        {
+            "id": "bill-2026-04-day-14",
+            "billId": "bill-2026-04",
+            "date": "2026-04-14",
+            "reading": 15188.5,
+            "consumption": 15.4,
+            "cost": 83.05
+        },
+        {
+            "id": "bill-2026-04-day-15",
+            "billId": "bill-2026-04",
+            "date": "2026-04-15",
+            "reading": 15204.6,
+            "consumption": 16.1,
+            "cost": 86.83
+        },
+        {
+            "id": "bill-2026-04-day-16",
+            "billId": "bill-2026-04",
+            "date": "2026-04-16",
+            "reading": 15215.3,
+            "consumption": 10.7,
+            "cost": 57.71
+        },
+        {
+            "id": "bill-2026-04-day-17",
+            "billId": "bill-2026-04",
+            "date": "2026-04-17",
+            "reading": 15226.7,
+            "consumption": 11.4,
+            "cost": 61.48
+        },
+        {
+            "id": "bill-2026-04-day-18",
+            "billId": "bill-2026-04",
+            "date": "2026-04-18",
+            "reading": 15238.8,
+            "consumption": 12.1,
+            "cost": 65.26
+        },
+        {
+            "id": "bill-2026-04-day-19",
+            "billId": "bill-2026-04",
+            "date": "2026-04-19",
+            "reading": 15251.6,
+            "consumption": 12.8,
+            "cost": 69.03
+        },
+        {
+            "id": "bill-2026-04-day-20",
+            "billId": "bill-2026-04",
+            "date": "2026-04-20",
+            "reading": 15265.1,
+            "consumption": 13.5,
+            "cost": 72.81
+        },
+        {
+            "id": "bill-2026-04-day-21",
+            "billId": "bill-2026-04",
+            "date": "2026-04-21",
+            "reading": 15279.3,
+            "consumption": 14.2,
+            "cost": 76.58
+        },
+        {
+            "id": "bill-2026-04-day-22",
+            "billId": "bill-2026-04",
+            "date": "2026-04-22",
+            "reading": 15294.2,
+            "consumption": 14.9,
+            "cost": 80.36
+        },
+        {
+            "id": "bill-2026-04-day-23",
+            "billId": "bill-2026-04",
+            "date": "2026-04-23",
+            "reading": 15309.8,
+            "consumption": 15.6,
+            "cost": 84.13
+        },
+        {
+            "id": "bill-2026-04-day-24",
+            "billId": "bill-2026-04",
+            "date": "2026-04-24",
+            "reading": 15326.1,
+            "consumption": 16.3,
+            "cost": 87.91
+        },
+        {
+            "id": "bill-2026-04-day-25",
+            "billId": "bill-2026-04",
+            "date": "2026-04-25",
+            "reading": 15337.0,
+            "consumption": 10.9,
+            "cost": 58.78
+        },
+        {
+            "id": "bill-2026-04-day-26",
+            "billId": "bill-2026-04",
+            "date": "2026-04-26",
+            "reading": 15348.6,
+            "consumption": 11.6,
+            "cost": 62.56
+        },
+        {
+            "id": "bill-2026-04-day-27",
+            "billId": "bill-2026-04",
+            "date": "2026-04-27",
+            "reading": 15360.9,
+            "consumption": 12.3,
+            "cost": 66.33
+        },
+        {
+            "id": "bill-2026-04-day-28",
+            "billId": "bill-2026-04",
+            "date": "2026-04-28",
+            "reading": 15373.9,
+            "consumption": 13.0,
+            "cost": 70.11
+        },
+        {
+            "id": "bill-2026-04-day-29",
+            "billId": "bill-2026-04",
+            "date": "2026-04-29",
+            "reading": 15387.6,
+            "consumption": 13.7,
+            "cost": 73.88
+        },
+        {
+            "id": "bill-2026-04-day-30",
+            "billId": "bill-2026-04",
+            "date": "2026-04-30",
+            "reading": 15402.0,
+            "consumption": 14.4,
+            "cost": 77.66
+        },
+        {
+            "id": "bill-2026-03-day-01",
+            "billId": "bill-2026-03",
+            "date": "2026-03-01",
+            "reading": 15012.1,
+            "consumption": 12.1,
+            "cost": 63.58
+        },
+        {
+            "id": "bill-2026-03-day-02",
+            "billId": "bill-2026-03",
+            "date": "2026-03-02",
+            "reading": 15024.9,
+            "consumption": 12.8,
+            "cost": 67.25
+        },
+        {
+            "id": "bill-2026-03-day-03",
+            "billId": "bill-2026-03",
+            "date": "2026-03-03",
+            "reading": 15038.4,
+            "consumption": 13.5,
+            "cost": 70.93
+        },
+        {
+            "id": "bill-2026-03-day-04",
+            "billId": "bill-2026-03",
+            "date": "2026-03-04",
+            "reading": 15052.6,
+            "consumption": 14.2,
+            "cost": 74.61
+        },
+        {
+            "id": "bill-2026-03-day-05",
+            "billId": "bill-2026-03",
+            "date": "2026-03-05",
+            "reading": 15067.5,
+            "consumption": 14.9,
+            "cost": 78.29
+        },
+        {
+            "id": "bill-2026-03-day-06",
+            "billId": "bill-2026-03",
+            "date": "2026-03-06",
+            "reading": 15083.1,
+            "consumption": 15.6,
+            "cost": 81.96
+        },
+        {
+            "id": "bill-2026-03-day-07",
+            "billId": "bill-2026-03",
+            "date": "2026-03-07",
+            "reading": 15099.4,
+            "consumption": 16.3,
+            "cost": 85.64
+        },
+        {
+            "id": "bill-2026-03-day-08",
+            "billId": "bill-2026-03",
+            "date": "2026-03-08",
+            "reading": 15110.3,
+            "consumption": 10.9,
+            "cost": 57.27
+        },
+        {
+            "id": "bill-2026-03-day-09",
+            "billId": "bill-2026-03",
+            "date": "2026-03-09",
+            "reading": 15121.9,
+            "consumption": 11.6,
+            "cost": 60.95
+        },
+        {
+            "id": "bill-2026-03-day-10",
+            "billId": "bill-2026-03",
+            "date": "2026-03-10",
+            "reading": 15134.2,
+            "consumption": 12.3,
+            "cost": 64.63
+        },
+        {
+            "id": "bill-2026-03-day-11",
+            "billId": "bill-2026-03",
+            "date": "2026-03-11",
+            "reading": 15147.2,
+            "consumption": 13.0,
+            "cost": 68.3
+        },
+        {
+            "id": "bill-2026-03-day-12",
+            "billId": "bill-2026-03",
+            "date": "2026-03-12",
+            "reading": 15160.9,
+            "consumption": 13.7,
+            "cost": 71.98
+        },
+        {
+            "id": "bill-2026-03-day-13",
+            "billId": "bill-2026-03",
+            "date": "2026-03-13",
+            "reading": 15175.3,
+            "consumption": 14.4,
+            "cost": 75.66
+        },
+        {
+            "id": "bill-2026-03-day-14",
+            "billId": "bill-2026-03",
+            "date": "2026-03-14",
+            "reading": 15190.4,
+            "consumption": 15.1,
+            "cost": 79.34
+        },
+        {
+            "id": "bill-2026-03-day-15",
+            "billId": "bill-2026-03",
+            "date": "2026-03-15",
+            "reading": 15206.2,
+            "consumption": 15.8,
+            "cost": 83.02
+        },
+        {
+            "id": "bill-2026-03-day-16",
+            "billId": "bill-2026-03",
+            "date": "2026-03-16",
+            "reading": 15222.7,
+            "consumption": 16.5,
+            "cost": 86.69
+        },
+        {
+            "id": "bill-2026-03-day-17",
+            "billId": "bill-2026-03",
+            "date": "2026-03-17",
+            "reading": 15233.8,
+            "consumption": 11.1,
+            "cost": 58.32
+        },
+        {
+            "id": "bill-2026-03-day-18",
+            "billId": "bill-2026-03",
+            "date": "2026-03-18",
+            "reading": 15245.6,
+            "consumption": 11.8,
+            "cost": 62.0
+        },
+        {
+            "id": "bill-2026-03-day-19",
+            "billId": "bill-2026-03",
+            "date": "2026-03-19",
+            "reading": 15258.1,
+            "consumption": 12.5,
+            "cost": 65.68
+        },
+        {
+            "id": "bill-2026-03-day-20",
+            "billId": "bill-2026-03",
+            "date": "2026-03-20",
+            "reading": 15271.3,
+            "consumption": 13.2,
+            "cost": 69.35
+        },
+        {
+            "id": "bill-2026-03-day-21",
+            "billId": "bill-2026-03",
+            "date": "2026-03-21",
+            "reading": 15285.2,
+            "consumption": 13.9,
+            "cost": 73.03
+        },
+        {
+            "id": "bill-2026-03-day-22",
+            "billId": "bill-2026-03",
+            "date": "2026-03-22",
+            "reading": 15299.8,
+            "consumption": 14.6,
+            "cost": 76.71
+        },
+        {
+            "id": "bill-2026-03-day-23",
+            "billId": "bill-2026-03",
+            "date": "2026-03-23",
+            "reading": 15315.1,
+            "consumption": 15.3,
+            "cost": 80.39
+        },
+        {
+            "id": "bill-2026-03-day-24",
+            "billId": "bill-2026-03",
+            "date": "2026-03-24",
+            "reading": 15331.1,
+            "consumption": 16.0,
+            "cost": 84.07
+        },
+        {
+            "id": "bill-2026-03-day-25",
+            "billId": "bill-2026-03",
+            "date": "2026-03-25",
+            "reading": 15341.7,
+            "consumption": 10.6,
+            "cost": 55.69
+        },
+        {
+            "id": "bill-2026-03-day-26",
+            "billId": "bill-2026-03",
+            "date": "2026-03-26",
+            "reading": 15353.0,
+            "consumption": 11.3,
+            "cost": 59.37
+        },
+        {
+            "id": "bill-2026-03-day-27",
+            "billId": "bill-2026-03",
+            "date": "2026-03-27",
+            "reading": 15365.0,
+            "consumption": 12.0,
+            "cost": 63.05
+        },
+        {
+            "id": "bill-2026-03-day-28",
+            "billId": "bill-2026-03",
+            "date": "2026-03-28",
+            "reading": 15377.7,
+            "consumption": 12.7,
+            "cost": 66.73
+        },
+        {
+            "id": "bill-2026-03-day-29",
+            "billId": "bill-2026-03",
+            "date": "2026-03-29",
+            "reading": 15391.1,
+            "consumption": 13.4,
+            "cost": 70.41
+        },
+        {
+            "id": "bill-2026-03-day-30",
+            "billId": "bill-2026-03",
+            "date": "2026-03-30",
+            "reading": 15405.2,
+            "consumption": 14.1,
+            "cost": 74.08
+        },
+        {
+            "id": "bill-2026-03-day-31",
+            "billId": "bill-2026-03",
+            "date": "2026-03-31",
+            "reading": 15420.0,
+            "consumption": 14.8,
+            "cost": 77.77
+        },
+        {
+            "id": "bill-2026-02-day-01",
+            "billId": "bill-2026-02",
+            "date": "2026-02-01",
+            "reading": 15011.8,
+            "consumption": 11.8,
+            "cost": 77.01
+        },
+        {
+            "id": "bill-2026-02-day-02",
+            "billId": "bill-2026-02",
+            "date": "2026-02-02",
+            "reading": 15024.3,
+            "consumption": 12.5,
+            "cost": 81.58
+        },
+        {
+            "id": "bill-2026-02-day-03",
+            "billId": "bill-2026-02",
+            "date": "2026-02-03",
+            "reading": 15037.5,
+            "consumption": 13.2,
+            "cost": 86.15
+        },
+        {
+            "id": "bill-2026-02-day-04",
+            "billId": "bill-2026-02",
+            "date": "2026-02-04",
+            "reading": 15051.4,
+            "consumption": 13.9,
+            "cost": 90.72
+        },
+        {
+            "id": "bill-2026-02-day-05",
+            "billId": "bill-2026-02",
+            "date": "2026-02-05",
+            "reading": 15066.0,
+            "consumption": 14.6,
+            "cost": 95.29
+        },
+        {
+            "id": "bill-2026-02-day-06",
+            "billId": "bill-2026-02",
+            "date": "2026-02-06",
+            "reading": 15081.3,
+            "consumption": 15.3,
+            "cost": 99.85
+        },
+        {
+            "id": "bill-2026-02-day-07",
+            "billId": "bill-2026-02",
+            "date": "2026-02-07",
+            "reading": 15097.3,
+            "consumption": 16.0,
+            "cost": 104.42
+        },
+        {
+            "id": "bill-2026-02-day-08",
+            "billId": "bill-2026-02",
+            "date": "2026-02-08",
+            "reading": 15107.9,
+            "consumption": 10.6,
+            "cost": 69.18
+        },
+        {
+            "id": "bill-2026-02-day-09",
+            "billId": "bill-2026-02",
+            "date": "2026-02-09",
+            "reading": 15119.2,
+            "consumption": 11.3,
+            "cost": 73.75
+        },
+        {
+            "id": "bill-2026-02-day-10",
+            "billId": "bill-2026-02",
+            "date": "2026-02-10",
+            "reading": 15131.2,
+            "consumption": 12.0,
+            "cost": 78.32
+        },
+        {
+            "id": "bill-2026-02-day-11",
+            "billId": "bill-2026-02",
+            "date": "2026-02-11",
+            "reading": 15143.9,
+            "consumption": 12.7,
+            "cost": 82.88
+        },
+        {
+            "id": "bill-2026-02-day-12",
+            "billId": "bill-2026-02",
+            "date": "2026-02-12",
+            "reading": 15157.3,
+            "consumption": 13.4,
+            "cost": 87.45
+        },
+        {
+            "id": "bill-2026-02-day-13",
+            "billId": "bill-2026-02",
+            "date": "2026-02-13",
+            "reading": 15171.4,
+            "consumption": 14.1,
+            "cost": 92.02
+        },
+        {
+            "id": "bill-2026-02-day-14",
+            "billId": "bill-2026-02",
+            "date": "2026-02-14",
+            "reading": 15186.2,
+            "consumption": 14.8,
+            "cost": 96.59
+        },
+        {
+            "id": "bill-2026-02-day-15",
+            "billId": "bill-2026-02",
+            "date": "2026-02-15",
+            "reading": 15201.7,
+            "consumption": 15.5,
+            "cost": 101.16
+        },
+        {
+            "id": "bill-2026-02-day-16",
+            "billId": "bill-2026-02",
+            "date": "2026-02-16",
+            "reading": 15217.9,
+            "consumption": 16.2,
+            "cost": 105.73
+        },
+        {
+            "id": "bill-2026-02-day-17",
+            "billId": "bill-2026-02",
+            "date": "2026-02-17",
+            "reading": 15228.7,
+            "consumption": 10.8,
+            "cost": 70.48
+        },
+        {
+            "id": "bill-2026-02-day-18",
+            "billId": "bill-2026-02",
+            "date": "2026-02-18",
+            "reading": 15240.2,
+            "consumption": 11.5,
+            "cost": 75.05
+        },
+        {
+            "id": "bill-2026-02-day-19",
+            "billId": "bill-2026-02",
+            "date": "2026-02-19",
+            "reading": 15252.4,
+            "consumption": 12.2,
+            "cost": 79.62
+        },
+        {
+            "id": "bill-2026-02-day-20",
+            "billId": "bill-2026-02",
+            "date": "2026-02-20",
+            "reading": 15265.3,
+            "consumption": 12.9,
+            "cost": 84.19
+        },
+        {
+            "id": "bill-2026-02-day-21",
+            "billId": "bill-2026-02",
+            "date": "2026-02-21",
+            "reading": 15278.9,
+            "consumption": 13.6,
+            "cost": 88.76
+        },
+        {
+            "id": "bill-2026-02-day-22",
+            "billId": "bill-2026-02",
+            "date": "2026-02-22",
+            "reading": 15293.2,
+            "consumption": 14.3,
+            "cost": 93.33
+        },
+        {
+            "id": "bill-2026-02-day-23",
+            "billId": "bill-2026-02",
+            "date": "2026-02-23",
+            "reading": 15308.2,
+            "consumption": 15.0,
+            "cost": 97.9
+        },
+        {
+            "id": "bill-2026-02-day-24",
+            "billId": "bill-2026-02",
+            "date": "2026-02-24",
+            "reading": 15323.9,
+            "consumption": 15.7,
+            "cost": 102.46
+        },
+        {
+            "id": "bill-2026-02-day-25",
+            "billId": "bill-2026-02",
+            "date": "2026-02-25",
+            "reading": 15340.3,
+            "consumption": 16.4,
+            "cost": 107.03
+        },
+        {
+            "id": "bill-2026-02-day-26",
+            "billId": "bill-2026-02",
+            "date": "2026-02-26",
+            "reading": 15351.3,
+            "consumption": 11.0,
+            "cost": 71.79
+        },
+        {
+            "id": "bill-2026-02-day-27",
+            "billId": "bill-2026-02",
+            "date": "2026-02-27",
+            "reading": 15363.0,
+            "consumption": 11.7,
+            "cost": 76.36
+        },
+        {
+            "id": "bill-2026-02-day-28",
+            "billId": "bill-2026-02",
+            "date": "2026-02-28",
+            "reading": 15375.4,
+            "consumption": 12.4,
+            "cost": 80.93
+        },
+        {
+            "id": "bill-2026-01-day-01",
+            "billId": "bill-2026-01",
+            "date": "2026-01-01",
+            "reading": 15011.5,
+            "consumption": 11.5,
+            "cost": 59.46
+        },
+        {
+            "id": "bill-2026-01-day-02",
+            "billId": "bill-2026-01",
+            "date": "2026-01-02",
+            "reading": 15023.7,
+            "consumption": 12.2,
+            "cost": 63.08
+        },
+        {
+            "id": "bill-2026-01-day-03",
+            "billId": "bill-2026-01",
+            "date": "2026-01-03",
+            "reading": 15036.6,
+            "consumption": 12.9,
+            "cost": 66.7
+        },
+        {
+            "id": "bill-2026-01-day-04",
+            "billId": "bill-2026-01",
+            "date": "2026-01-04",
+            "reading": 15050.2,
+            "consumption": 13.6,
+            "cost": 70.32
+        },
+        {
+            "id": "bill-2026-01-day-05",
+            "billId": "bill-2026-01",
+            "date": "2026-01-05",
+            "reading": 15064.5,
+            "consumption": 14.3,
+            "cost": 73.94
+        },
+        {
+            "id": "bill-2026-01-day-06",
+            "billId": "bill-2026-01",
+            "date": "2026-01-06",
+            "reading": 15079.5,
+            "consumption": 15.0,
+            "cost": 77.56
+        },
+        {
+            "id": "bill-2026-01-day-07",
+            "billId": "bill-2026-01",
+            "date": "2026-01-07",
+            "reading": 15095.2,
+            "consumption": 15.7,
+            "cost": 81.18
+        },
+        {
+            "id": "bill-2026-01-day-08",
+            "billId": "bill-2026-01",
+            "date": "2026-01-08",
+            "reading": 15111.6,
+            "consumption": 16.4,
+            "cost": 84.8
+        },
+        {
+            "id": "bill-2026-01-day-09",
+            "billId": "bill-2026-01",
+            "date": "2026-01-09",
+            "reading": 15122.6,
+            "consumption": 11.0,
+            "cost": 56.88
+        },
+        {
+            "id": "bill-2026-01-day-10",
+            "billId": "bill-2026-01",
+            "date": "2026-01-10",
+            "reading": 15134.3,
+            "consumption": 11.7,
+            "cost": 60.49
+        },
+        {
+            "id": "bill-2026-01-day-11",
+            "billId": "bill-2026-01",
+            "date": "2026-01-11",
+            "reading": 15146.7,
+            "consumption": 12.4,
+            "cost": 64.11
+        },
+        {
+            "id": "bill-2026-01-day-12",
+            "billId": "bill-2026-01",
+            "date": "2026-01-12",
+            "reading": 15159.8,
+            "consumption": 13.1,
+            "cost": 67.73
+        },
+        {
+            "id": "bill-2026-01-day-13",
+            "billId": "bill-2026-01",
+            "date": "2026-01-13",
+            "reading": 15173.6,
+            "consumption": 13.8,
+            "cost": 71.35
+        },
+        {
+            "id": "bill-2026-01-day-14",
+            "billId": "bill-2026-01",
+            "date": "2026-01-14",
+            "reading": 15188.1,
+            "consumption": 14.5,
+            "cost": 74.97
+        },
+        {
+            "id": "bill-2026-01-day-15",
+            "billId": "bill-2026-01",
+            "date": "2026-01-15",
+            "reading": 15203.3,
+            "consumption": 15.2,
+            "cost": 78.59
+        },
+        {
+            "id": "bill-2026-01-day-16",
+            "billId": "bill-2026-01",
+            "date": "2026-01-16",
+            "reading": 15219.2,
+            "consumption": 15.9,
+            "cost": 82.21
+        },
+        {
+            "id": "bill-2026-01-day-17",
+            "billId": "bill-2026-01",
+            "date": "2026-01-17",
+            "reading": 15229.7,
+            "consumption": 10.5,
+            "cost": 54.29
+        },
+        {
+            "id": "bill-2026-01-day-18",
+            "billId": "bill-2026-01",
+            "date": "2026-01-18",
+            "reading": 15240.9,
+            "consumption": 11.2,
+            "cost": 57.91
+        },
+        {
+            "id": "bill-2026-01-day-19",
+            "billId": "bill-2026-01",
+            "date": "2026-01-19",
+            "reading": 15252.8,
+            "consumption": 11.9,
+            "cost": 61.53
+        },
+        {
+            "id": "bill-2026-01-day-20",
+            "billId": "bill-2026-01",
+            "date": "2026-01-20",
+            "reading": 15265.4,
+            "consumption": 12.6,
+            "cost": 65.15
+        },
+        {
+            "id": "bill-2026-01-day-21",
+            "billId": "bill-2026-01",
+            "date": "2026-01-21",
+            "reading": 15278.7,
+            "consumption": 13.3,
+            "cost": 68.77
+        },
+        {
+            "id": "bill-2026-01-day-22",
+            "billId": "bill-2026-01",
+            "date": "2026-01-22",
+            "reading": 15292.7,
+            "consumption": 14.0,
+            "cost": 72.39
+        },
+        {
+            "id": "bill-2026-01-day-23",
+            "billId": "bill-2026-01",
+            "date": "2026-01-23",
+            "reading": 15307.4,
+            "consumption": 14.7,
+            "cost": 76.01
+        },
+        {
+            "id": "bill-2026-01-day-24",
+            "billId": "bill-2026-01",
+            "date": "2026-01-24",
+            "reading": 15322.8,
+            "consumption": 15.4,
+            "cost": 79.62
+        },
+        {
+            "id": "bill-2026-01-day-25",
+            "billId": "bill-2026-01",
+            "date": "2026-01-25",
+            "reading": 15338.9,
+            "consumption": 16.1,
+            "cost": 83.24
+        },
+        {
+            "id": "bill-2026-01-day-26",
+            "billId": "bill-2026-01",
+            "date": "2026-01-26",
+            "reading": 15349.6,
+            "consumption": 10.7,
+            "cost": 55.32
+        },
+        {
+            "id": "bill-2026-01-day-27",
+            "billId": "bill-2026-01",
+            "date": "2026-01-27",
+            "reading": 15361.0,
+            "consumption": 11.4,
+            "cost": 58.94
+        },
+        {
+            "id": "bill-2026-01-day-28",
+            "billId": "bill-2026-01",
+            "date": "2026-01-28",
+            "reading": 15373.1,
+            "consumption": 12.1,
+            "cost": 62.56
+        },
+        {
+            "id": "bill-2026-01-day-29",
+            "billId": "bill-2026-01",
+            "date": "2026-01-29",
+            "reading": 15385.9,
+            "consumption": 12.8,
+            "cost": 66.18
+        },
+        {
+            "id": "bill-2026-01-day-30",
+            "billId": "bill-2026-01",
+            "date": "2026-01-30",
+            "reading": 15399.4,
+            "consumption": 13.5,
+            "cost": 69.8
+        },
+        {
+            "id": "bill-2026-01-day-31",
+            "billId": "bill-2026-01",
+            "date": "2026-01-31",
+            "reading": 15413.6,
+            "consumption": 14.2,
+            "cost": 73.42
+        },
+        {
+            "id": "bill-2025-12-day-01",
+            "billId": "bill-2025-12",
+            "date": "2025-12-01",
+            "reading": 15014.8,
+            "consumption": 14.8,
+            "cost": 77.7
+        },
+        {
+            "id": "bill-2025-12-day-02",
+            "billId": "bill-2025-12",
+            "date": "2025-12-02",
+            "reading": 15030.3,
+            "consumption": 15.5,
+            "cost": 81.37
+        },
+        {
+            "id": "bill-2025-12-day-03",
+            "billId": "bill-2025-12",
+            "date": "2025-12-03",
+            "reading": 15046.5,
+            "consumption": 16.2,
+            "cost": 85.05
+        },
+        {
+            "id": "bill-2025-12-day-04",
+            "billId": "bill-2025-12",
+            "date": "2025-12-04",
+            "reading": 15057.3,
+            "consumption": 10.8,
+            "cost": 56.7
+        },
+        {
+            "id": "bill-2025-12-day-05",
+            "billId": "bill-2025-12",
+            "date": "2025-12-05",
+            "reading": 15068.8,
+            "consumption": 11.5,
+            "cost": 60.37
+        },
+        {
+            "id": "bill-2025-12-day-06",
+            "billId": "bill-2025-12",
+            "date": "2025-12-06",
+            "reading": 15081.0,
+            "consumption": 12.2,
+            "cost": 64.05
+        },
+        {
+            "id": "bill-2025-12-day-07",
+            "billId": "bill-2025-12",
+            "date": "2025-12-07",
+            "reading": 15093.9,
+            "consumption": 12.9,
+            "cost": 67.72
+        },
+        {
+            "id": "bill-2025-12-day-08",
+            "billId": "bill-2025-12",
+            "date": "2025-12-08",
+            "reading": 15107.5,
+            "consumption": 13.6,
+            "cost": 71.4
+        },
+        {
+            "id": "bill-2025-12-day-09",
+            "billId": "bill-2025-12",
+            "date": "2025-12-09",
+            "reading": 15121.8,
+            "consumption": 14.3,
+            "cost": 75.07
+        },
+        {
+            "id": "bill-2025-12-day-10",
+            "billId": "bill-2025-12",
+            "date": "2025-12-10",
+            "reading": 15136.8,
+            "consumption": 15.0,
+            "cost": 78.75
+        },
+        {
+            "id": "bill-2025-12-day-11",
+            "billId": "bill-2025-12",
+            "date": "2025-12-11",
+            "reading": 15152.5,
+            "consumption": 15.7,
+            "cost": 82.42
+        },
+        {
+            "id": "bill-2025-12-day-12",
+            "billId": "bill-2025-12",
+            "date": "2025-12-12",
+            "reading": 15168.9,
+            "consumption": 16.4,
+            "cost": 86.1
+        },
+        {
+            "id": "bill-2025-12-day-13",
+            "billId": "bill-2025-12",
+            "date": "2025-12-13",
+            "reading": 15179.9,
+            "consumption": 11.0,
+            "cost": 57.75
+        },
+        {
+            "id": "bill-2025-12-day-14",
+            "billId": "bill-2025-12",
+            "date": "2025-12-14",
+            "reading": 15191.6,
+            "consumption": 11.7,
+            "cost": 61.42
+        },
+        {
+            "id": "bill-2025-12-day-15",
+            "billId": "bill-2025-12",
+            "date": "2025-12-15",
+            "reading": 15204.0,
+            "consumption": 12.4,
+            "cost": 65.1
+        },
+        {
+            "id": "bill-2025-12-day-16",
+            "billId": "bill-2025-12",
+            "date": "2025-12-16",
+            "reading": 15217.1,
+            "consumption": 13.1,
+            "cost": 68.77
+        },
+        {
+            "id": "bill-2025-12-day-17",
+            "billId": "bill-2025-12",
+            "date": "2025-12-17",
+            "reading": 15230.9,
+            "consumption": 13.8,
+            "cost": 72.45
+        },
+        {
+            "id": "bill-2025-12-day-18",
+            "billId": "bill-2025-12",
+            "date": "2025-12-18",
+            "reading": 15245.4,
+            "consumption": 14.5,
+            "cost": 76.12
+        },
+        {
+            "id": "bill-2025-12-day-19",
+            "billId": "bill-2025-12",
+            "date": "2025-12-19",
+            "reading": 15260.6,
+            "consumption": 15.2,
+            "cost": 79.8
+        },
+        {
+            "id": "bill-2025-12-day-20",
+            "billId": "bill-2025-12",
+            "date": "2025-12-20",
+            "reading": 15276.5,
+            "consumption": 15.9,
+            "cost": 83.47
+        },
+        {
+            "id": "bill-2025-12-day-21",
+            "billId": "bill-2025-12",
+            "date": "2025-12-21",
+            "reading": 15287.0,
+            "consumption": 10.5,
+            "cost": 55.12
+        },
+        {
+            "id": "bill-2025-12-day-22",
+            "billId": "bill-2025-12",
+            "date": "2025-12-22",
+            "reading": 15298.2,
+            "consumption": 11.2,
+            "cost": 58.8
+        },
+        {
+            "id": "bill-2025-12-day-23",
+            "billId": "bill-2025-12",
+            "date": "2025-12-23",
+            "reading": 15310.1,
+            "consumption": 11.9,
+            "cost": 62.47
+        },
+        {
+            "id": "bill-2025-12-day-24",
+            "billId": "bill-2025-12",
+            "date": "2025-12-24",
+            "reading": 15322.7,
+            "consumption": 12.6,
+            "cost": 66.15
+        },
+        {
+            "id": "bill-2025-12-day-25",
+            "billId": "bill-2025-12",
+            "date": "2025-12-25",
+            "reading": 15336.0,
+            "consumption": 13.3,
+            "cost": 69.82
+        },
+        {
+            "id": "bill-2025-12-day-26",
+            "billId": "bill-2025-12",
+            "date": "2025-12-26",
+            "reading": 15350.0,
+            "consumption": 14.0,
+            "cost": 73.5
+        },
+        {
+            "id": "bill-2025-12-day-27",
+            "billId": "bill-2025-12",
+            "date": "2025-12-27",
+            "reading": 15364.7,
+            "consumption": 14.7,
+            "cost": 77.17
+        },
+        {
+            "id": "bill-2025-12-day-28",
+            "billId": "bill-2025-12",
+            "date": "2025-12-28",
+            "reading": 15380.1,
+            "consumption": 15.4,
+            "cost": 80.85
+        },
+        {
+            "id": "bill-2025-12-day-29",
+            "billId": "bill-2025-12",
+            "date": "2025-12-29",
+            "reading": 15396.2,
+            "consumption": 16.1,
+            "cost": 84.52
+        },
+        {
+            "id": "bill-2025-12-day-30",
+            "billId": "bill-2025-12",
+            "date": "2025-12-30",
+            "reading": 15406.9,
+            "consumption": 10.7,
+            "cost": 56.17
+        },
+        {
+            "id": "bill-2025-12-day-31",
+            "billId": "bill-2025-12",
+            "date": "2025-12-31",
+            "reading": 15418.3,
+            "consumption": 11.4,
+            "cost": 59.85
+        }
+    ],
+    "dayConsumption": [
+        {
+            "id": "1",
+            "label": "00:00",
+            "current": 0.25,
+            "previous": 0.2
+        },
+        {
+            "id": "2",
+            "label": "01:00",
+            "current": 0.54,
+            "previous": 0.4
+        },
+        {
+            "id": "3",
+            "label": "02:00",
+            "current": 0.83,
+            "previous": 0.6
+        },
+        {
+            "id": "4",
+            "label": "03:00",
+            "current": 0.43,
+            "previous": 0.2
+        },
+        {
+            "id": "5",
+            "label": "04:00",
+            "current": 0.72,
+            "previous": 0.4
+        },
+        {
+            "id": "6",
+            "label": "05:00",
+            "current": 0.32,
+            "previous": 0.6
+        },
+        {
+            "id": "7",
+            "label": "06:00",
+            "current": 0.61,
+            "previous": 0.2
+        },
+        {
+            "id": "8",
+            "label": "07:00",
+            "current": 0.89,
+            "previous": 0.4
+        },
+        {
+            "id": "9",
+            "label": "08:00",
+            "current": 0.49,
+            "previous": 0.6
+        },
+        {
+            "id": "10",
+            "label": "09:00",
+            "current": 0.78,
+            "previous": 0.2
+        },
+        {
+            "id": "11",
+            "label": "10:00",
+            "current": 0.38,
+            "previous": 0.4
+        },
+        {
+            "id": "12",
+            "label": "11:00",
+            "current": 0.67,
+            "previous": 0.6
+        },
+        {
+            "id": "13",
+            "label": "12:00",
+            "current": 0.27,
+            "previous": 0.2
+        },
+        {
+            "id": "14",
+            "label": "13:00",
+            "current": 0.56,
+            "previous": 0.4
+        },
+        {
+            "id": "15",
+            "label": "14:00",
+            "current": 0.85,
+            "previous": 0.6
+        },
+        {
+            "id": "16",
+            "label": "15:00",
+            "current": 0.45,
+            "previous": 0.2
+        },
+        {
+            "id": "17",
+            "label": "16:00",
+            "current": 0.74,
+            "previous": 0.4
+        },
+        {
+            "id": "18",
+            "label": "17:00",
+            "current": 0.34,
+            "previous": 0.6
+        },
+        {
+            "id": "19",
+            "label": "18:00",
+            "current": 0.63,
+            "previous": 0.2
+        },
+        {
+            "id": "20",
+            "label": "19:00",
+            "current": 0.92,
+            "previous": 0.4
+        },
+        {
+            "id": "21",
+            "label": "20:00",
+            "current": 0.52,
+            "previous": 0.6
+        },
+        {
+            "id": "22",
+            "label": "21:00",
+            "current": 0.81,
+            "previous": 0.2
+        },
+        {
+            "id": "23",
+            "label": "22:00",
+            "current": 0.41,
+            "previous": 0.4
+        },
+        {
+            "id": "24",
+            "label": "23:00",
+            "current": 0.69,
+            "previous": 0.6
+        }
+    ],
+    "weekConsumption": [
+        {
+            "id": "1",
+            "label": "Mon",
+            "current": 13.8,
+            "previous": 12.4
+        },
+        {
+            "id": "2",
+            "label": "Tue",
+            "current": 14.4,
+            "previous": 13.7
+        },
+        {
+            "id": "3",
+            "label": "Wed",
+            "current": 12.9,
+            "previous": 14.1
+        },
+        {
+            "id": "4",
+            "label": "Thu",
+            "current": 14.8,
+            "previous": 13.2
+        },
+        {
+            "id": "5",
+            "label": "Fri",
+            "current": 15.2,
+            "previous": 14.6
+        },
+        {
+            "id": "6",
+            "label": "Sat",
+            "current": 17.1,
+            "previous": 16.8
+        },
+        {
+            "id": "7",
+            "label": "Sun",
+            "current": 15.6,
+            "previous": 15.1
+        }
+    ],
+    "monthConsumption": [
+        {
+            "id": "1",
+            "label": "Week 1",
+            "current": 82.4,
+            "previous": 78.3
+        },
+        {
+            "id": "2",
+            "label": "Week 2",
+            "current": 87.6,
+            "previous": 84.2
+        },
+        {
+            "id": "3",
+            "label": "Week 3",
+            "current": 91.1,
+            "previous": 88.5
+        },
+        {
+            "id": "4",
+            "label": "Week 4",
+            "current": 86.2,
+            "previous": 90.4
+        },
+        {
+            "id": "5",
+            "label": "Week 5",
+            "current": 21.3,
+            "previous": 19.8
+        }
+    ],
+    "yearConsumption": [
+        {
+            "id": "1",
+            "label": "Jan",
+            "current": 314.2,
+            "previous": 301.8
+        },
+        {
+            "id": "2",
+            "label": "Feb",
+            "current": 289.7,
+            "previous": 296.4
+        },
+        {
+            "id": "3",
+            "label": "Mar",
+            "current": 332.5,
+            "previous": 318.2
+        },
+        {
+            "id": "4",
+            "label": "Apr",
+            "current": 347.1,
+            "previous": 329.6
+        },
+        {
+            "id": "5",
+            "label": "May",
+            "current": 369.8,
+            "previous": 354.1
+        },
+        {
+            "id": "6",
+            "label": "Jun",
+            "current": 355.4,
+            "previous": 361.7
+        },
+        {
+            "id": "7",
+            "label": "Jul",
+            "current": 381.2,
+            "previous": 372.3
+        },
+        {
+            "id": "8",
+            "label": "Aug",
+            "current": 374.6,
+            "previous": 368.5
+        },
+        {
+            "id": "9",
+            "label": "Sep",
+            "current": 362.9,
+            "previous": 357.8
+        },
+        {
+            "id": "10",
+            "label": "Oct",
+            "current": 370.6,
+            "previous": 365.1
+        },
+        {
+            "id": "11",
+            "label": "Nov",
+            "current": 348.9,
+            "previous": 341.7
+        },
+        {
+            "id": "12",
+            "label": "Dec",
+            "current": 0,
+            "previous": 0
+        }
+    ],
+    "meterReadings": [
+        {
+            "id": "mr-2026-10-01",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-01",
+            "reading": 16509.7,
+            "difference": 9.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-02",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-02",
+            "reading": 16520.1,
+            "difference": 10.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-03",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-03",
+            "reading": 16531.2,
+            "difference": 11.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-04",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-04",
+            "reading": 16543.0,
+            "difference": 11.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-05",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-05",
+            "reading": 16555.5,
+            "difference": 12.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-06",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-06",
+            "reading": 16568.7,
+            "difference": 13.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-07",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-07",
+            "reading": 16582.6,
+            "difference": 13.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-08",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-08",
+            "reading": 16597.2,
+            "difference": 14.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-09",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-09",
+            "reading": 16606.5,
+            "difference": 9.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-10",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-10",
+            "reading": 16616.5,
+            "difference": 10.0,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-11",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-11",
+            "reading": 16627.2,
+            "difference": 10.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-12",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-12",
+            "reading": 16638.6,
+            "difference": 11.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-13",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-13",
+            "reading": 16650.7,
+            "difference": 12.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-14",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-14",
+            "reading": 16663.5,
+            "difference": 12.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-15",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-15",
+            "reading": 16677.0,
+            "difference": 13.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-16",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-16",
+            "reading": 16691.2,
+            "difference": 14.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-17",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-17",
+            "reading": 16706.1,
+            "difference": 14.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-18",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-18",
+            "reading": 16715.7,
+            "difference": 9.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-19",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-19",
+            "reading": 16726.0,
+            "difference": 10.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-20",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-20",
+            "reading": 16737.0,
+            "difference": 11.0,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-21",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-21",
+            "reading": 16748.7,
+            "difference": 11.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-22",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-22",
+            "reading": 16761.1,
+            "difference": 12.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-23",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-23",
+            "reading": 16774.2,
+            "difference": 13.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-24",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-24",
+            "reading": 16788.0,
+            "difference": 13.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-25",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-25",
+            "reading": 16802.5,
+            "difference": 14.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-26",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-26",
+            "reading": 16811.7,
+            "difference": 9.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-27",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-27",
+            "reading": 16821.6,
+            "difference": 9.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-28",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-28",
+            "reading": 16832.2,
+            "difference": 10.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-29",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-29",
+            "reading": 16843.5,
+            "difference": 11.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-30",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-30",
+            "reading": 16855.5,
+            "difference": 12.0,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-10-31",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-10-31",
+            "reading": 16868.2,
+            "difference": 12.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-01",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-01",
+            "reading": 16881.6,
+            "difference": 13.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-02",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-02",
+            "reading": 16895.7,
+            "difference": 14.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-03",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-03",
+            "reading": 16910.5,
+            "difference": 14.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-04",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-04",
+            "reading": 16920.0,
+            "difference": 9.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-05",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-05",
+            "reading": 16930.2,
+            "difference": 10.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-06",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-06",
+            "reading": 16941.1,
+            "difference": 10.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-07",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-07",
+            "reading": 16952.7,
+            "difference": 11.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-08",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-08",
+            "reading": 16965.0,
+            "difference": 12.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-09",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-09",
+            "reading": 16978.0,
+            "difference": 13.0,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-10",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-10",
+            "reading": 16991.7,
+            "difference": 13.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-11",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-11",
+            "reading": 17006.1,
+            "difference": 14.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-12",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-12",
+            "reading": 17015.2,
+            "difference": 9.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-13",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-13",
+            "reading": 17025.0,
+            "difference": 9.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-14",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-14",
+            "reading": 17035.5,
+            "difference": 10.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-15",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-15",
+            "reading": 17046.7,
+            "difference": 11.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-16",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-16",
+            "reading": 17058.6,
+            "difference": 11.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-17",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-17",
+            "reading": 17071.2,
+            "difference": 12.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-18",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-18",
+            "reading": 17084.5,
+            "difference": 13.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-19",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-19",
+            "reading": 17098.5,
+            "difference": 14.0,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-20",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-20",
+            "reading": 17113.2,
+            "difference": 14.7,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-21",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-21",
+            "reading": 17122.6,
+            "difference": 9.4,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-22",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-22",
+            "reading": 17132.7,
+            "difference": 10.1,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-23",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-23",
+            "reading": 17143.5,
+            "difference": 10.8,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-24",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-24",
+            "reading": 17155.0,
+            "difference": 11.5,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-25",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-25",
+            "reading": 17167.2,
+            "difference": 12.2,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-26",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-26",
+            "reading": 17180.1,
+            "difference": 12.9,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-27",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-27",
+            "reading": 17193.7,
+            "difference": 13.6,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-28",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-28",
+            "reading": 17208.0,
+            "difference": 14.3,
+            "notes": "Regular meter reading"
+        },
+        {
+            "id": "mr-2026-11-29",
+            "userId": 2,
+            "meterNumber": "MNG-20418",
+            "date": "2026-11-29",
+            "reading": 17217.0,
+            "difference": 9.0,
+            "notes": "Regular meter reading"
+        }
+    ],
+    "notifications": [
+        {
+            "id": "notification-01",
+            "userId": 2,
+            "type": "payment-due",
+            "title": "Bill payment due soon",
+            "message": "Your November 2026 electricity bill is due on 30 November.",
+            "createdAt": "2026-11-28T10:30:00+05:30",
+            "isRead": false,
+            "actionLabel": "View bill",
+            "actionTo": "/user/bills/bill-2026-11"
+        },
+        {
+            "id": "notification-02",
+            "userId": 2,
+            "type": "high-consumption",
+            "title": "Usage alert",
+            "message": "Your meter recorded higher consumption than usual yesterday. Review your detailed usage.",
+            "createdAt": "2026-11-27T18:15:00+05:30",
+            "isRead": false,
+            "actionLabel": "View meter data",
+            "actionTo": "/user/meter-data"
+        },
+        {
+            "id": "notification-03",
+            "userId": 2,
+            "type": "bill-generated",
+            "title": "November bill generated",
+            "message": "Your November 2026 bill for ₹2,486.50 is ready.",
+            "createdAt": "2026-11-25T09:00:00+05:30",
+            "isRead": false,
+            "actionLabel": "View bill",
+            "actionTo": "/user/bills/bill-2026-11"
+        },
+        {
+            "id": "notification-04",
+            "userId": 2,
+            "type": "payment-received",
+            "title": "Payment received",
+            "message": "We received your payment of ₹2,240.00 for October 2026.",
+            "createdAt": "2026-10-03T12:20:00+05:30",
+            "isRead": true,
+            "actionLabel": "View bills",
+            "actionTo": "/user/bills"
+        },
+        {
+            "id": "notification-05",
+            "userId": 2,
+            "type": "maintenance",
+            "title": "Scheduled maintenance complete",
+            "message": "Scheduled meter maintenance in Mangalore has been completed.",
+            "createdAt": "2026-10-01T15:10:00+05:30",
+            "isRead": true
+        },
+        {
+            "id": "notification-06",
+            "userId": 2,
+            "type": "bill-generated",
+            "title": "October bill generated",
+            "message": "Your October 2026 bill is ready to view.",
+            "createdAt": "2026-09-30T09:00:00+05:30",
+            "isRead": true,
+            "actionLabel": "View bill",
+            "actionTo": "/user/bills/bill-2026-10"
+        },
+        {
+            "id": "notification-07",
+            "userId": 2,
+            "type": "payment-due",
+            "title": "Payment reminder",
+            "message": "Your September bill payment is due soon.",
+            "createdAt": "2026-09-27T09:00:00+05:30",
+            "isRead": true,
+            "actionLabel": "View bill",
+            "actionTo": "/user/bills/bill-2026-09"
+        },
+        {
+            "id": "notification-08",
+            "userId": 2,
+            "type": "high-consumption",
+            "title": "Unusual consumption detected",
+            "message": "A short period of unusually high consumption was detected. Check your meter data for details.",
+            "createdAt": "2026-09-25T16:20:00+05:30",
+            "isRead": true,
+            "actionLabel": "View meter data",
+            "actionTo": "/user/meter-data"
+        },
+        {
+            "id": "notification-09",
+            "userId": 2,
+            "type": "payment-received",
+            "title": "Payment received",
+            "message": "Your August bill payment was successful.",
+            "createdAt": "2026-09-03T11:05:00+05:30",
+            "isRead": true,
+            "actionLabel": "View bills",
+            "actionTo": "/user/bills"
+        },
+        {
+            "id": "notification-10",
+            "userId": 2,
+            "type": "maintenance",
+            "title": "Meter inspection scheduled",
+            "message": "A routine meter inspection is scheduled for your service area.",
+            "createdAt": "2026-08-20T08:00:00+05:30",
+            "isRead": true
+        }
+    ],
+    "payments": [
+        {
+            "id": "payment-2026-10",
+            "userId": 2,
+            "billId": "bill-2026-10",
+            "billMonthLabel": "October 2026",
+            "paymentDate": "2026-10-03T11:30:00+05:30",
+            "amount": 2240.0,
+            "method": "UPI",
+            "transactionId": "TXNMDMS20261020418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-09",
+            "userId": 2,
+            "billId": "bill-2026-09",
+            "billMonthLabel": "September 2026",
+            "paymentDate": "2026-09-03T11:30:00+05:30",
+            "amount": 2318.75,
+            "method": "Net Banking",
+            "transactionId": "TXNMDMS20260920418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-08",
+            "userId": 2,
+            "billId": "bill-2026-08",
+            "billMonthLabel": "August 2026",
+            "paymentDate": "2026-08-03T11:30:00+05:30",
+            "amount": 2186.25,
+            "method": "Debit Card",
+            "transactionId": "TXNMDMS20260820418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-06",
+            "userId": 2,
+            "billId": "bill-2026-06",
+            "billMonthLabel": "June 2026",
+            "paymentDate": "2026-06-03T11:30:00+05:30",
+            "amount": 2389.5,
+            "method": "UPI",
+            "transactionId": "TXNMDMS20260620418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-04",
+            "userId": 2,
+            "billId": "bill-2026-04",
+            "billMonthLabel": "April 2026",
+            "paymentDate": "2026-04-03T11:30:00+05:30",
+            "amount": 2168.0,
+            "method": "Credit Card",
+            "transactionId": "TXNMDMS20260420418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-03",
+            "userId": 2,
+            "billId": "bill-2026-03",
+            "billMonthLabel": "March 2026",
+            "paymentDate": "2026-03-03T11:30:00+05:30",
+            "amount": 2206.75,
+            "method": "UPI",
+            "transactionId": "TXNMDMS20260320418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2026-01",
+            "userId": 2,
+            "billId": "bill-2026-01",
+            "billMonthLabel": "January 2026",
+            "paymentDate": "2026-01-03T11:30:00+05:30",
+            "amount": 2138.5,
+            "method": "Net Banking",
+            "transactionId": "TXNMDMS20260120418",
+            "status": "Successful"
+        },
+        {
+            "id": "payment-2025-12",
+            "userId": 2,
+            "billId": "bill-2025-12",
+            "billMonthLabel": "December 2025",
+            "paymentDate": "2025-12-03T11:30:00+05:30",
+            "amount": 2196.0,
+            "method": "UPI",
+            "transactionId": "TXNMDMS20251220418",
+            "status": "Successful"
+        }
+    ]
 }

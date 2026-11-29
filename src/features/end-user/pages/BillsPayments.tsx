@@ -9,7 +9,8 @@ import Pagination from "../../../shared/components/Pagination/Pagination";
 import SearchFilter from "../../../shared/components/Search&Filter/Search&filter";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { getUserBills } from "../services/billsService";
-import type { Bill, BillStatus, BillsQuery } from "../types/bill";
+import type { Bill, BillStatus, BillsQuery, Payment } from "../types/bill";
+import { getUserPayments } from "../services/billsService";
 import "./BillsPayments.css";
 
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
@@ -43,6 +44,9 @@ function BillsPayments() {
         | { queryKey: string; state: "error"; message: string }
         | null
     >(null);
+    const [payments, setPayments] = useState<Payment[]>([]);
+    const [paymentsLoading, setPaymentsLoading] = useState(true);
+    const [paymentsError, setPaymentsError] = useState("");
 
     const queryKey = JSON.stringify({ page, status, search });
 
@@ -75,6 +79,24 @@ function BillsPayments() {
             isCurrent = false;
         };
     }, [queryKey]);
+
+    useEffect(() => {
+        let isCurrent = true;
+        getUserPayments()
+            .then((response) => {
+                if (isCurrent) setPayments(response.data);
+            })
+            .catch(() => {
+                if (isCurrent) setPaymentsError("Payment history could not be loaded. Check your connection and try again.");
+            })
+            .finally(() => {
+                if (isCurrent) setPaymentsLoading(false);
+            });
+
+        return () => {
+            isCurrent = false;
+        };
+    }, []);
 
     const currentRequest = requestState?.queryKey === queryKey ? requestState : null;
     const isLoading = currentRequest === null;
@@ -129,6 +151,21 @@ function BillsPayments() {
                 </Button>
             ),
         },
+    ];
+
+    const paymentColumns: DataTableColumn<Payment>[] = [
+        {
+            key: "paymentDate",
+            header: "Payment date",
+            accessor: "paymentDate",
+            sortable: true,
+            render: (payment) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(payment.paymentDate)),
+        },
+        { key: "billMonthLabel", header: "Bill", accessor: "billMonthLabel", sortable: true },
+        { key: "amount", header: "Amount", accessor: "amount", sortable: true, render: (payment) => CURRENCY_FORMATTER.format(payment.amount) },
+        { key: "method", header: "Method", accessor: "method" },
+        { key: "transactionId", header: "Transaction ID", accessor: "transactionId" },
+        { key: "status", header: "Status", render: (payment) => <StatusBadge status={payment.status} variant={payment.status === "Successful" ? "success" : "danger"} /> },
     ];
 
     const updateSearch = (value: string) => {
@@ -208,6 +245,34 @@ function BillsPayments() {
                         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
                     ) : null}
                 </div>
+            </section>
+
+            <section className="bills-panel" aria-label="Payment history">
+                <div className="bills-panel__toolbar">
+                    <div className="bills-panel__intro">
+                        <h2>Payment history</h2>
+                        <p>Payments recorded for your bills.</p>
+                    </div>
+                </div>
+                {paymentsError ? (
+                    <div className="bills-page__error" role="alert">{paymentsError}</div>
+                ) : payments.length === 0 && !paymentsLoading ? (
+                    <EmptyState
+                        className="bills-page__empty"
+                        title="No payments found"
+                        description="Completed bill payments will appear here."
+                        icon={<ReceiptText size={28} />}
+                    />
+                ) : (
+                    <DataTable
+                        columns={paymentColumns}
+                        data={payments}
+                        rowKey="id"
+                        caption="Payment history"
+                        loading={paymentsLoading}
+                        loadingMessage="Loading your payments…"
+                    />
+                )}
             </section>
         </div>
     );
