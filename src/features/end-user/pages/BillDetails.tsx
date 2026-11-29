@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Download, Printer, ReceiptText } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import DataTable, { type DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import Loader from "../../../shared/components/Loader/Loader";
-import { getBillById, getBillDays } from "../services/billsService";
+import { getBillById, getBillDays, simulateBillPayment } from "../services/billsService";
 import type { Bill, BillDay } from "../types/bill";
 import "./BillDetails.css";
 
@@ -46,6 +47,11 @@ function BillDetails() {
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
+    const [paymentConfirmationOpen, setPaymentConfirmationOpen] = useState(false);
+    const [paymentInProgress, setPaymentInProgress] = useState(false);
+    const [paymentMessage, setPaymentMessage] = useState<
+        { status: "success" | "error"; text: string } | null
+    >(null);
 
     useEffect(() => {
         if (!billId) return;
@@ -82,6 +88,38 @@ function BillDetails() {
     const bill = currentDetails?.status === "success" ? currentDetails.bill : null;
     const days = currentDetails?.status === "success" ? currentDetails.days : [];
     const error = currentDetails?.status === "error" ? currentDetails.message : "";
+
+    const confirmDemoPayment = async () => {
+        if (!bill) return;
+
+        setPaymentConfirmationOpen(false);
+        setPaymentInProgress(true);
+        setPaymentMessage(null);
+        try {
+            const updatedBill = await simulateBillPayment(bill.id);
+            setDetailsState({
+                billId: bill.id,
+                status: "success",
+                bill: updatedBill,
+                days,
+            });
+            setPaymentMessage({
+                status: "success",
+                text: "Demo payment recorded. No real payment was charged.",
+            });
+        } catch (paymentError) {
+            setPaymentMessage({
+                status: "error",
+                text:
+                    paymentError instanceof Error &&
+                    paymentError.message.includes("could not be restored")
+                        ? paymentError.message
+                        : "Demo payment could not be recorded. No real payment was charged. Please try again.",
+            });
+        } finally {
+            setPaymentInProgress(false);
+        }
+    };
 
     const columns: DataTableColumn<BillDay>[] = [
         {
@@ -179,11 +217,31 @@ function BillDetails() {
                                 <Button type="button" variant="outline" onClick={() => window.print()}>
                                     <Printer size={16} /> Print
                                 </Button>
-                                <Button type="button" disabled title="Payments will be available in a later phase">
-                                    Pay now
+                                <Button
+                                    type="button"
+                                    disabled={bill.status === "Paid" || paymentInProgress}
+                                    onClick={() => setPaymentConfirmationOpen(true)}
+                                >
+                                    {paymentInProgress
+                                        ? "Processing demo payment…"
+                                        : bill.status === "Paid"
+                                          ? "Paid"
+                                          : "Simulate payment"}
                                 </Button>
                             </div>
                         </div>
+
+                        <p className="bill-demo-payment-note">
+                            Demo only. No real payment will be charged.
+                        </p>
+                        {paymentMessage ? (
+                            <p
+                                className={`bill-demo-payment-message bill-demo-payment-message--${paymentMessage.status}`}
+                                role={paymentMessage.status === "error" ? "alert" : "status"}
+                            >
+                                {paymentMessage.text}
+                            </p>
+                        ) : null}
 
                         {days.length > 0 ? (
                             <DataTable
@@ -202,6 +260,14 @@ function BillDetails() {
                     </section>
                 </>
             ) : null}
+            <ConfirmDialog
+                isOpen={paymentConfirmationOpen}
+                title="Confirm demo payment"
+                message={`Mark the ${bill ? formatBillMonth(bill.month) : ""} bill as paid? This is a local demo; no money will be charged.`}
+                confirmText="Confirm demo payment"
+                onConfirm={confirmDemoPayment}
+                onCancel={() => setPaymentConfirmationOpen(false)}
+            />
         </div>
     );
 }

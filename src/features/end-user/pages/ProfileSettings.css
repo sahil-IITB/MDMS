@@ -145,6 +145,12 @@
     margin-top: 1px;
 }
 
+.profile-settings-message--error {
+    border-color: rgba(220, 38, 38, 0.2);
+    background: rgba(220, 38, 38, 0.08);
+    color: #b91c1c;
+}
+
 .notification-preferences {
     display: flex;
     flex-direction: column;

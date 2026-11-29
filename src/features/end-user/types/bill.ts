@@ -2,7 +2,7 @@ export type BillStatus = "Paid" | "Pending" | "Overdue";
 
 export interface Bill {
     id: string;
-    userId: string;
+    userId: string | number;
     month: string;
     monthLabel: string;
     amount: number;

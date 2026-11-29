@@ -2,6 +2,30 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Run locally
+
+Install dependencies once:
+
+```sh
+npm install
+```
+
+In the first terminal, seed the demo data and start the API:
+
+```sh
+npm run seed:enterprise
+npm run seed:end-user
+npm run server
+```
+
+In a second terminal, start the frontend:
+
+```sh
+npm run dev
+```
+
+Open the Vite URL shown in the terminal, then use `/dashboard` for the consumer view or `/enterprise/dashboard` for Enterprise.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
