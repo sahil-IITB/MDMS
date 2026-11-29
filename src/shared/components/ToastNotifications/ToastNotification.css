@@ -34,7 +34,7 @@
 }
 
 .toast--warning {
-    --toast-color: #d97706;
+    --toast-color: var(--warning, #d97706);
 }
 
 .toast--info {

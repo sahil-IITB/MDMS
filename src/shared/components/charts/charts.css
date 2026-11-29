@@ -15,19 +15,23 @@
 }
 
 .app-layout--dark {
-    --chart-1: #818cf8;
+    --chart-1: var(--accent);
     --chart-2: #38bdf8;
-    --chart-3: #34d399;
-    --chart-4: #fbbf24;
+    --chart-3: #4ade80;
+    --chart-4: #fb923c;
     --chart-5: #f87171;
-    --chart-6: #a78bfa;
+    --chart-6: #c084fc;
     --chart-7: #2dd4bf;
     --chart-8: #f472b6;
-    --chart-axis: #94a3b8;
-    --chart-grid: #334155;
-    --chart-cursor: rgba(148, 163, 184, 0.12);
+    --chart-axis: var(--text-muted);
+    --chart-grid: var(--border);
+    --chart-cursor: rgba(250, 204, 21, 0.12);
     --chart-success: #34d399;
     --chart-danger: #f87171;
+}
+
+.recharts-legend-item-text {
+    color: var(--text-muted) !important;
 }
 
 .donut {

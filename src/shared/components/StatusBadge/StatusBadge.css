@@ -25,26 +25,26 @@
 
 .status-badge--success {
     color: var(--success, #16a34a);
-    background-color: rgba(22, 163, 74, 0.1);
-    border-color: rgba(22, 163, 74, 0.18);
+    background-color: color-mix(in srgb, var(--success, #16a34a) 12%, var(--surface, #fff));
+    border-color: color-mix(in srgb, var(--success, #16a34a) 24%, var(--surface, #fff));
 }
 
 .status-badge--warning {
-    color: #b45309;
-    background-color: #fff7ed;
-    border-color: #fed7aa;
+    color: var(--warning, #d97706);
+    background-color: color-mix(in srgb, var(--warning, #d97706) 12%, var(--surface, #fff));
+    border-color: color-mix(in srgb, var(--warning, #d97706) 24%, var(--surface, #fff));
 }
 
 .status-badge--danger {
     color: var(--danger, #dc2626);
-    background-color: rgba(220, 38, 38, 0.1);
-    border-color: rgba(220, 38, 38, 0.18);
+    background-color: color-mix(in srgb, var(--danger, #dc2626) 12%, var(--surface, #fff));
+    border-color: color-mix(in srgb, var(--danger, #dc2626) 24%, var(--surface, #fff));
 }
 
 .status-badge--info {
     color: var(--accent, #2563eb);
     background-color: var(--accent-bg, #eff6ff);
-    border-color: rgba(37, 99, 235, 0.18);
+    border-color: color-mix(in srgb, var(--accent, #2563eb) 24%, var(--surface, #fff));
 }
 
 .status-badge--neutral {

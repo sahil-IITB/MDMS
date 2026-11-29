@@ -44,6 +44,7 @@ export function tooltipProps(unit?: string) {
             borderRadius: 8,
             color: "var(--text, #0f172a)",
         },
+        labelStyle: { color: "var(--text, #0f172a)" },
         itemStyle: { color: "var(--text, #0f172a)" },
         cursor: { fill: "var(--chart-cursor)" },
         formatter: (value: unknown): string => {

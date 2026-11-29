@@ -9,6 +9,7 @@ export {
     CHART_COLORS,
     CHART_HEIGHT,
     colorAt,
+    tooltipProps,
     type ChartSeries,
     type ChartDatum,
 } from "./chartConfig";
