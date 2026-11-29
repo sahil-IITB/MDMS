@@ -1,19 +1,29 @@
 /* ================= LIGHT THEME ================= */
 
 :root {
-    --bg: #f4f7fb;
+    --bg: #ffffff;
     --surface: #ffffff;
+    --surface-raised: #ffffff;
 
     --text: #1e293b;
-    --text-muted: #64748b;
+    --text-muted: #5b6b82;
 
     --border: #e2e8f0;
 
     --accent: #2563eb;
-    --accent-bg: #eff6ff;
+    --accent-hover: #1d4ed8;
+    --accent-bg: #dbeafe;
+    --accent-border: #93c5fd;
 
     --danger: #dc2626;
     --success: #16a34a;
+    --warning: #d97706;
+    --info: #0891b2;
+
+    --bg-secondary: #f8fafc;
+    --bg-hover: #eff6ff;
+    --text-primary: var(--text);
+    --border-color: var(--border);
 }
 
 
@@ -22,6 +32,7 @@
 .app-layout--dark {
     --bg: #111827;
     --surface: #1f2937;
+    --surface-raised: #273449;
 
     --text: #f1f5f9;
     --text-muted: #94a3b8;
@@ -29,8 +40,17 @@
     --border: #374151;
 
     --accent: #60a5fa;
+    --accent-hover: #3b82f6;
     --accent-bg: #1e3a5f;
+    --accent-border: #3b5f8a;
 
     --danger: #f87171;
     --success: #4ade80;
+    --warning: #fbbf24;
+    --info: #22d3ee;
+
+    --bg-secondary: #273449;
+    --bg-hover: #334155;
+    --text-primary: var(--text);
+    --border-color: var(--border);
 }

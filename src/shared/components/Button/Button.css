@@ -48,13 +48,13 @@
 /* Secondary */
 
 .btn-secondary {
-    background-color: var(--bg-secondary, #f3f4f6);
-    color: var(--text-primary, #374151);
-    border-color: var(--border-color, #e5e7eb);
+    background-color: var(--bg-secondary, #f8fafc);
+    color: var(--text-primary, #1e293b);
+    border-color: var(--border-color, #e2e8f0);
 }
 
 .btn-secondary:hover {
-    background-color: var(--bg-hover, #e5e7eb);
+    background-color: var(--bg-hover, #eff6ff);
 }
 
 /* Outline */
