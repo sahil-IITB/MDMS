@@ -58,7 +58,11 @@
     cursor: pointer;
 }
 
-/* User Profile */
+/* User Menu */
+
+.header__user-menu-wrap {
+    position: relative;
+}
 
 .header__user {
     display: flex;
@@ -67,6 +71,24 @@
 
     padding-left: 16px;
     border-left: 1px solid var(--border);
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.header__user:hover .header__user-name,
+.header__user[aria-expanded="true"] .header__user-name {
+    color: var(--accent);
+}
+
+.header__user:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 6px;
 }
 
 .header__avatar {
@@ -99,6 +121,69 @@
     color: var(--text-muted);
 }
 
+.header__user-chevron {
+    color: var(--text-muted);
+    transition: transform 0.18s ease;
+}
+
+.header__user[aria-expanded="true"] .header__user-chevron {
+    transform: rotate(180deg);
+}
+
+.header__user-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 30;
+    display: flex;
+    width: 210px;
+    flex-direction: column;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 12px 32px rgb(15 23 42 / 18%);
+}
+
+.header__user-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 11px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.header__user-menu button:hover,
+.header__user-menu button:focus-visible {
+    background: var(--bg-hover);
+    color: var(--accent);
+    outline: none;
+}
+
+.header__user-menu-divider {
+    height: 1px;
+    margin: 5px 4px;
+    background: var(--border);
+}
+
+.header__user-menu .header__user-menu-logout {
+    color: var(--danger);
+}
+
+.header__user-menu .header__user-menu-logout:hover,
+.header__user-menu .header__user-menu-logout:focus-visible {
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+    color: var(--danger);
+}
+
 @media (max-width: 600px) {
     .header {
         padding: 0 12px;
@@ -118,7 +203,11 @@
     }
 
     .header__user {
-        gap: 0;
+        gap: 6px;
         padding-left: 8px;
+    }
+
+    .header__user-chevron {
+        display: none;
     }
 }

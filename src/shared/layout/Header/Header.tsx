@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
-import { Moon, Sun, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
 import './Header.css'
 
 /**
@@ -53,6 +54,43 @@ function Header({
 }: HeaderProps) {
     const location = useLocation();
     const navigate = useNavigate();
+    const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const userMenuRef = useRef<HTMLDivElement>(null);
+    const userButtonRef = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (!userMenuOpen) return;
+
+        const handlePointerDown = (event: MouseEvent) => {
+            if (!userMenuRef.current?.contains(event.target as Node)) {
+                setUserMenuOpen(false);
+            }
+        };
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") {
+                setUserMenuOpen(false);
+                userButtonRef.current?.focus();
+            }
+        };
+
+        document.addEventListener("mousedown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("mousedown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [userMenuOpen]);
+
+    const settingsPath = role === "Zone Admin"
+        ? "/zone/settings"
+        : role === "Enterprise Admin"
+          ? "/enterprise/settings"
+          : "/profile?tab=security";
+
+    const openUserPage = (path: string) => {
+        setUserMenuOpen(false);
+        navigate(path);
+    };
 
     const pageTitle = pageTitles[location.pathname]
         ?? (location.pathname.startsWith("/user/bills/") ? "Bill Details"
@@ -98,15 +136,45 @@ function Header({
                 </Button>
 
                 {/* User Profile */}
-                <div className="header__user">
-                    <div className="header__avatar">
-                        <UserRound size={18} />
-                    </div>
+                <div className="header__user-menu-wrap" ref={userMenuRef}>
+                    <button
+                        className="header__user"
+                        type="button"
+                        ref={userButtonRef}
+                        aria-label={userMenuOpen ? "Close user menu" : "Open user menu"}
+                        aria-expanded={userMenuOpen}
+                        aria-controls="header-user-menu"
+                        onClick={() => setUserMenuOpen((isOpen) => !isOpen)}
+                    >
+                        <span className="header__avatar">
+                            <UserRound size={18} />
+                        </span>
 
-                    <div className="header__user-info">
-                        <span className="header__user-name">MDMS User</span>
-                        <span className="header__user-role">{role}</span>
-                    </div>
+                        <span className="header__user-info">
+                            <span className="header__user-name">MDMS User</span>
+                            <span className="header__user-role">{role}</span>
+                        </span>
+                        <ChevronDown className="header__user-chevron" size={15} aria-hidden="true" />
+                    </button>
+
+                    {userMenuOpen ? (
+                        <div className="header__user-menu" id="header-user-menu" role="group" aria-label="User account options">
+                            <button type="button" onClick={() => openUserPage("/profile?tab=profile")}>
+                                <UserRound size={16} /> Profile
+                            </button>
+                            <button type="button" onClick={() => openUserPage(settingsPath)}>
+                                <Settings size={16} /> Settings
+                            </button>
+                            <div className="header__user-menu-divider" />
+                            <button
+                                className="header__user-menu-logout"
+                                type="button"
+                                onClick={() => openUserPage("/login")}
+                            >
+                                <LogOut size={16} /> Log out
+                            </button>
+                        </div>
+                    ) : null}
                 </div>
             </div>
         </header>
