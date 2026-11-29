@@ -13,7 +13,6 @@ import { DetailsModal } from "./DetailsModal";
 import { EntityTable } from "./EntityTable";
 import { SelectField } from "./formFields";
 import { formatDate, formatDateTime } from "./format";
-import "./enterprise.css";
 
 interface EnterpriseMetersTableProps {
     zoneId?: string;

@@ -12,12 +12,14 @@ import "./FormField.css";
  * - name: The unique name and identifier of the input (required).
  * - type: The input type such as text, email, password, etc. (optional, defaults to "text").
  * - placeholder: Placeholder text displayed inside the input (optional).
- * - value: The current value of the input (required).
+ * - value: The current value of the input or select (required).
  * - onChange: Callback function triggered when the input value changes (required).
  * - error: Validation error message displayed below the input (optional).
  * - helperText: Supporting information displayed below the input (optional).
  * - required: Indicates whether the input is mandatory (optional, defaults to false).
  * - disabled: Disables the input field (optional, defaults to false).
+ * - options: Renders a select control when options are provided.
+ * - multiline: Renders a textarea instead of a single-line input.
  *
  * Usage:
  *
@@ -41,12 +43,18 @@ interface FormFieldProps{
     name : string;
     type? : string;
     placeholder? : string;
-    value : string;
+    value : string | number;
     onChange : (value: string) => void;
     error? : string;
     helperText? : string;
     required? : boolean;
     disabled? : boolean;
+    min?: number;
+    max?: number;
+    maxLength?: number;
+    multiline?: boolean;
+    options?: Array<{ value: string; label: string }>;
+    className?: string;
 }
 
 function FormField({
@@ -60,25 +68,71 @@ function FormField({
     helperText,
     required=false,
     disabled=false,
+    min,
+    max,
+    maxLength,
+    multiline=false,
+    options,
+    className="",
 } : FormFieldProps ){
+    const wrapperClassName = ["form-field", className, error ? "form-field--error" : ""]
+        .filter(Boolean)
+        .join(" ");
+    const controlClassName = `form-field__input ${error ? "form-field__input--error" : ""}`.trim();
+
     return(
-        <div className="form-field">
+        <div className={wrapperClassName}>
             <label className="form-field__label" htmlFor={name}>
                 {label}
                 {required && <span className="form-field__required">*</span>}
             </label>
 
-            <input 
-                id={name}
-                name={name}
-                type={type}
-                placeholder={placeholder}
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-                required={required}
-                disabled={disabled}
-                className={`form-field__input ${error ? "form-field__input--error" : ""}`}
-            />
+            {options ? (
+                <select
+                    id={name}
+                    name={name}
+                    value={String(value)}
+                    onChange={(event) => onChange(event.target.value)}
+                    required={required}
+                    disabled={disabled}
+                    className={controlClassName}
+                    aria-invalid={Boolean(error)}
+                >
+                    {options.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
+            ) : multiline ? (
+                <textarea
+                    id={name}
+                    name={name}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(event) => onChange(event.target.value)}
+                    required={required}
+                    disabled={disabled}
+                    maxLength={maxLength}
+                    className={controlClassName}
+                    aria-invalid={Boolean(error)}
+                    rows={3}
+                />
+            ) : (
+                <input
+                    id={name}
+                    name={name}
+                    type={type}
+                    placeholder={placeholder}
+                    value={value}
+                    onChange={(event) => onChange(event.target.value)}
+                    required={required}
+                    disabled={disabled}
+                    min={min}
+                    max={max}
+                    maxLength={maxLength}
+                    className={controlClassName}
+                    aria-invalid={Boolean(error)}
+                />
+            )}
 
             {error ? (
                 <p className="form-field__error">{error}</p>

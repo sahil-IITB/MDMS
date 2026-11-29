@@ -4,7 +4,6 @@ import Modal from "../../../shared/components/Modal/Modal";
 import type { EnterpriseUser, Zone } from "../types/enterprise.types";
 import { SelectField, TextField } from "./formFields";
 import { validateZone, type ZoneErrors, type ZoneFormValues } from "./zoneValidation";
-import "./enterprise.css";
 
 interface ZoneFormModalProps {
     zone: Zone | null;

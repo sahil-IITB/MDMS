@@ -14,7 +14,7 @@ import {
     SEVERITY_OPTIONS,
 } from "../types/enterprise.constants";
 import type { Alert } from "../types/enterprise.types";
-import "../components/enterprise.css";
+import "./AlertsPage.css";
 
 export default function AlertsPage() {
     const table = useServerTable({

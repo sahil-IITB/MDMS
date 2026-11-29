@@ -6,7 +6,6 @@ import Pagination from "../../../shared/components/Pagination/Pagination";
 import Button from "../../../shared/components/Button/Button";
 import type { PagedResult } from "../types/enterprise.types";
 import type { ServerTable } from "../services/useServerTable";
-import "./enterprise.css";
 
 export interface EntityRowAction<T> {
     label: string;

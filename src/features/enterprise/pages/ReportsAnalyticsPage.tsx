@@ -7,7 +7,7 @@ import { getZoneComparison } from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
 import { getAllZones } from "../services/zoneService";
 import type { ReportPeriod } from "../types/enterprise.types";
-import "../components/enterprise.css";
+import "./ReportsAnalyticsPage.css";
 
 export default function ReportsAnalyticsPage() {
     const [period, setPeriod] = useState<ReportPeriod>("Month");

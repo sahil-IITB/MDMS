@@ -3,7 +3,7 @@ import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
 import { BarChartView } from "../../../shared/components/charts";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import { EnterpriseMetersTable } from "../components/EnterpriseMetersTable";
-import "../components/enterprise.css";
+import "./MeterManagementPage.css";
 import { getZoneAverages } from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
 

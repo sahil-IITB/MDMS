@@ -5,7 +5,7 @@ import { DonutChartView } from "../../../shared/components/charts";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import { UsersTable } from "../components/UsersTable";
 import { SelectField } from "../components/formFields";
-import "../components/enterprise.css";
+import "./UserRoleManagementPage.css";
 import { getUserStatusByYear } from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
 

@@ -11,7 +11,7 @@ import { UsersTable } from "../components/UsersTable";
 import { formatNumber } from "../components/format";
 import { useAsync } from "../services/useEnterpriseData";
 import { getZoneById, getZoneSummary } from "../services/zoneService";
-import "../components/enterprise.css";
+import "./ZoneDetailsPage.css";
 
 type ZoneView = "meters" | "users";
 

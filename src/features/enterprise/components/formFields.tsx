@@ -1,6 +1,6 @@
-import { useId, type ChangeEvent } from "react";
+import { useId } from "react";
+import FormField from "../../../shared/components/FormField/FormField";
 import type { Option } from "../types/enterprise.constants";
-import "./enterprise.css";
 
 interface BaseFieldProps {
     label: string;
@@ -35,39 +35,26 @@ export function TextField({
     multiline,
 }: TextFieldProps) {
     const id = useId();
-    const common = {
-        id,
-        value,
-        placeholder,
-        "aria-invalid": Boolean(error),
-        onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-            onChange(event.target.value),
-    };
+    const className = ["ent-field", full ? "ent-field--full" : "", error ? "ent-field--error" : ""]
+        .filter(Boolean)
+        .join(" ");
 
     return (
-        <div
-            className={`ent-field${error ? " ent-field--error" : ""}${full ? " ent-field--full" : ""}`}
-        >
-            <label htmlFor={id}>{label}</label>
-            {multiline ? (
-                <textarea rows={3} maxLength={maxLength} {...common} />
-            ) : (
-                <input
-                    type={type}
-                    min={min}
-                    max={max}
-                    maxLength={maxLength}
-                    {...common}
-                />
-            )}
-            {error ? (
-                <span className="ent-field__error" role="alert">
-                    {error}
-                </span>
-            ) : helper ? (
-                <span className="ent-field__helper">{helper}</span>
-            ) : null}
-        </div>
+        <FormField
+            label={label}
+            name={id}
+            value={value}
+            onChange={onChange}
+            type={type}
+            placeholder={placeholder}
+            min={min}
+            max={max}
+            maxLength={maxLength}
+            multiline={multiline}
+            error={error}
+            helperText={helper}
+            className={className}
+        />
     );
 }
 
@@ -87,32 +74,21 @@ export function SelectField({
     full,
 }: SelectFieldProps) {
     const id = useId();
+    const className = ["ent-field", full ? "ent-field--full" : "", error ? "ent-field--error" : ""]
+        .filter(Boolean)
+        .join(" ");
 
     return (
-        <div
-            className={`ent-field${error ? " ent-field--error" : ""}${full ? " ent-field--full" : ""}`}
-        >
-            <label htmlFor={id}>{label}</label>
-            <select
-                id={id}
-                value={value}
-                aria-invalid={Boolean(error)}
-                onChange={(event) => onChange(event.target.value)}
-            >
-                {options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                        {option.label}
-                    </option>
-                ))}
-            </select>
-            {error ? (
-                <span className="ent-field__error" role="alert">
-                    {error}
-                </span>
-            ) : helper ? (
-                <span className="ent-field__helper">{helper}</span>
-            ) : null}
-        </div>
+        <FormField
+            label={label}
+            name={id}
+            value={value}
+            onChange={onChange}
+            options={options}
+            error={error}
+            helperText={helper}
+            className={className}
+        />
     );
 }
 

@@ -11,7 +11,6 @@ import { DetailsModal } from "./DetailsModal";
 import { EntityTable } from "./EntityTable";
 import { SelectField } from "./formFields";
 import { formatDate } from "./format";
-import "./enterprise.css";
 
 interface UsersTableProps {
     scope: "admins" | "consumers" | "all";
