@@ -9,15 +9,13 @@ import BillDetails from "../features/end-user/pages/BillDetails";
 import MeterData from "../features/end-user/pages/MeterData";
 import Alerts from "../features/end-user/pages/Alerts";
 import ProfileSettings from "../features/end-user/pages/ProfileSettings";
-import {
-    ZoneAlerts,
-    ZoneDashboard,
-    ZoneMeterDetails,
-    ZoneMeters,
-    ZoneReports,
-    ZoneSettings,
-    ZoneUsers,
-} from "../features/zone/pages/ZoneAdminPages";
+import { ZoneDashboard } from "../features/zone/pages/ZoneDashboard";
+import { ZoneMeters } from "../features/zone/pages/ZoneMeters";
+import { ZoneMeterDetails } from "../features/zone/pages/ZoneMeterDetails";
+import { ZoneUsers } from "../features/zone/pages/ZoneUsers";
+import { ZoneReports } from "../features/zone/pages/ZoneReports";
+import { ZoneAlerts } from "../features/zone/pages/ZoneAlerts";
+import { ZoneSettings } from "../features/zone/pages/ZoneSettings";
 
 function PlaceholderPage({title}: {title:string}) {
     return (
