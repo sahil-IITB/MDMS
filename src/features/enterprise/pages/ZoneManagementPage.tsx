@@ -14,7 +14,7 @@ import { useServerTable } from "../services/useServerTable";
 import { EntityTable } from "../components/EntityTable";
 import { SelectField } from "../components/formFields";
 import { ZoneFormModal } from "../components/ZoneFormModal";
-import "../components/enterprise.css";
+import "./ZoneManagementPage.css";
 
 export default function ZoneManagementPage() {
     const navigate = useNavigate();

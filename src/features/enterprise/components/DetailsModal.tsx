@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Button from "../../../shared/components/Button/Button";
 import Modal from "../../../shared/components/Modal/Modal";
-import "./enterprise.css";
 
 export interface DetailItem {
     label: string;

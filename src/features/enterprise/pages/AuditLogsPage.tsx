@@ -12,7 +12,7 @@ import { useServerTable } from "../services/useServerTable";
 import { getAdminUsers } from "../services/userService";
 import { LOG_STATUS_OPTIONS } from "../types/enterprise.constants";
 import type { AuditLog } from "../types/enterprise.types";
-import "../components/enterprise.css";
+import "./AuditLogsPage.css";
 
 export default function AuditLogsPage() {
     const table = useServerTable({

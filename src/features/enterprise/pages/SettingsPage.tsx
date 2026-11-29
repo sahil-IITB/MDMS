@@ -7,7 +7,7 @@ import { useAsync } from "../services/useEnterpriseData";
 import { getEnterpriseSettings } from "../services/settingsService";
 import type { Option } from "../types/enterprise.constants";
 import type { EnterpriseSettings } from "../types/enterprise.types";
-import "../components/enterprise.css";
+import "./SettingsPage.css";
 
 const TIME_ZONES: Option[] = [
     { value: "Asia/Kolkata", label: "India Standard Time (Asia/Kolkata)" },

@@ -13,7 +13,7 @@ import { getZoneCount } from "../services/zoneService";
 import { useAsync } from "../services/useEnterpriseData";
 import type { Alert } from "../types/enterprise.types";
 import { formatNumber } from "../components/format";
-import "../components/enterprise.css";
+import "./EnterpriseDashboardPage.css";
 
 export default function EnterpriseDashboardPage() {
     const stats = useAsync(async () => {
