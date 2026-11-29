@@ -141,6 +141,16 @@
     gap: 8px;
 }
 
+.bill-payment-message,
+.bill-payment-error {
+    margin: 0;
+    padding: 0 20px 14px;
+    font-size: 13px;
+}
+
+.bill-payment-message { color: var(--success, #15803d); }
+.bill-payment-error { color: var(--danger, #dc2626); }
+
 .bill-details-actions .btn {
     display: inline-flex;
     align-items: center;

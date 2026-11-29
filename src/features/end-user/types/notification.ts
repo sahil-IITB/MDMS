@@ -7,7 +7,7 @@ export type NotificationType =
 
 export interface EndUserNotification {
     id: string;
-    userId: string | number;
+    userId: number;
     type: NotificationType;
     title: string;
     message: string;

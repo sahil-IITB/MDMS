@@ -2,7 +2,7 @@ export type BillStatus = "Paid" | "Pending" | "Overdue";
 
 export interface Bill {
     id: string;
-    userId: string | number;
+    userId: number;
     month: string;
     monthLabel: string;
     amount: number;
@@ -17,6 +17,18 @@ export interface BillDay {
     reading: number;
     consumption: number;
     cost: number;
+}
+
+export interface Payment {
+    id: string;
+    userId: number;
+    billId: string;
+    billMonthLabel: string;
+    paymentDate: string;
+    amount: number;
+    method: string;
+    transactionId: string;
+    status: "Successful" | "Failed";
 }
 
 export interface PaginatedBillsResponse {

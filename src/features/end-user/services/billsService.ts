@@ -1,6 +1,5 @@
 import API from "../../../services/http";
-import type { Bill, BillDay, BillsQuery, PaginatedBillsResponse } from "../types/bill";
-import type { DashboardSummary } from "../types/consumption";
+import type { Bill, BillDay, BillsQuery, PaginatedBillsResponse, Payment } from "../types/bill";
 
 const BILLS_PER_PAGE = 8;
 const END_USER_ID = "2";
@@ -29,60 +28,31 @@ export function getBillDays(billId: string) {
     });
 }
 
-export async function simulateBillPayment(billId: string) {
-    const billResponse = await getBillById(billId);
-    const bill = billResponse.data;
-    if (bill.status === "Paid") return bill;
+export function getUserPayments() {
+    return API.get<Payment[]>("/payments", {
+        params: { userId: END_USER_ID, _sort: "-paymentDate" },
+    });
+}
 
-    const [billsResponse, summaryResponse] = await Promise.all([
-        API.get<Bill[]>("/bills", {
-            params: { userId: Number(END_USER_ID) },
-        }),
-        API.get<DashboardSummary>("/dashboardSummary/1"),
-    ]);
-
-    if (!billsResponse.data.some((item) => item.id === billId)) {
-        throw new Error("The bill is not included in this account's bill history.");
-    }
-
-    const outstandingBalance = billsResponse.data.reduce(
-        (total, item) =>
-            item.id === billId || item.status === "Paid"
-                ? total
-                : total + item.amount,
-        0,
-    );
-    const now = new Date();
-    const paymentDate = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, "0"),
-        String(now.getDate()).padStart(2, "0"),
-    ].join("-");
-
-    await API.patch("/dashboardSummary/1", {
-        outstandingBalance: Number(outstandingBalance.toFixed(2)),
-        lastPaymentAmount: bill.amount,
-        lastPaymentDate: paymentDate,
+export async function payBill(bill: Bill): Promise<Bill> {
+    const paymentResponse = await API.post<Payment>("/payments", {
+        userId: Number(END_USER_ID),
+        billId: bill.id,
+        billMonthLabel: bill.monthLabel,
+        paymentDate: new Date().toISOString(),
+        amount: bill.amount,
+        method: "UPI",
+        transactionId: `TXN-${Date.now()}`,
+        status: "Successful",
     });
 
     try {
-        const updatedBill = await API.patch<Bill>(
-            `/bills/${encodeURIComponent(billId)}`,
-            { status: "Paid" },
-        );
-        return updatedBill.data;
-    } catch (paymentError) {
-        try {
-            await API.patch("/dashboardSummary/1", {
-                outstandingBalance: summaryResponse.data.outstandingBalance,
-                lastPaymentAmount: summaryResponse.data.lastPaymentAmount,
-                lastPaymentDate: summaryResponse.data.lastPaymentDate,
-            });
-        } catch {
-            throw new Error(
-                "The demo payment failed and the account summary could not be restored. Reload and verify the bill status.",
-            );
-        }
-        throw paymentError;
+        const billResponse = await API.patch<Bill>(`/bills/${encodeURIComponent(bill.id)}`, {
+            status: "Paid",
+        });
+        return billResponse.data;
+    } catch (error) {
+        await API.delete(`/payments/${encodeURIComponent(paymentResponse.data.id)}`).catch(() => undefined);
+        throw error;
     }
 }
