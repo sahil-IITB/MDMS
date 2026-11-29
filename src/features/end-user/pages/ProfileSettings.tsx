@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Bell, Check, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import Button from "../../../shared/components/Button/Button";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
@@ -26,7 +27,12 @@ const TAB_INFO: Record<ProfileTab, { label: string; icon: ReactNode }> = {
 };
 
 function ProfileSettings() {
-    const [activeTab, setActiveTab] = useState<ProfileTab>("profile");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const requestedTab = searchParams.get("tab");
+    const activeTab: ProfileTab =
+        requestedTab === "security" || requestedTab === "notifications"
+            ? requestedTab
+            : "profile";
     const [loadAttempt, setLoadAttempt] = useState(0);
     const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
     const [name, setName] = useState("");
@@ -187,7 +193,9 @@ function ProfileSettings() {
                                 role="tab"
                                 aria-selected={activeTab === tab}
                                 aria-controls={`profile-panel-${tab}`}
-                                onClick={() => setActiveTab(tab)}
+                                onClick={() => {
+                                    setSearchParams({ tab }, { replace: true });
+                                }}
                             >
                                 {TAB_INFO[tab].icon}
                                 {TAB_INFO[tab].label}
