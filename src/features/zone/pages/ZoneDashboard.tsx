@@ -5,6 +5,7 @@ import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import Button from "../../../shared/components/Button/Button";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
+import { tooltipProps } from "../../../shared/components/charts";
 import type { ZoneAlert, ZoneConsumptionPoint, ZoneDashboardStats, ZoneProfile } from "../types/zoneAdmin";
 import { ZoneShell, Metric, Panel } from "../components/ZoneShared";
 import { useZoneData } from "../components/ZoneHooks";
@@ -19,9 +20,9 @@ export function ZoneDashboard() {
     const stats = statsRecords[0];
     const openAlerts = alerts.filter((alert) => alert.status === "Open").length;
     const statusData = [
-        { name: "Active", value: stats?.onlineMeters ?? 0, color: "#20a878" },
-        { name: "Offline", value: stats?.offlineMeters ?? 0, color: "#f59e0b" },
-        { name: "Maintenance", value: stats?.maintenanceMeters ?? 0, color: "#8b9ab0" },
+        { name: "Active", value: stats?.onlineMeters ?? 0, color: "var(--chart-success)" },
+        { name: "Offline", value: stats?.offlineMeters ?? 0, color: "var(--chart-4)" },
+        { name: "Maintenance", value: stats?.maintenanceMeters ?? 0, color: "var(--chart-axis)" },
     ];
     return (
         <ZoneShell>
@@ -35,14 +36,14 @@ export function ZoneDashboard() {
             <div className="za-dashboard-grid">
                 <ChartCard title="Zone energy consumption" subtitle="Monthly usage compared with previous month (MWh)" height={300}>
                     <ResponsiveContainer width="100%" height="100%"><AreaChart data={monthlyConsumption} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
-                        <defs><linearGradient id="zaUsage" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#2878d0" stopOpacity={0.24} /><stop offset="95%" stopColor="#2878d0" stopOpacity={0.01} /></linearGradient></defs>
-                        <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--border)" /><XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 12 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--text-muted)", fontSize: 12 }} /><Tooltip /><Legend />
-                        <Area type="monotone" dataKey="usage" name="This year" stroke="#2878d0" strokeWidth={2.5} fill="url(#zaUsage)" />
-                        <Area type="monotone" dataKey="previous" name="Previous year" stroke="#a7b4c5" strokeWidth={2} strokeDasharray="5 5" fill="transparent" />
+                        <defs><linearGradient id="zaUsage" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.24} /><stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.01} /></linearGradient></defs>
+                        <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--chart-grid)" /><XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 12 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 12 }} /><Tooltip {...tooltipProps()} /><Legend />
+                        <Area type="monotone" dataKey="usage" name="This year" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#zaUsage)" />
+                        <Area type="monotone" dataKey="previous" name="Previous year" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 5" fill="transparent" />
                     </AreaChart></ResponsiveContainer>
                 </ChartCard>
                 <ChartCard title="Meter connectivity" subtitle="Current fleet status" height={300}>
-                    <div className="za-donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusData} dataKey="value" nameKey="name" innerRadius={68} outerRadius={98} paddingAngle={3} stroke="none">{statusData.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip /></PieChart></ResponsiveContainer><div className="za-donut-center"><strong>{(stats?.totalMeters ?? 0).toLocaleString("en-IN")}</strong><span>Total meters</span></div></div>
+                    <div className="za-donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusData} dataKey="value" nameKey="name" innerRadius={68} outerRadius={98} paddingAngle={3} stroke="none">{statusData.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip {...tooltipProps()} /></PieChart></ResponsiveContainer><div className="za-donut-center"><strong>{(stats?.totalMeters ?? 0).toLocaleString("en-IN")}</strong><span>Total meters</span></div></div>
                     <div className="za-legend">{statusData.map((item) => <span key={item.name}><i style={{ background: item.color }} />{item.name}<strong>{item.value.toLocaleString("en-IN")}</strong></span>)}</div>
                 </ChartCard>
             </div>

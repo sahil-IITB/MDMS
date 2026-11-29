@@ -50,6 +50,11 @@
     color: #ffffff;
 }
 
+.app-layout--dark .pagination__button--active,
+.app-layout--dark .pagination__button--active:hover {
+    color: var(--accent-contrast, #171300);
+}
+
 .pagination__button--direction {
     font-size: 20px;
     line-height: 1;

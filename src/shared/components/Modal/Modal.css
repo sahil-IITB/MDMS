@@ -21,8 +21,8 @@
     max-height: 90vh;
     overflow-y: auto;
 
-    background-color: var(--bg-primary, #ffffff);
-    color: var(--text-primary, #1f2937);
+    background-color: var(--surface, #ffffff);
+    color: var(--text, #1f2937);
 
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
@@ -62,7 +62,7 @@
     line-height: 1;
 
     background: transparent;
-    color: var(--text-secondary, #6b7280);
+    color: var(--text-muted, #6b7280);
 }
 
 /* Override Button secondary styles for the close button */
@@ -74,7 +74,7 @@
 
 .modal-close:hover {
     background-color: var(--bg-secondary, #f3f4f6);
-    color: var(--text-primary, #1f2937);
+    color: var(--text, #1f2937);
 }
 
 .modal-close:focus-visible {

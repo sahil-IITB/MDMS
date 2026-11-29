@@ -45,6 +45,10 @@
     background-color: var(--accent-hover, #1d4ed8);
 }
 
+.app-layout--dark .btn-primary {
+    color: var(--accent-contrast, #171300);
+}
+
 /* Secondary */
 
 .btn-secondary {

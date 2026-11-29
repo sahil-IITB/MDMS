@@ -40,7 +40,7 @@
 
     border-radius: 10px;
     background: var(--accent);
-    color: white;
+    color: var(--accent-contrast, #ffffff);
 }
 
 .sidebar__brand-info h1 {

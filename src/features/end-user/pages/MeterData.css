@@ -71,7 +71,7 @@
 
 .meter-data-error {
     grid-column: 1 / -1;
-    color: #dc2626 !important;
+    color: var(--danger) !important;
     font-size: 13px !important;
 }
 

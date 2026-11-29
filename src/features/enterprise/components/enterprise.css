@@ -70,6 +70,10 @@
     color: #fff;
 }
 
+.app-layout--dark .ent-btn--primary {
+    color: var(--accent-contrast, #171300);
+}
+
 .ent-btn--danger {
     border-color: var(--danger, #dc2626);
     background: var(--danger, #dc2626);

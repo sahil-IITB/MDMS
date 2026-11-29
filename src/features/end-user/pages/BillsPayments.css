@@ -114,10 +114,10 @@
 .bills-page__error {
     margin: 20px;
     padding: 14px 16px;
-    border: 1px solid color-mix(in srgb, #ef4444 35%, var(--border));
+    border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
     border-radius: 8px;
-    background: color-mix(in srgb, #ef4444 8%, var(--surface));
-    color: #dc2626;
+    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+    color: var(--danger);
     font-size: 14px;
 }
 
