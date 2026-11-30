@@ -1,11 +1,11 @@
 /* Light Theme */
 .login-page--light {
-    --background: #ffffff;
-    --surface: #ffffff;
-    --text-primary: #172033;
-    --text-secondary: #64748b;
-    --border: #e2e8f0;
-    --primary: #2563eb;
+    --background: #efe9e3;
+    --surface: #f9f8f6;
+    --text-primary: #302a24;
+    --text-secondary: #75695d;
+    --border: #d9cfc7;
+    --primary: #80684f;
 }
 
 /* Dark Theme */

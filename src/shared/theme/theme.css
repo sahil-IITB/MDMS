@@ -1,28 +1,28 @@
 /* ================= LIGHT THEME ================= */
 
 :root {
-    --bg: #ffffff;
-    --surface: #ffffff;
+    --bg: #efe9e3;
+    --surface: #f9f8f6;
     --surface-raised: #ffffff;
 
-    --text: #1e293b;
-    --text-muted: #5b6b82;
+    --text: #302a24;
+    --text-muted: #75695d;
 
-    --border: #e2e8f0;
+    --border: #d9cfc7;
 
-    --accent: #2563eb;
-    --accent-hover: #1d4ed8;
+    --accent: #80684f;
+    --accent-hover: #6b553f;
     --accent-contrast: #ffffff;
-    --accent-bg: #dbeafe;
-    --accent-border: #93c5fd;
+    --accent-bg: #efe9e3;
+    --accent-border: #c9b59c;
 
     --danger: #dc2626;
     --success: #16a34a;
     --warning: #d97706;
     --info: #0891b2;
 
-    --bg-secondary: #f8fafc;
-    --bg-hover: #eff6ff;
+    --bg-secondary: #f9f8f6;
+    --bg-hover: #efe9e3;
     --text-primary: var(--text);
     --border-color: var(--border);
 }
