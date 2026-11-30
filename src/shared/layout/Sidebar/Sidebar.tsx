@@ -4,7 +4,6 @@ import {
     Gauge,
     Bell,
     Settings,
-    Zap,
     Users,
     BarChart3,
     ClipboardList,
@@ -70,7 +69,7 @@ function Sidebar() {
             {/* Application Branding */}
             <div className="sidebar__brand">
                 <div className="sidebar__brand-icon">
-                    <Zap size={22} />
+                    <Gauge size={22} strokeWidth={2.2} />
                 </div>
 
                 <div className="sidebar__brand-info">

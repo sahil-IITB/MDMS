@@ -1,17 +1,17 @@
 :root {
-    --chart-1: #4f46e5;
-    --chart-2: #0ea5e9;
-    --chart-3: #10b981;
-    --chart-4: #f59e0b;
-    --chart-5: #ef4444;
-    --chart-6: #8b5cf6;
-    --chart-7: #14b8a6;
-    --chart-8: #ec4899;
-    --chart-axis: #64748b;
-    --chart-grid: #e2e8f0;
-    --chart-cursor: rgba(148, 163, 184, 0.15);
-    --chart-success: #10b981;
-    --chart-danger: #ef4444;
+    --chart-1: #80684f;
+    --chart-2: #b18b5e;
+    --chart-3: #6b8f71;
+    --chart-4: #c58f4d;
+    --chart-5: #b86f65;
+    --chart-6: #87749f;
+    --chart-7: #5f8b8b;
+    --chart-8: #b8798f;
+    --chart-axis: #75695d;
+    --chart-grid: #d9cfc7;
+    --chart-cursor: rgba(128, 104, 79, 0.12);
+    --chart-success: #557b5d;
+    --chart-danger: #b84f4f;
 }
 
 .app-layout--dark {

@@ -4,7 +4,7 @@ import FormField from "../../../shared/components/FormField/FormField";
 import Button from "../../../shared/components/Button/Button";
 import './Login.css';
 import { useTheme } from "../../../shared/context/useTheme";
-import { Moon, Sun } from "lucide-react";
+import { Gauge, Moon, Sun } from "lucide-react";
 
 function Login(){
     const navigate = useNavigate();
@@ -64,7 +64,7 @@ function Login(){
             <div className="login-card">
                 {/* Branding */}
                 <div className="login-brand">
-                    <div className="login-brand__logo">E</div>
+                    <div className="login-brand__logo" aria-hidden="true"><Gauge size={27} strokeWidth={2.2} /></div>
                     <h1>Ekta</h1>
                     <p>Meter Data Management System</p>
                 </div>
