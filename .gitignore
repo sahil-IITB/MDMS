@@ -18,3 +18,5 @@ pnpm-debug.log*
 **/secrets.json
 **/appsettings.*.local.json
 .DS_Store
+.neon
+node_modules/
