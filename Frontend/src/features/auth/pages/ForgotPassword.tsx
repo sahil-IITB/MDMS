@@ -5,6 +5,7 @@ import Button from "../../../shared/components/Button/Button";
 import FormField from "../../../shared/components/FormField/FormField";
 import PageHeader from "../../../shared/components/PageHeader";
 import { useTheme } from "../../../shared/context/useTheme";
+import { requestPasswordReset } from "../services/authService";
 import "./ForgotPassword.css";
 
 function ForgotPassword() {
@@ -14,8 +15,10 @@ function ForgotPassword() {
     const [emailError, setEmailError] = useState("");
     const [submitted, setSubmitted] = useState(false);
     const [resendMessage, setResendMessage] = useState("");
+    const [submitError, setSubmitError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const normalizedEmail = email.trim();
@@ -30,13 +33,28 @@ function ForgotPassword() {
 
         setEmail(normalizedEmail);
         setEmailError("");
-        setSubmitted(true);
+        setSubmitError("");
         setResendMessage("");
+        setIsSubmitting(true);
+
+        try {
+            await requestPasswordReset(normalizedEmail);
+            setSubmitted(true);
+        } catch {
+            setSubmitError("Could not request a reset link. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handleResend = () => {
-        // Phase 1 has no email service; this keeps the screen flow interactive.
-        setResendMessage("If an account exists for this email, a reset link has been sent.");
+    const handleResend = async () => {
+        setResendMessage("");
+        try {
+            await requestPasswordReset(email);
+            setResendMessage("If an account exists for this email, a reset link has been sent.");
+        } catch {
+            setResendMessage("Could not resend the reset link. Please try again.");
+        }
     };
 
     return (
@@ -74,11 +92,15 @@ function ForgotPassword() {
                                 onChange={(value) => {
                                     setEmail(value);
                                     setEmailError("");
+                                    setSubmitError("");
                                 }}
                                 error={emailError}
                                 required
                             />
-                            <Button type="submit" size="lg" fullWidth>Send reset link</Button>
+                            {submitError && <p className="forgot-password-error" role="alert">{submitError}</p>}
+                            <Button type="submit" size="lg" fullWidth disabled={isSubmitting}>
+                                {isSubmitting ? "Sending..." : "Send reset link"}
+                            </Button>
                         </form>
                     </>
                 ) : (
@@ -92,7 +114,9 @@ function ForgotPassword() {
                             Didn’t receive the email? Check your spam folder or resend the link.
                         </p>
                         {resendMessage && <p className="forgot-password-message" role="status">{resendMessage}</p>}
-                        <Button type="button" size="lg" fullWidth onClick={handleResend}>Resend reset link</Button>
+                        <Button type="button" size="lg" fullWidth onClick={handleResend}>
+                            Resend reset link
+                        </Button>
                     </div>
                 )}
 

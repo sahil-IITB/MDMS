@@ -14,6 +14,7 @@ interface CsrfResponse {
 interface ApiProblem {
     title?: string;
     detail?: string;
+    errors?: Record<string, string[]>;
 }
 
 const authApi = axios.create({
@@ -40,6 +41,44 @@ export async function login(
         headers: { "X-XSRF-TOKEN": token },
     });
     return response.data;
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+    const token = csrfToken ?? await getCsrfToken();
+    await authApi.post("/auth/forgot-password", { email }, {
+        headers: { "X-XSRF-TOKEN": token },
+    });
+}
+
+export async function submitPasswordReset(
+    credentials: { email: string; token: string; newPassword: string },
+): Promise<void> {
+    const csrfRequestToken = csrfToken ?? await getCsrfToken();
+    await authApi.post("/auth/reset-password", credentials, {
+        headers: { "X-XSRF-TOKEN": csrfRequestToken },
+    });
+}
+
+export function isAccountNotFoundError(error: unknown): boolean {
+    return axios.isAxiosError(error) && error.response?.status === 404;
+}
+
+export function getPasswordResetErrorMessage(error: unknown): string {
+    if (axios.isAxiosError<ApiProblem>(error)) {
+        const problem = error.response?.data;
+        const validationMessage = problem?.errors
+            ? Object.values(problem.errors).flat().join(" ")
+            : "";
+
+        if (validationMessage) return validationMessage;
+        if (problem?.detail) return problem.detail;
+        if (problem?.title) return problem.title;
+        if (!error.response) {
+            return "Could not reach the authentication service. Confirm the backend is running and try again.";
+        }
+    }
+
+    return "Could not reset the password. Request a new reset link and try again.";
 }
 
 export function getLoginErrorMessage(error: unknown): string {
