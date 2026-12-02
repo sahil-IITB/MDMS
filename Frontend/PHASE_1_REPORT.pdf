@@ -1,0 +1,142 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 4006 >>
+stream
+0.300 0.530 0.250 rg
+48 740 4 64 re f
+0.300 0.530 0.250 rg
+BT /F2 7.3 Tf 62 795.7 Td (PROJECT REPORT) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 21 Tf 62 768 Td (Phase 1 Report) Tj ET
+0.380 0.440 0.370 rg
+BT /F1 9 Tf 62 751 Td (Meter Data Management System \(MDMS\)) Tj ET
+0.120 0.280 0.150 rg
+460 758 87 34 re f
+0.770 0.880 0.740 rg
+BT /F2 6.5 Tf 471 780.5 Td (TEAM) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 9 Tf 471 767 Td (GROUP 4) Tj ET
+0.840 0.890 0.820 RG
+0.8 w 48 727 m 547 727 l S
+0.120 0.280 0.150 rg
+BT /F2 10 Tf 48 700 Td (Overview) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.5 Tf 48 683.5 Td (Phase 1 delivered a role-based frontend prototype with seeded demo data. It brings consumer self-service,) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.5 Tf 48 671.5 Td (zone administration, and enterprise oversight workflows together in one application.) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 10 Tf 48 646 Td (Modules and pages) Tj ET
+0.120 0.280 0.150 rg
+48 615 499 22 re f
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 58 623.8 Td (MODULE) Tj ET
+1.000 1.000 1.000 rg
+BT /F2 7.2 Tf 183 623.8 Td (PAGES AND SHARED CAPABILITIES) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 8.1 Tf 58 598.9 Td (Account access) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 600.0 Td (Login, forgot password, and reset password.) Tj ET
+0.840 0.890 0.820 RG
+0.55 w 48 583 m 547 583 l S
+0.975 0.985 0.965 rg
+48 549 499 34 re f
+0.120 0.280 0.150 rg
+BT /F2 8.1 Tf 58 566.9 Td (Consumer) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 568.0 Td (Dashboard, bills, bill details, meter data, alerts, and profile) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 557.0 Td (settings.) Tj ET
+0.840 0.890 0.820 RG
+0.55 w 48 549 m 547 549 l S
+0.120 0.280 0.150 rg
+BT /F2 8.1 Tf 58 532.9 Td (Zone administration) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 534.0 Td (Dashboard, meters and details, users, reports, alerts, and) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 523.0 Td (settings.) Tj ET
+0.840 0.890 0.820 RG
+0.55 w 48 515 m 547 515 l S
+0.975 0.985 0.965 rg
+48 481 499 34 re f
+0.120 0.280 0.150 rg
+BT /F2 8.1 Tf 58 498.9 Td (Enterprise) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 500.0 Td (Dashboard, zones and details, meters, user roles, reports and) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 489.0 Td (analytics, alerts, audit logs, and settings.) Tj ET
+0.840 0.890 0.820 RG
+0.55 w 48 481 m 547 481 l S
+0.120 0.280 0.150 rg
+BT /F2 8.1 Tf 58 464.9 Td (Shared interface) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 466.0 Td (Role-based navigation, reusable components, and light and dark) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 183 455.0 Td (themes.) Tj ET
+0.840 0.890 0.820 RG
+0.55 w 48 447 m 547 447 l S
+0.120 0.280 0.150 rg
+BT /F2 10 Tf 48 419 Td (Technology) Tj ET
+0.940 0.970 0.920 rg
+48 365 499 45 re f
+0.120 0.280 0.150 rg
+BT /F2 7.4 Tf 59 395.6 Td (Frontend) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.0 Tf 126 395.0 Td (React · TypeScript · Vite) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 7.4 Tf 304 395.6 Td (Interface) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 7.7 Tf 360 395.3 Td (React Router · CSS · Lucide React) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 7.4 Tf 59 376.6 Td (Data and charts) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 7.8 Tf 126 376.2 Td (Axios · Recharts · JSON Server with seeded data) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 7.4 Tf 360 376.6 Td (Tooling) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 7.7 Tf 407 376.3 Td (npm · ESLint) Tj ET
+0.120 0.280 0.150 rg
+BT /F2 10 Tf 48 339 Td (Outcome and scope) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.4 Tf 48 322.6 Td (The role- and feature-based structure provides a runnable foundation for reviewing core workflows and) Tj ET
+0.140 0.190 0.150 rg
+BT /F1 8.4 Tf 48 310.6 Td (planning further development.) Tj ET
+0.380 0.440 0.370 rg
+BT /F1 7.9 Tf 48 294.1 Td (Scope: frontend and demo data. Production authentication, backend services, and deployment are not) Tj ET
+0.380 0.440 0.370 rg
+BT /F1 7.9 Tf 48 283.1 Td (included.) Tj ET
+0.840 0.890 0.820 RG
+0.7 w 48 50 m 547 50 l S
+0.380 0.440 0.370 rg
+BT /F1 7.2 Tf 48 32.8 Td (MDMS  ·  PHASE 1  ·  GROUP 4) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000327 00000 n 
+0000000402 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4460
+%%EOF
