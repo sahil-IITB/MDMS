@@ -1,11 +1,12 @@
 using MDMS.Infrastructure;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
+using MDMS.API.Identity;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllersWithViews();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services
     .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
@@ -63,6 +64,14 @@ builder.Services.AddCors(options => options.AddPolicy("ReactFrontend", policy =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    await DevelopmentIdentitySeeder.SeedAsync(
+        app.Services,
+        app.Configuration,
+        app.Logger);
+}
 
 app.UseHttpsRedirection();
 app.UseCors("ReactFrontend");
