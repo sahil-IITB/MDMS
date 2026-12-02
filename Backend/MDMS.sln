@@ -5,13 +5,13 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Backend", "Backend", "{1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.API", "Backend\MDMS.API\MDMS.API.csproj", "{7D9066FD-2005-4D95-BF89-BACEFFE5C9EA}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.API", "MDMS.API\MDMS.API.csproj", "{7D9066FD-2005-4D95-BF89-BACEFFE5C9EA}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Application", "Backend\MDMS.Application\MDMS.Application.csproj", "{27C59D83-E5A7-46E3-A234-D2BBB3AB31E5}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Application", "MDMS.Application\MDMS.Application.csproj", "{27C59D83-E5A7-46E3-A234-D2BBB3AB31E5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Domain", "Backend\MDMS.Domain\MDMS.Domain.csproj", "{74640C41-0652-460A-8DB3-C74F957E9A85}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Domain", "MDMS.Domain\MDMS.Domain.csproj", "{74640C41-0652-460A-8DB3-C74F957E9A85}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Infrastructure", "Backend\MDMS.Infrastructure\MDMS.Infrastructure.csproj", "{AC4D39E4-3513-4364-B45C-75CC6FB8D888}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MDMS.Infrastructure", "MDMS.Infrastructure\MDMS.Infrastructure.csproj", "{AC4D39E4-3513-4364-B45C-75CC6FB8D888}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

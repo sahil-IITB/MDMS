@@ -11,6 +11,9 @@ public sealed class AuthController(
     IAuthService authService,
     IAntiforgery antiforgery) : ControllerBase
 {
+    private const string PasswordResetResponseMessage =
+        "If an account exists for that email, password reset instructions will be sent.";
+
     [AllowAnonymous]
     [HttpGet("csrf")]
     public IActionResult GetCsrfToken()
@@ -50,6 +53,59 @@ public sealed class AuthController(
         }
 
         return Ok(result.User);
+    }
+
+    [AllowAnonymous]
+    [HttpPost("forgot-password")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ForgotPassword(
+        [FromBody] AuthForgotPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        await authService.RequestPasswordResetAsync(request.Email, cancellationToken);
+        return Ok(new { message = PasswordResetResponseMessage });
+    }
+
+    [AllowAnonymous]
+    [HttpPost("reset-password")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] AuthResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await authService.ResetPasswordAsync(request, cancellationToken);
+        if (result.Status == AuthPasswordResetStatus.Success)
+        {
+            return Ok(new { message = "Your password has been reset. You can now sign in." });
+        }
+
+        if (result.Status == AuthPasswordResetStatus.AccountNotFound)
+        {
+            return NotFound(new ProblemDetails
+            {
+                Status = StatusCodes.Status404NotFound,
+                Title = "No account exists",
+                Detail = "No account exists for the provided email address."
+            });
+        }
+
+        if (result.Status == AuthPasswordResetStatus.InvalidToken)
+        {
+            return BadRequest(new ProblemDetails
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Invalid or expired password reset link",
+                Detail = "Request a new password reset link and try again."
+            });
+        }
+
+        return ValidationProblem(new ValidationProblemDetails
+        {
+            Errors = new Dictionary<string, string[]>
+            {
+                ["newPassword"] = result.Errors?.ToArray() ?? Array.Empty<string>()
+            }
+        });
     }
 
     [Authorize]

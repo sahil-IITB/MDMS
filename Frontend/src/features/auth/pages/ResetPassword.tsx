@@ -1,14 +1,22 @@
 import { useState, type FormEvent } from "react";
 import { Eye, EyeOff, Gauge, Moon, Sun } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
 import FormField from "../../../shared/components/FormField/FormField";
+import Modal from "../../../shared/components/Modal/Modal";
 import PageHeader from "../../../shared/components/PageHeader";
 import { useTheme } from "../../../shared/context/useTheme";
+import {
+    getPasswordResetErrorMessage,
+    isAccountNotFoundError,
+    submitPasswordReset,
+} from "../services/authService";
 import "./ResetPassword.css";
 
 function ResetPassword() {
     const navigate = useNavigate();
+    const { token } = useParams<{ token: string }>();
+    const [searchParams] = useSearchParams();
     const { theme, toggleTheme } = useTheme();
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -17,12 +25,15 @@ function ResetPassword() {
     const [passwordError, setPasswordError] = useState("");
     const [confirmPasswordError, setConfirmPasswordError] = useState("");
     const [updated, setUpdated] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [formError, setFormError] = useState("");
+    const [dialog, setDialog] = useState<{ title: string; message: string } | null>(null);
 
     const hasMinimumLength = password.length >= 8;
     const hasUpperAndLowerCase = /[a-z]/.test(password) && /[A-Z]/.test(password);
     const hasNumber = /\d/.test(password);
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const nextPasswordError = !password
             ? "New password is required"
@@ -37,10 +48,34 @@ function ResetPassword() {
 
         setPasswordError(nextPasswordError);
         setConfirmPasswordError(nextConfirmPasswordError);
+        setFormError("");
 
-        if (!nextPasswordError && !nextConfirmPasswordError) {
-            // Phase 1 screens do not save data or validate reset tokens.
+        if (nextPasswordError || nextConfirmPasswordError) return;
+
+        const email = searchParams.get("email")?.trim();
+        if (!email || !token) {
+            setDialog({
+                title: "Invalid reset link",
+                message: "This password reset link is incomplete. Request a new reset link and try again.",
+            });
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            await submitPasswordReset({ email, token, newPassword: password });
             setUpdated(true);
+        } catch (error) {
+            if (isAccountNotFoundError(error)) {
+                setDialog({
+                    title: "No account exists",
+                    message: `No account exists for ${email}. Check the email in your reset link or request a new link.`,
+                });
+            } else {
+                setFormError(getPasswordResetErrorMessage(error));
+            }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -129,7 +164,10 @@ function ResetPassword() {
                                 </Button>
                             </div>
 
-                            <Button type="submit" size="lg" fullWidth>Update Password</Button>
+                            {formError && <p className="reset-password-error" role="alert">{formError}</p>}
+                            <Button type="submit" size="lg" fullWidth disabled={isSubmitting}>
+                                {isSubmitting ? "Updating..." : "Update Password"}
+                            </Button>
                         </form>
                     </>
                 ) : (
@@ -145,6 +183,14 @@ function ResetPassword() {
                     </div>
                 )}
             </section>
+            <Modal
+                isOpen={dialog !== null}
+                onClose={() => setDialog(null)}
+                title={dialog?.title ?? "Password reset"}
+            >
+                <p>{dialog?.message}</p>
+                <Button type="button" onClick={() => setDialog(null)}>Close</Button>
+            </Modal>
         </main>
     );
 }

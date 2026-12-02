@@ -8,6 +8,14 @@ public interface IAuthService
         AuthLoginRequest request,
         CancellationToken cancellationToken = default);
 
+    Task RequestPasswordResetAsync(
+        string email,
+        CancellationToken cancellationToken = default);
+
+    Task<AuthPasswordResetResult> ResetPasswordAsync(
+        AuthResetPasswordRequest request,
+        CancellationToken cancellationToken = default);
+
     Task LogoutAsync(CancellationToken cancellationToken = default);
 
     Task<AuthUserDto?> GetCurrentUserAsync(
