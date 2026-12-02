@@ -65,7 +65,7 @@ function Login(){
                 {/* Branding */}
                 <div className="login-brand">
                     <div className="login-brand__logo" aria-hidden="true"><Gauge size={27} strokeWidth={2.2} /></div>
-                    <h1>Ekta</h1>
+                    <h1>MDMS</h1>
                     <p>Meter Data Management System</p>
                 </div>
 
