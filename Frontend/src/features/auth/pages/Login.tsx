@@ -5,6 +5,7 @@ import Button from "../../../shared/components/Button/Button";
 import './Login.css';
 import { useTheme } from "../../../shared/context/useTheme";
 import { Gauge, Moon, Sun } from "lucide-react";
+import { getLoginErrorMessage, login } from "../services/authService";
 
 function Login(){
     const navigate = useNavigate();
@@ -21,8 +22,9 @@ function Login(){
     });
 
     const [loginMessage, setLoginMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleLogin = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const newErrors = {
@@ -40,13 +42,22 @@ function Login(){
 
         if(newErrors.email || newErrors.password) return;
 
-        // Temporary Login
-        console.log("Login submitted : ", {
-            email,
-            rememberMe,
-        });
+        setIsSubmitting(true);
+        try {
+            const user = await login({ email: email.trim(), password, rememberMe });
+            const roles = user.roles.map((role) => role.trim().toLowerCase());
+            const destination = roles.includes("enterprise admin")
+                ? "/enterprise/dashboard"
+                : roles.includes("zone admin")
+                    ? "/zone/dashboard"
+                    : "/user/dashboard";
 
-        setLoginMessage("Login successful! Mock logging working");
+            navigate(destination, { replace: true });
+        } catch (error) {
+            setLoginMessage(getLoginErrorMessage(error));
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -139,15 +150,17 @@ function Login(){
                         </Button>
                     </div>
 
-                    {/* Mock Login Response */}
+                    {/* Login response */}
                     {loginMessage && (
-                        <div className="login-success" role="status">
+                        <div className="login-error" role="alert">
                             {loginMessage}
                         </div>
                     )}
 
                     {/* Submit */}
-                    <Button type="submit" fullWidth size="lg">Sign In</Button>
+                    <Button type="submit" fullWidth size="lg" disabled={isSubmitting}>
+                        {isSubmitting ? "Signing in…" : "Sign In"}
+                    </Button>
                 </form>
 
                 <div className="login-footer">
