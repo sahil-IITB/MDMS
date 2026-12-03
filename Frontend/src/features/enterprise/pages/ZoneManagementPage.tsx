@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
@@ -8,7 +9,11 @@ import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { ZONE_STATUS_OPTIONS } from "../types/enterprise.constants";
 import type { Zone } from "../types/enterprise.types";
 import { getZoneAdmins } from "../services/userService";
-import { getZones } from "../services/zoneService";
+import {
+    getZones,
+    saveZone,
+    updateZoneStatus,
+} from "../services/zoneService";
 import { useAsync } from "../services/useEnterpriseData";
 import { useServerTable } from "../services/useServerTable";
 import { EntityTable } from "../components/EntityTable";
@@ -28,11 +33,56 @@ export default function ZoneManagementPage() {
     const [pendingStatusChange, setPendingStatusChange] = useState<Zone | null>(
         null,
     );
+    const [statusError, setStatusError] = useState<string | null>(null);
+
+    const handleSaveZone = async (
+        values: Parameters<typeof saveZone>[1],
+    ) => {
+        await saveZone(form?.zone?.id ?? null, values);
+        setForm(null);
+        zones.reload();
+        admins.reload();
+    };
+
+    const handleStatusChange = async () => {
+        if (!pendingStatusChange) {
+            return;
+        }
+
+        const status =
+            pendingStatusChange.status === "Active" ? "Deactivated" : "Active";
+        try {
+            await updateZoneStatus(pendingStatusChange.id, status);
+            setPendingStatusChange(null);
+            setStatusError(null);
+            zones.reload();
+        } catch (error) {
+            setStatusError(
+                isAxiosError<{ detail?: string; title?: string }>(error)
+                    ? error.response?.data?.detail ??
+                          error.response?.data?.title ??
+                          error.message
+                    : error instanceof Error
+                      ? error.message
+                      : "The zone status could not be updated.",
+            );
+        }
+    };
+
+    const cancelStatusChange = () => {
+        setPendingStatusChange(null);
+        setStatusError(null);
+    };
 
     const columns: DataTableColumn<Zone>[] = [
         { key: "zoneCode", header: "Zone ID", sortable: true },
         { key: "name", header: "Zone name", sortable: true },
-        { key: "adminName", header: "Assigned admin", sortable: true },
+        {
+            key: "adminName",
+            header: "Assigned admin",
+            sortable: true,
+            render: (zone) => zone.adminName ?? "Unassigned",
+        },
         { key: "totalMeters", header: "Total meters", sortable: true },
         {
             key: "status",
@@ -54,7 +104,10 @@ export default function ZoneManagementPage() {
         {
             label: zone.status === "Active" ? "Deactivate" : "Activate",
             danger: zone.status === "Active",
-            onClick: () => setPendingStatusChange(zone),
+            onClick: () => {
+                setStatusError(null);
+                setPendingStatusChange(zone);
+            },
         },
     ];
 
@@ -111,20 +164,24 @@ export default function ZoneManagementPage() {
                     zone={form.zone}
                     admins={admins.data ?? []}
                     onClose={() => setForm(null)}
+                    onSubmit={handleSaveZone}
                 />
             ) : null}
             {pendingStatusChange ? (
                 <ConfirmDialog
                     isOpen
                     title={`${pendingStatusChange.status === "Active" ? "Deactivate" : "Activate"} ${pendingStatusChange.name}?`}
-                    message="This confirmation is a preview. Changes are not saved in Phase 1."
+                    message={
+                        statusError ??
+                        "This change will update the zone status."
+                    }
                     confirmText={
                         pendingStatusChange.status === "Active"
                             ? "Deactivate"
                             : "Activate"
                     }
-                    onConfirm={() => setPendingStatusChange(null)}
-                    onCancel={() => setPendingStatusChange(null)}
+                    onConfirm={() => void handleStatusChange()}
+                    onCancel={cancelStatusChange}
                     variant={
                         pendingStatusChange.status === "Active"
                             ? "danger"

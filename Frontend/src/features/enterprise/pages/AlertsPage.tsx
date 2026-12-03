@@ -1,4 +1,7 @@
+import { useState } from "react";
+import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
@@ -7,7 +10,7 @@ import { formatDateTime } from "../components/format";
 import { SelectField } from "../components/formFields";
 import { useAsync } from "../services/useEnterpriseData";
 import { useServerTable } from "../services/useServerTable";
-import { getAlerts } from "../services/alertService";
+import { getAlerts, updateAlertStatus } from "../services/alertService";
 import { getAllZones } from "../services/zoneService";
 import {
     ALERT_STATUS_OPTIONS,
@@ -24,6 +27,48 @@ export default function AlertsPage() {
     });
     const alerts = useAsync(() => getAlerts(table.params), [table.params]);
     const zones = useAsync(getAllZones, []);
+    const [pendingStatusChange, setPendingStatusChange] = useState<{
+        alert: Alert;
+        status: "Acknowledged" | "Resolved";
+    } | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
+    const [savingStatusChange, setSavingStatusChange] = useState(false);
+
+    const handleStatusChange = async () => {
+        if (!pendingStatusChange || savingStatusChange) {
+            return;
+        }
+
+        setSavingStatusChange(true);
+        setStatusError(null);
+        try {
+            await updateAlertStatus(
+                pendingStatusChange.alert.id,
+                pendingStatusChange.status,
+            );
+            setPendingStatusChange(null);
+            alerts.reload();
+        } catch (error) {
+            setStatusError(
+                isAxiosError<{ detail?: string; title?: string }>(error)
+                    ? error.response?.data?.detail ??
+                          error.response?.data?.title ??
+                          error.message
+                    : error instanceof Error
+                      ? error.message
+                      : "The alert status could not be updated.",
+            );
+        } finally {
+            setSavingStatusChange(false);
+        }
+    };
+
+    const cancelStatusChange = () => {
+        if (!savingStatusChange) {
+            setPendingStatusChange(null);
+            setStatusError(null);
+        }
+    };
 
     const columns: DataTableColumn<Alert>[] = [
         { key: "alertCode", header: "Alert ID", sortable: true },
@@ -60,6 +105,32 @@ export default function AlertsPage() {
             render: (alert) => formatDateTime(alert.createdAt),
         },
     ];
+
+    const rowActions = (alert: Alert) => {
+        if (alert.status === "Resolved") {
+            return [];
+        }
+
+        const actions = [];
+        if (alert.status === "Open") {
+            actions.push({
+                label: "Acknowledge",
+                onClick: () => {
+                    setStatusError(null);
+                    setPendingStatusChange({ alert, status: "Acknowledged" });
+                },
+            });
+        }
+        actions.push({
+            label: "Resolve",
+            danger: true,
+            onClick: () => {
+                setStatusError(null);
+                setPendingStatusChange({ alert, status: "Resolved" });
+            },
+        });
+        return actions;
+    };
 
     const filters = (
         <div className="ent-filters">
@@ -110,9 +181,33 @@ export default function AlertsPage() {
                 error={alerts.error}
                 onRetry={alerts.reload}
                 filters={filters}
+                rowActions={rowActions}
                 searchPlaceholder="Search alerts"
                 emptyTitle="No alerts match these filters"
             />
+            {pendingStatusChange ? (
+                <ConfirmDialog
+                    isOpen
+                    title={`${pendingStatusChange.status} alert ${pendingStatusChange.alert.alertCode}?`}
+                    message={
+                        statusError ??
+                        `This will change the alert status to ${pendingStatusChange.status}.`
+                    }
+                    confirmText={
+                        savingStatusChange
+                            ? "Saving..."
+                            : pendingStatusChange.status
+                    }
+                    confirmDisabled={savingStatusChange}
+                    onConfirm={() => void handleStatusChange()}
+                    onCancel={cancelStatusChange}
+                    variant={
+                        pendingStatusChange.status === "Resolved"
+                            ? "danger"
+                            : "primary"
+                    }
+                />
+            ) : null}
         </div>
     );
 }

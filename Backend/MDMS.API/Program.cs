@@ -1,9 +1,11 @@
+using MDMS.API.Development;
 using MDMS.Application.Features.Auth;
 using MDMS.Infrastructure;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.API.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Resend;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -73,6 +75,24 @@ builder.Services.AddCors(options => options.AddPolicy("ReactFrontend", policy =>
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
+
+if (args.Contains("--seed-development-data", StringComparer.OrdinalIgnoreCase))
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Development seed data can only be applied when ASP.NET Core is running in Development.");
+    }
+
+    await using (var scope = app.Services.CreateAsyncScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    await DevelopmentDataSeeder.SeedAsync(app.Services);
+    return;
+}
 
 if (app.Environment.IsDevelopment())
 {

@@ -16,7 +16,7 @@ interface ApiProblem {
 
 let csrfToken: string | null = null;
 
-async function getCsrfToken(): Promise<string> {
+export async function getCsrfToken(): Promise<string> {
     csrfToken = await getBackendCsrfToken();
     return csrfToken;
 }

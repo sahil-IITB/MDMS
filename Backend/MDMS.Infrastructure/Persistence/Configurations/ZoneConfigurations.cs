@@ -5,25 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace MDMS.Infrastructure.Persistence.Configurations;
 
-public sealed class ZoneConfiguration : IEntityTypeConfiguration<Zone>
-{
-    public void Configure(EntityTypeBuilder<Zone> builder)
-    {
-        builder.HasKey(zone => zone.Id);
-        builder.Property(zone => zone.Name).HasMaxLength(160).IsRequired();
-        builder.Property(zone => zone.Code).HasMaxLength(40).IsRequired();
-        builder.Property(zone => zone.Region).HasMaxLength(160).IsRequired();
-        builder.Property(zone => zone.SyncInterval).HasMaxLength(40).IsRequired();
-        builder.Property(zone => zone.MaintenanceWindow).HasMaxLength(80).IsRequired();
-        builder.HasIndex(zone => zone.AdministratorUserId).IsUnique();
-        builder.HasIndex(zone => zone.Code).IsUnique();
-        builder.HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(zone => zone.AdministratorUserId)
-            .OnDelete(DeleteBehavior.Restrict);
-    }
-}
-
 public sealed class ZoneServiceAreaConfiguration : IEntityTypeConfiguration<ZoneServiceArea>
 {
     public void Configure(EntityTypeBuilder<ZoneServiceArea> builder)

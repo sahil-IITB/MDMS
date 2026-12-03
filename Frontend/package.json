@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "sev": "npm run server",
     "server": "json-server db.json --port 3000",
     "seed:enterprise": "node scripts/enterprise-data.mjs",
     "seed:end-user": "node scripts/end-user-data.mjs"

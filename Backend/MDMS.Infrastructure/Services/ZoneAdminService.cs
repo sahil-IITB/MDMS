@@ -3,6 +3,7 @@ using System.Text;
 using MDMS.Application.Features.Auth;
 using MDMS.Application.Features.Zones;
 using MDMS.Domain.Entities;
+using MDMS.Domain.Enums;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
@@ -122,9 +123,9 @@ public sealed class ZoneAdminService(
                 bill => bill.CustomerAccount.ZoneName == zone.Name && bill.Status == Domain.Enums.BillStatus.Paid,
                 cancellationToken);
         var totalMeters = meters.Count;
-        var onlineMeters = meters.Count(meter => meter.Status == "Active");
-        var offlineMeters = meters.Count(meter => meter.Status == "Offline");
-        var maintenanceMeters = meters.Count(meter => meter.Status == "Maintenance");
+        var onlineMeters = meters.Count(meter => meter.Status == MeterStatus.Active);
+        var offlineMeters = meters.Count(meter => meter.Status == MeterStatus.Offline);
+        var maintenanceMeters = meters.Count(meter => meter.Status == MeterStatus.Maintenance);
         var areas = zone.ServiceAreas.Select(area => area.Name).ToArray();
         var highestCoverage = areas
             .Select(area => new
@@ -132,7 +133,7 @@ public sealed class ZoneAdminService(
                 Area = area,
                 Total = meters.Count(meter => meter.ServiceAddress.Contains(area, StringComparison.OrdinalIgnoreCase)),
                 Online = meters.Count(meter =>
-                    meter.Status == "Active" &&
+                    meter.Status == MeterStatus.Active &&
                     meter.ServiceAddress.Contains(area, StringComparison.OrdinalIgnoreCase))
             })
             .Where(area => area.Total > 0)
@@ -228,7 +229,7 @@ public sealed class ZoneAdminService(
             CustomerEmail = request.Email.Trim(),
             ServiceAddress = request.Address.Trim(),
             MeterType = request.MeterType,
-            Status = "Active",
+            Status = MeterStatus.Active,
             IsActive = true,
             InstalledOn = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime),
             TariffPlan = request.TariffPlan.Trim(),
@@ -664,7 +665,7 @@ public sealed class ZoneAdminService(
             meter.CustomerEmail,
             meter.ServiceAddress,
             meter.MeterType,
-            meter.Status,
+            meter.Status.ToString(),
             meter.LastReadingKwh,
             meter.LastSyncAt is null ? "Not synced yet" : FormatTimestamp(meter.LastSyncAt.Value),
             meter.MonthlyUsageKwh,

@@ -1,16 +1,28 @@
+using MDMS.Domain.Enums;
+
 namespace MDMS.Domain.Entities;
 
 public sealed class Zone
 {
     public Guid Id { get; set; }
 
-    public Guid AdministratorUserId { get; set; }
+    public Guid? AdministratorUserId { get; set; }
+
+    public Guid? AssignedAdminId { get; set; }
 
     public string Name { get; set; } = string.Empty;
 
     public string Code { get; set; } = string.Empty;
 
+    public string ZoneCode { get; set; } = string.Empty;
+
     public string Region { get; set; } = string.Empty;
+
+    public string? Location { get; set; }
+
+    public string? Pincode { get; set; }
+
+    public string? Description { get; set; }
 
     public string SyncInterval { get; set; } = "15 minutes";
 
@@ -23,6 +35,10 @@ public sealed class Zone
     public bool WeeklyReport { get; set; } = true;
 
     public string MaintenanceWindow { get; set; } = "02:00–04:00";
+
+    public ZoneStatus Status { get; set; } = ZoneStatus.Active;
+
+    public DateTimeOffset CreatedAt { get; set; }
 
     public ICollection<ZoneServiceArea> ServiceAreas { get; set; } = new List<ZoneServiceArea>();
 

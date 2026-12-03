@@ -1,3 +1,5 @@
+using MDMS.Domain.Enums;
+
 namespace MDMS.Domain.Entities;
 
 public sealed class Meter
@@ -18,13 +20,17 @@ public sealed class Meter
 
     public string ServiceAddress { get; set; } = string.Empty;
 
+    public string? Address { get; set; }
+
     public string MeterType { get; set; } = "Smart meter";
 
-    public string Status { get; set; } = "Active";
+    public MeterStatus Status { get; set; } = MeterStatus.Active;
 
     public DateOnly? InstalledOn { get; set; }
 
     public string TariffPlan { get; set; } = string.Empty;
+
+    public string? Tariff { get; set; }
 
     public decimal MonthlyUsageKwh { get; set; }
 

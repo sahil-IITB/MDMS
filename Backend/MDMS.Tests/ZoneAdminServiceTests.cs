@@ -1,5 +1,6 @@
 using MDMS.Application.Features.Auth;
 using MDMS.Domain.Entities;
+using MDMS.Domain.Enums;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
@@ -126,8 +127,10 @@ public sealed class ZoneAdminServiceTests
     {
         Id = Guid.NewGuid(),
         AdministratorUserId = administratorId,
+        AssignedAdminId = administratorId,
         Name = "Test zone",
         Code = $"TEST-{Guid.NewGuid():N}",
+        ZoneCode = $"TEST-{Guid.NewGuid():N}",
         Region = "Test region"
     };
 
@@ -141,7 +144,7 @@ public sealed class ZoneAdminServiceTests
         CustomerEmail = "customer@example.test",
         ServiceAddress = "1 Test street",
         MeterType = "Smart meter",
-        Status = "Active",
+        Status = MeterStatus.Active,
         IsActive = true,
         InstalledOn = new DateOnly(2026, 1, 1),
         TariffPlan = "Residential · Standard"

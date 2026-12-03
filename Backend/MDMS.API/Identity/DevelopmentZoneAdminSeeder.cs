@@ -1,3 +1,4 @@
+using MDMS.Domain.Enums;
 using MDMS.Domain.Entities;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
@@ -39,9 +40,13 @@ internal static class DevelopmentZoneAdminSeeder
             {
                 Id = Guid.NewGuid(),
                 AdministratorUserId = user.Id,
+                AssignedAdminId = user.Id,
                 Name = "Mangalore North",
                 Code = $"DEV-{user.Id.ToString("N")[..8].ToUpperInvariant()}",
-                Region = "Karnataka · Coastal"
+                ZoneCode = $"DEV-{user.Id.ToString("N")[..8].ToUpperInvariant()}",
+                Region = "Karnataka · Coastal",
+                Location = "Karnataka · Coastal",
+                CreatedAt = DateTimeOffset.UtcNow
             };
             foreach (var name in DefaultServiceAreas)
             {
@@ -84,7 +89,7 @@ internal static class DevelopmentZoneAdminSeeder
                 CustomerEmail = "customer@example.test",
                 ServiceAddress = "12, Kadri Hills, Mangalore",
                 MeterType = "Smart meter",
-                Status = "Active",
+                Status = MeterStatus.Active,
                 IsActive = true,
                 LastReadingKwh = 16743.2m,
                 LastSyncAt = DateTimeOffset.UtcNow,
@@ -102,7 +107,7 @@ internal static class DevelopmentZoneAdminSeeder
                 CustomerEmail = "sample@example.test",
                 ServiceAddress = "8, Bejai Main Road, Mangalore",
                 MeterType = "Prepaid meter",
-                Status = "Offline",
+                Status = MeterStatus.Offline,
                 IsActive = true,
                 LastReadingKwh = 12538.6m,
                 LastSyncAt = DateTimeOffset.UtcNow.AddHours(-18),

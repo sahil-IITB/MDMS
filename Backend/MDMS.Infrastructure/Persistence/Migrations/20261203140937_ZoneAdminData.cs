@@ -39,12 +39,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 nullable: false,
                 defaultValue: "");
 
-            migrationBuilder.AddColumn<DateOnly>(
-                name: "InstalledOn",
-                table: "Meters",
-                type: "date",
-                nullable: true);
-
             migrationBuilder.AddColumn<decimal>(
                 name: "LastReadingKwh",
                 table: "Meters",
@@ -86,14 +80,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 defaultValue: "");
 
             migrationBuilder.AddColumn<string>(
-                name: "Status",
-                table: "Meters",
-                type: "character varying(24)",
-                maxLength: 24,
-                nullable: false,
-                defaultValue: "");
-
-            migrationBuilder.AddColumn<string>(
                 name: "TariffPlan",
                 table: "Meters",
                 type: "character varying(120)",
@@ -115,32 +101,117 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 nullable: false,
                 defaultValue: "");
 
-            migrationBuilder.CreateTable(
-                name: "Zones",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    AdministratorUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
-                    Code = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                    Region = table.Column<string>(type: "character varying(160)", maxLength: 160, nullable: false),
-                    SyncInterval = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
-                    AlertThreshold = table.Column<int>(type: "integer", nullable: false),
-                    EmailAlerts = table.Column<bool>(type: "boolean", nullable: false),
-                    SmsAlerts = table.Column<bool>(type: "boolean", nullable: false),
-                    WeeklyReport = table.Column<bool>(type: "boolean", nullable: false),
-                    MaintenanceWindow = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Zones", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Zones_AspNetUsers_AdministratorUserId",
-                        column: x => x.AdministratorUserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
+            migrationBuilder.AddColumn<Guid>(
+                name: "AdministratorUserId",
+                table: "Zones",
+                type: "uuid",
+                nullable: true);
+
+            migrationBuilder.AddColumn<int>(
+                name: "AlertThreshold",
+                table: "Zones",
+                type: "integer",
+                nullable: false,
+                defaultValue: 20);
+
+            migrationBuilder.AddColumn<string>(
+                name: "Code",
+                table: "Zones",
+                type: "character varying(40)",
+                maxLength: 40,
+                nullable: true);
+
+            migrationBuilder.AddColumn<bool>(
+                name: "EmailAlerts",
+                table: "Zones",
+                type: "boolean",
+                nullable: false,
+                defaultValue: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "MaintenanceWindow",
+                table: "Zones",
+                type: "character varying(80)",
+                maxLength: 80,
+                nullable: false,
+                defaultValue: "02:00–04:00");
+
+            migrationBuilder.AddColumn<string>(
+                name: "Region",
+                table: "Zones",
+                type: "character varying(160)",
+                maxLength: 160,
+                nullable: true);
+
+            migrationBuilder.AddColumn<string>(
+                name: "SyncInterval",
+                table: "Zones",
+                type: "character varying(40)",
+                maxLength: 40,
+                nullable: false,
+                defaultValue: "15 minutes");
+
+            migrationBuilder.AddColumn<bool>(
+                name: "SmsAlerts",
+                table: "Zones",
+                type: "boolean",
+                nullable: false,
+                defaultValue: false);
+
+            migrationBuilder.AddColumn<bool>(
+                name: "WeeklyReport",
+                table: "Zones",
+                type: "boolean",
+                nullable: false,
+                defaultValue: true);
+
+            migrationBuilder.Sql(
+                """
+                UPDATE "Zones"
+                SET "Code" = "ZoneCode",
+                    "Region" = COALESCE("Location", ''),
+                    "AdministratorUserId" = "AssignedAdminId";
+                """);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Code",
+                table: "Zones",
+                type: "character varying(40)",
+                maxLength: 40,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(40)",
+                oldMaxLength: 40,
+                oldNullable: true);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Region",
+                table: "Zones",
+                type: "character varying(160)",
+                maxLength: 160,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(160)",
+                oldMaxLength: 160,
+                oldNullable: true);
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Name",
+                table: "Zones",
+                type: "character varying(160)",
+                maxLength: 160,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(120)",
+                oldMaxLength: 120);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Zones_AspNetUsers_AdministratorUserId",
+                table: "Zones",
+                column: "AdministratorUserId",
+                principalTable: "AspNetUsers",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
 
             migrationBuilder.CreateTable(
                 name: "ZoneAlerts",
@@ -336,12 +407,21 @@ namespace MDMS.Infrastructure.Persistence.Migrations
             migrationBuilder.DropTable(
                 name: "ZoneTeamMembers");
 
-            migrationBuilder.DropTable(
-                name: "Zones");
-
             migrationBuilder.DropIndex(
                 name: "IX_Meters_ZoneId",
                 table: "Meters");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Zones_AdministratorUserId",
+                table: "Zones");
+
+            migrationBuilder.DropIndex(
+                name: "IX_Zones_Code",
+                table: "Zones");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_Zones_AspNetUsers_AdministratorUserId",
+                table: "Zones");
 
             migrationBuilder.DropColumn(
                 name: "CustomerEmail",
@@ -349,10 +429,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropColumn(
                 name: "CustomerName",
-                table: "Meters");
-
-            migrationBuilder.DropColumn(
-                name: "InstalledOn",
                 table: "Meters");
 
             migrationBuilder.DropColumn(
@@ -376,10 +452,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 table: "Meters");
 
             migrationBuilder.DropColumn(
-                name: "Status",
-                table: "Meters");
-
-            migrationBuilder.DropColumn(
                 name: "TariffPlan",
                 table: "Meters");
 
@@ -387,6 +459,51 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 name: "ZoneId",
                 table: "Meters");
 
+            migrationBuilder.DropColumn(
+                name: "AdministratorUserId",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "AlertThreshold",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "Code",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "EmailAlerts",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "MaintenanceWindow",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "Region",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "SyncInterval",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "SmsAlerts",
+                table: "Zones");
+
+            migrationBuilder.DropColumn(
+                name: "WeeklyReport",
+                table: "Zones");
+
+            migrationBuilder.AlterColumn<string>(
+                name: "Name",
+                table: "Zones",
+                type: "character varying(120)",
+                maxLength: 120,
+                nullable: false,
+                oldClrType: typeof(string),
+                oldType: "character varying(160)",
+                oldMaxLength: 160);
             migrationBuilder.DropColumn(
                 name: "Signal",
                 table: "MeterReadings");

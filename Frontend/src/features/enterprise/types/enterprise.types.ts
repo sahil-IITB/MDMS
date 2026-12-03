@@ -7,6 +7,7 @@ export type Severity = "Critical" | "Warning" | "Info";
 export type AlertStatus = "Open" | "Acknowledged" | "Resolved";
 export type LogStatus = "Success" | "Failed";
 export type UserRole = "Enterprise Admin" | "Zone Admin" | "Consumer";
+export type AssignableUserRole = Exclude<UserRole, "Enterprise Admin">;
 export type ReportPeriod = "Week" | "Month" | "Year";
 
 export interface ListParams {
@@ -28,13 +29,21 @@ export interface Zone {
     id: Id;
     zoneCode: string;
     name: string;
+    location: string | null;
+    pincode: string | null;
+    description: string | null;
+    adminId: Id | null;
+    adminName: string | null;
+    status: ActiveStatus;
+    totalMeters: number;
+}
+
+export interface ZoneMutation {
+    name: string;
+    adminId: Id;
     location: string;
     pincode: string;
     description: string;
-    adminId: Id | null;
-    adminName: string;
-    status: ActiveStatus;
-    totalMeters: number;
 }
 
 export interface ZoneSummary {
@@ -44,19 +53,49 @@ export interface ZoneSummary {
     openAlerts: number;
 }
 
+export interface DashboardCriticalAlert {
+    id: Id;
+    alertCode: string;
+    type: string;
+    zoneName: string;
+    meterNo: string;
+    severity: Severity;
+}
+
+export interface EnterpriseDashboard {
+    totalZones: number;
+    totalMeters: number;
+    openCriticalAlertCount: number;
+    recentCriticalAlerts: DashboardCriticalAlert[];
+}
+
 export interface Meter {
     id: Id;
     meterNo: string;
     ownerId: Id;
     ownerName: string;
-    zoneId: Id;
-    zoneName: string;
+    zoneId: Id | null;
+    zoneName: string | null;
     status: MeterStatus;
+    address: string | null;
+    installedOn: string | null;
+    tariff: string | null;
+    lastReading: string | null;
+    lastReadingKwh: number | null;
+}
+
+export interface MeterMutation {
+    meterNo: string;
+    ownerId: Id;
+    zoneId: Id;
     address: string;
     installedOn: string;
     tariff: string;
-    lastReading: string | null;
-    lastReadingKwh: number | null;
+}
+
+export interface MeterUpdate {
+    address: string;
+    tariff: string;
 }
 
 export interface EnterpriseUser {
@@ -69,7 +108,7 @@ export interface EnterpriseUser {
     zoneId: Id | null;
     zoneName: string | null;
     status: ActiveStatus;
-    createdOn: string;
+    createdOn: string | null;
 }
 
 export interface Alert {
