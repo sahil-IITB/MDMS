@@ -1,18 +1,15 @@
-import API from "../../../services/http";
+import backendApi from "../../../services/backendApi";
 import type { MeterReadingsQuery, PaginatedMeterReadingsResponse } from "../types/meterReading";
 
 const READINGS_PER_PAGE = 10;
-const END_USER_ID = "2";
 
 export function getMeterReadings({ page, startDate, endDate }: MeterReadingsQuery) {
-    return API.get<PaginatedMeterReadingsResponse>("/meterReadings", {
+    return backendApi.get<PaginatedMeterReadingsResponse>("/end-user/meter-readings", {
         params: {
-            userId: END_USER_ID,
-            "date:gte": startDate,
-            "date:lte": endDate,
-            _page: page,
-            _per_page: READINGS_PER_PAGE,
-            _sort: "-date",
+            page,
+            pageSize: READINGS_PER_PAGE,
+            startDate: startDate || undefined,
+            endDate: endDate || undefined,
         },
     });
 }

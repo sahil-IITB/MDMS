@@ -10,27 +10,26 @@ Install dependencies once:
 npm install
 ```
 
-Configure the Backend API's PostgreSQL connection using the [Backend setup guide](../Backend/README.md). Start the Backend in one terminal:
+Configure the Backend API using the [Backend setup guide](../Backend/README.md). From the repository root, start the Backend in one terminal:
 
 ```sh
 dotnet run --project Backend/MDMS.API
 ```
 
-In another terminal, seed and start JSON Server for features that have not yet moved to the Backend API:
+In another terminal, start JSON Server only if you are testing a feature that still uses its fixtures:
 
 ```sh
 npm run seed:enterprise
-npm run seed:end-user
 npm run server
 ```
 
-In a third terminal, start the Frontend:
+In another terminal, start the frontend:
 
 ```sh
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal, then use `/dashboard` for the consumer view or `/enterprise/dashboard` for Enterprise.
+Open the Vite URL shown in the terminal and sign in with the configured development account. End-user and Enterprise features use the ASP.NET Core API.
 
 Enterprise Zone Management (including zone create, edit, and status changes), Zone Details (summary, meters, and users), Meter Management, User & Role Management, the Enterprise Dashboard, Reports & Analytics, Alerts, Audit Logs, and Settings read from the ASP.NET Core Backend. Zone create/edit/status changes, meter create/edit/status changes, user status changes, alert acknowledgement/resolution, and Settings updates are persisted by an authenticated Enterprise Admin. Meter creation is limited to active zones and active consumers assigned to the selected zone; meter edits preserve owner and zone relationships. During local development, Vite proxies `/api` to `https://localhost:7001`. To point the browser directly at another API origin, set `VITE_API_BASE_URL` to that API's base URL (including `/api`) in an ignored local env file such as `.env.local`. Do not put database credentials in frontend environment variables. Other pages continue to use JSON Server until their Backend API integration is implemented.
 

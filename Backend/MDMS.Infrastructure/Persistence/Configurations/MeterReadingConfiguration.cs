@@ -27,9 +27,9 @@ public sealed class MeterReadingConfiguration : IEntityTypeConfiguration<MeterRe
         builder.HasIndex(reading => new { reading.MeterId, reading.RecordedAt })
             .HasDatabaseName("IX_MeterReadings_MeterId_RecordedAt")
             .IsUnique();
-        builder.HasOne<Meter>()
-            .WithMany()
+        builder.HasOne(reading => reading.Meter)
+            .WithMany(meter => meter.Readings)
             .HasForeignKey(reading => reading.MeterId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

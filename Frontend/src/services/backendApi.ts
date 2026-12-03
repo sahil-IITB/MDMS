@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BackendAPI = axios.create({
+const backendApi = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api",
     withCredentials: true,
     headers: {
@@ -8,4 +8,9 @@ const BackendAPI = axios.create({
     },
 });
 
-export default BackendAPI;
+export async function getBackendCsrfToken() {
+    const response = await backendApi.get<{ requestToken: string }>("/auth/csrf");
+    return response.data.requestToken;
+}
+
+export default backendApi;

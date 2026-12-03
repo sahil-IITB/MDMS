@@ -328,7 +328,7 @@ public sealed class DevelopmentDataSeederTests
             await db.Meters.CountAsync(),
             await db.MeterReadings.CountAsync(),
             await db.Bills.CountAsync(),
-            await db.BillDays.CountAsync(),
+            await db.BillDailyReadings.CountAsync(),
             await db.Alerts.CountAsync(),
             await db.Notifications.CountAsync(),
             await db.AuditLogs.CountAsync(),

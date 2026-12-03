@@ -42,7 +42,7 @@ public sealed class EnterpriseStatusCommandService(ApplicationDbContext db)
         db.AuditLogs.Add(await CreateAuditLogAsync(
             actorId,
             "Changed meter status",
-            LimitResource($"{meter.MeterNo} ({status})"),
+            LimitResource($"{meter.MeterNumber} ({status})"),
             cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);

@@ -1,5 +1,4 @@
 using MDMS.Domain.Entities;
-using MDMS.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -27,9 +26,9 @@ public sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
             .HasDatabaseName("IX_Bills_CustomerAccountId_BillingMonth")
             .IsUnique();
 
-        builder.HasOne<CustomerAccount>()
-            .WithMany()
+        builder.HasOne(bill => bill.CustomerAccount)
+            .WithMany(account => account.Bills)
             .HasForeignKey(bill => bill.CustomerAccountId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

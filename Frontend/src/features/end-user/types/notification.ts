@@ -7,14 +7,13 @@ export type NotificationType =
 
 export interface EndUserNotification {
     id: string;
-    userId: string | number;
     type: NotificationType;
     title: string;
     message: string;
     createdAt: string;
     isRead: boolean;
-    actionLabel?: string;
-    actionTo?: string;
+    actionLabel: string | null;
+    actionTo: string | null;
 }
 
 export interface PaginatedNotificationsResponse {

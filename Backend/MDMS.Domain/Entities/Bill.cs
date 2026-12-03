@@ -11,4 +11,10 @@ public sealed class Bill
     public decimal Amount { get; set; }
     public DateOnly DueDate { get; set; }
     public BillStatus Status { get; set; }
+
+    public CustomerAccount CustomerAccount { get; set; } = null!;
+
+    public ICollection<BillDailyReading> DailyReadings { get; set; } = new List<BillDailyReading>();
+
+    public ICollection<Payment> Payments { get; set; } = new List<Payment>();
 }

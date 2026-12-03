@@ -17,6 +17,7 @@ public sealed class CustomerAccountConfiguration : IEntityTypeConfiguration<Cust
             .IsRequired();
         builder.Property(account => account.TimeZoneId)
             .HasMaxLength(64)
+            .HasDefaultValue("Asia/Kolkata")
             .IsRequired();
 
         builder.HasIndex(account => account.ApplicationUserId)

@@ -1,18 +1,28 @@
-import API from "../../../services/http";
+import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
 import type { PaginatedNotificationsResponse } from "../types/notification";
 
 const NOTIFICATIONS_PER_PAGE = 8;
-const END_USER_ID = "2";
 
 export function getEndUserNotifications(page: number, unreadOnly: boolean) {
-    const params: Record<string, string | number> = {
-        userId: END_USER_ID,
-        _page: page,
-        _per_page: NOTIFICATIONS_PER_PAGE,
-        _sort: "-createdAt",
-    };
+    return backendApi.get<PaginatedNotificationsResponse>("/end-user/notifications", {
+        params: { page, pageSize: NOTIFICATIONS_PER_PAGE, unreadOnly },
+    });
+}
 
-    if (unreadOnly) params["isRead:eq"] = "false";
+export async function markNotificationRead(notificationId: string) {
+    const token = await getBackendCsrfToken();
+    return backendApi.put(
+        `/end-user/notifications/${encodeURIComponent(notificationId)}/read`,
+        null,
+        { headers: { "X-XSRF-TOKEN": token } },
+    );
+}
 
-    return API.get<PaginatedNotificationsResponse>("/notifications", { params });
+export async function markAllNotificationsRead() {
+    const token = await getBackendCsrfToken();
+    return backendApi.post(
+        "/end-user/notifications/read-all",
+        {},
+        { headers: { "X-XSRF-TOKEN": token } },
+    );
 }

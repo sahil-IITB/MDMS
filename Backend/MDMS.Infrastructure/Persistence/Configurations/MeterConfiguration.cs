@@ -1,5 +1,4 @@
 using MDMS.Domain.Entities;
-using MDMS.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -12,8 +11,7 @@ public sealed class MeterConfiguration : IEntityTypeConfiguration<Meter>
         builder.ToTable("Meters");
         builder.HasKey(meter => meter.Id);
 
-        builder.Property(meter => meter.MeterNo)
-            .HasColumnName("MeterNumber")
+        builder.Property(meter => meter.MeterNumber)
             .HasMaxLength(80)
             .IsRequired();
         builder.Property(meter => meter.Address)
@@ -27,15 +25,15 @@ public sealed class MeterConfiguration : IEntityTypeConfiguration<Meter>
             .HasMaxLength(60)
             .IsRequired(false);
 
-        builder.HasIndex(meter => meter.MeterNo)
+        builder.HasIndex(meter => meter.MeterNumber)
             .HasDatabaseName("IX_Meters_MeterNumber")
             .IsUnique();
         builder.HasIndex(meter => meter.CustomerAccountId)
             .HasDatabaseName("IX_Meters_CustomerAccountId");
 
         builder.HasOne(meter => meter.CustomerAccount)
-            .WithMany()
+            .WithMany(account => account.Meters)
             .HasForeignKey(meter => meter.CustomerAccountId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

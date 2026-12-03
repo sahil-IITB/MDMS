@@ -46,7 +46,7 @@ public sealed class AlertQueryService(ApplicationDbContext db) : IAlertQueryServ
                 alert.Message.ToLower().Contains(search) ||
                 db.Meters.Any(meter =>
                     meter.Id == alert.MeterId &&
-                    meter.MeterNo.ToLower().Contains(search)) ||
+                    meter.MeterNumber.ToLower().Contains(search)) ||
                 db.Zones.Any(zone =>
                     zone.Id == alert.ZoneId &&
                     zone.Name.ToLower().Contains(search)));
@@ -64,7 +64,7 @@ public sealed class AlertQueryService(ApplicationDbContext db) : IAlertQueryServ
                 zone.Name,
                 alert.MeterId,
                 db.Meters.Where(meter => meter.Id == alert.MeterId)
-                    .Select(meter => meter.MeterNo)
+                    .Select(meter => meter.MeterNumber)
                     .FirstOrDefault() ?? string.Empty,
                 alert.Type,
                 alert.Message,

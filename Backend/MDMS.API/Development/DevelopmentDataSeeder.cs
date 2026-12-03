@@ -24,7 +24,7 @@ public sealed record DevelopmentSeedPlan(
     IReadOnlyList<Meter> Meters,
     IReadOnlyList<MeterReading> MeterReadings,
     IReadOnlyList<Bill> Bills,
-    IReadOnlyList<BillDay> BillDays,
+    IReadOnlyList<BillDailyReading> BillDays,
     IReadOnlyList<Alert> Alerts,
     IReadOnlyList<Notification> Notifications,
     IReadOnlyList<AuditLog> AuditLogs,
@@ -100,8 +100,11 @@ public static class DevelopmentDataSeeder
         var billIds = await db.Bills.Select(bill => bill.Id).ToHashSetAsync(cancellationToken);
         db.Bills.AddRange(plan.Bills.Where(bill => !billIds.Contains(bill.Id)));
 
-        var billDayIds = await db.BillDays.Select(day => day.Id).ToHashSetAsync(cancellationToken);
-        db.BillDays.AddRange(plan.BillDays.Where(day => !billDayIds.Contains(day.Id)));
+        var billDayIds = await db.BillDailyReadings
+            .Select(day => day.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.BillDailyReadings.AddRange(
+            plan.BillDays.Where(day => !billDayIds.Contains(day.Id)));
 
         var alertIds = await db.Alerts.Select(alert => alert.Id).ToHashSetAsync(cancellationToken);
         db.Alerts.AddRange(plan.Alerts.Where(alert => !alertIds.Contains(alert.Id)));
@@ -232,7 +235,7 @@ public static class DevelopmentDataSeeder
                 {
                     Id = meterId,
                     CustomerAccountId = customerAccountId,
-                    MeterNo = $"MTR-{customerIndex:000}-{meterIndex:00}",
+                    MeterNumber = $"MTR-{customerIndex:000}-{meterIndex:00}",
                     Address = $"Development address {customerIndex}, {meterIndex}",
                     IsActive = status == MeterStatus.Active,
                     Status = status,
@@ -244,7 +247,7 @@ public static class DevelopmentDataSeeder
 
         var firstMeterId = CreateId("meter-1-1");
         var bills = new List<Bill>();
-        var billDays = new List<BillDay>();
+        var billDays = new List<BillDailyReading>();
         var meterReadings = new List<MeterReading>();
         var cumulativeReading = 10000m;
 
@@ -293,7 +296,7 @@ public static class DevelopmentDataSeeder
                                 2);
                         allocatedCost += cost;
 
-                        billDays.Add(new BillDay
+                        billDays.Add(new BillDailyReading
                         {
                             Id = CreateId(
                                 $"bill-day-{billingMonth:yyyy-MM}-{dailyReading.Day:00}"),
@@ -358,7 +361,7 @@ public static class DevelopmentDataSeeder
                     ZoneId = zoneId!.Value,
                     MeterId = meter.Id,
                     Type = index % 2 == 0 ? "High consumption" : "Reading anomaly",
-                    Message = $"Development alert {index} for meter {meter.MeterNo}.",
+                    Message = $"Development alert {index} for meter {meter.MeterNumber}.",
                     Severity = (AlertSeverity)((index - 1) % 3),
                     Status = (AlertStatus)((index - 1) % 3),
                     CreatedAt = new DateTimeOffset(2025, 12, 1, 9, 0, 0, TimeSpan.Zero)

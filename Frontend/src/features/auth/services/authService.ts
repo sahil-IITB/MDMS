@@ -1,4 +1,5 @@
 import axios from "axios";
+import authApi, { getBackendCsrfToken } from "../../../services/backendApi";
 
 export interface AuthUser {
     id: string;
@@ -7,28 +8,16 @@ export interface AuthUser {
     roles: string[];
 }
 
-interface CsrfResponse {
-    requestToken: string;
-}
-
 interface ApiProblem {
     title?: string;
     detail?: string;
+    errors?: Record<string, string[]>;
 }
-
-const authApi = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api",
-    withCredentials: true,
-    headers: {
-        "Content-Type": "application/json",
-    },
-});
 
 let csrfToken: string | null = null;
 
 export async function getCsrfToken(): Promise<string> {
-    const response = await authApi.get<CsrfResponse>("/auth/csrf");
-    csrfToken = response.data.requestToken;
+    csrfToken = await getBackendCsrfToken();
     return csrfToken;
 }
 
@@ -40,6 +29,44 @@ export async function login(
         headers: { "X-XSRF-TOKEN": token },
     });
     return response.data;
+}
+
+export async function requestPasswordReset(email: string): Promise<void> {
+    const token = csrfToken ?? await getCsrfToken();
+    await authApi.post("/auth/forgot-password", { email }, {
+        headers: { "X-XSRF-TOKEN": token },
+    });
+}
+
+export async function submitPasswordReset(
+    credentials: { email: string; token: string; newPassword: string },
+): Promise<void> {
+    const csrfRequestToken = csrfToken ?? await getCsrfToken();
+    await authApi.post("/auth/reset-password", credentials, {
+        headers: { "X-XSRF-TOKEN": csrfRequestToken },
+    });
+}
+
+export function isAccountNotFoundError(error: unknown): boolean {
+    return axios.isAxiosError(error) && error.response?.status === 404;
+}
+
+export function getPasswordResetErrorMessage(error: unknown): string {
+    if (axios.isAxiosError<ApiProblem>(error)) {
+        const problem = error.response?.data;
+        const validationMessage = problem?.errors
+            ? Object.values(problem.errors).flat().join(" ")
+            : "";
+
+        if (validationMessage) return validationMessage;
+        if (problem?.detail) return problem.detail;
+        if (problem?.title) return problem.title;
+        if (!error.response) {
+            return "Could not reach the authentication service. Confirm the backend is running and try again.";
+        }
+    }
+
+    return "Could not reset the password. Request a new reset link and try again.";
 }
 
 export function getLoginErrorMessage(error: unknown): string {

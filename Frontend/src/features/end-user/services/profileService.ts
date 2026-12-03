@@ -1,22 +1,22 @@
-import API from "../../../services/http";
+import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
 import type { NotificationPreferences, UserProfile } from "../types/profile";
 
-const END_USER_ID = "2";
+const PROFILE_URL = "/end-user/profile";
 
 export function getCurrentUserProfile() {
-    return API.get<UserProfile>(`/users/${END_USER_ID}`);
+    return backendApi.get<UserProfile>(PROFILE_URL);
 }
 
-export function updateCurrentUserProfile(
-    updates: Pick<UserProfile, "name" | "email" | "phone">,
-) {
-    return API.patch<UserProfile>(`/users/${END_USER_ID}`, updates);
+export async function updateCurrentUserProfile(updates: Pick<UserProfile, "name" | "phone">) {
+    const token = await getBackendCsrfToken();
+    return backendApi.put<UserProfile>(PROFILE_URL, updates, {
+        headers: { "X-XSRF-TOKEN": token },
+    });
 }
 
-export function updateNotificationPreferences(
-    notificationPreferences: NotificationPreferences,
-) {
-    return API.patch<UserProfile>(`/users/${END_USER_ID}`, {
-        notificationPreferences,
+export async function updateNotificationPreferences(preferences: NotificationPreferences) {
+    const token = await getBackendCsrfToken();
+    return backendApi.put<UserProfile>(`${PROFILE_URL}/notification-preferences`, preferences, {
+        headers: { "X-XSRF-TOKEN": token },
     });
 }

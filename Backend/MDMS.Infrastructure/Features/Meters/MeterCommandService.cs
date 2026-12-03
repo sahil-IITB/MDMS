@@ -16,7 +16,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
     {
         var meterNo = mutation.MeterNo.Trim().ToUpperInvariant();
         if (await db.Meters.AnyAsync(
-                meter => meter.MeterNo == meterNo,
+                meter => meter.MeterNumber == meterNo,
                 cancellationToken))
         {
             return new MeterCommandResult(null, MeterCommandError.MeterNumberAlreadyExists);
@@ -75,7 +75,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
         {
             Id = Guid.NewGuid(),
             CustomerAccountId = customerAccount.Id,
-            MeterNo = meterNo,
+            MeterNumber = meterNo,
             Address = mutation.Address.Trim(),
             Status = MeterStatus.Active,
             IsActive = true,
@@ -86,7 +86,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
         db.AuditLogs.Add(await CreateAuditLogAsync(
             actorId,
             "Created meter",
-            meter.MeterNo,
+            meter.MeterNumber,
             cancellationToken));
 
         try
@@ -127,7 +127,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
         db.AuditLogs.Add(await CreateAuditLogAsync(
             actorId,
             "Updated meter",
-            meter.MeterNo,
+            meter.MeterNumber,
             cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -191,7 +191,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
                 where persistedMeter.Id == meterId
                 select new MeterDto(
                     persistedMeter.Id,
-                    persistedMeter.MeterNo,
+                    persistedMeter.MeterNumber,
                     account.ApplicationUserId,
                     owner.DisplayName,
                     account.ZoneId,

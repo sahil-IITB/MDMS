@@ -1,6 +1,5 @@
 export interface MeterReading {
     id: string;
-    userId: string | number;
     meterNumber: string;
     date: string;
     reading: number;

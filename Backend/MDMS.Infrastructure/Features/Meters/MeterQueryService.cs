@@ -32,7 +32,7 @@ public sealed class MeterQueryService(ApplicationDbContext db) : IMeterQueryServ
         if (!string.IsNullOrEmpty(search))
         {
             meters = meters.Where(meter =>
-                meter.MeterNo.ToLower().Contains(search) ||
+                meter.MeterNumber.ToLower().Contains(search) ||
                 db.CustomerAccounts.Any(account =>
                     account.Id == meter.CustomerAccountId &&
                     db.Users.Any(user =>
@@ -74,7 +74,7 @@ public sealed class MeterQueryService(ApplicationDbContext db) : IMeterQueryServ
             .Take(query.PageSize)
             .Select(meter => new MeterDto(
                 meter.Id,
-                meter.MeterNo,
+                meter.MeterNumber,
                 db.CustomerAccounts.Where(account => account.Id == meter.CustomerAccountId)
                     .Select(account => account.ApplicationUserId)
                     .First(),
@@ -147,8 +147,8 @@ public sealed class MeterQueryService(ApplicationDbContext db) : IMeterQueryServ
                 db.MeterReadings
                     .Where(reading => reading.MeterId == meter.Id)
                     .Max(reading => (DateTimeOffset?)reading.RecordedAt)),
-            (MeterSortField.MeterNo, false) => meters.OrderBy(meter => meter.MeterNo),
-            (MeterSortField.MeterNo, true) => meters.OrderByDescending(meter => meter.MeterNo),
+            (MeterSortField.MeterNo, false) => meters.OrderBy(meter => meter.MeterNumber),
+            (MeterSortField.MeterNo, true) => meters.OrderByDescending(meter => meter.MeterNumber),
             _ => throw new ArgumentOutOfRangeException(nameof(sortBy))
         };
 
@@ -161,7 +161,7 @@ public sealed class MeterQueryService(ApplicationDbContext db) : IMeterQueryServ
     {
         return meters.Select(meter => new MeterDto(
             meter.Id,
-            meter.MeterNo,
+            meter.MeterNumber,
             db.CustomerAccounts.Where(account => account.Id == meter.CustomerAccountId)
                 .Select(account => account.ApplicationUserId)
                 .First(),

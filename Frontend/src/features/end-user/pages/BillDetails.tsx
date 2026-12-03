@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, Download, Printer, ReceiptText } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
-import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import DataTable, { type DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import Loader from "../../../shared/components/Loader/Loader";
-import { getBillById, getBillDays, payBill } from "../services/billsService";
+import { getBillById, getBillDays } from "../services/billsService";
 import type { Bill, BillDay } from "../types/bill";
 import "./BillDetails.css";
 
@@ -105,11 +104,6 @@ function BillDetails() {
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
-    const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
-    const [paymentPending, setPaymentPending] = useState(false);
-    const [paymentMessage, setPaymentMessage] = useState<
-        { status: "success" | "error"; text: string } | null
-    >(null);
 
     useEffect(() => {
         if (!billId) return;
@@ -181,30 +175,6 @@ function BillDetails() {
         },
     ];
 
-    const completePayment = async () => {
-        if (!bill || bill.status === "Paid" || paymentPending) return;
-        setPaymentPending(true);
-        setPaymentMessage(null);
-        try {
-            const paidBill = await payBill(bill);
-            setDetailsState((current) => current?.status === "success" && current.billId === bill.id
-                ? { ...current, bill: paidBill }
-                : current);
-            setPaymentDialogOpen(false);
-            setPaymentMessage({
-                status: "success",
-                text: "Demo payment recorded. No real payment was charged.",
-            });
-        } catch {
-            setPaymentMessage({
-                status: "error",
-                text: "Demo payment could not be recorded. No real payment was charged. Please try again.",
-            });
-        } finally {
-            setPaymentPending(false);
-        }
-    };
-
     return (
         <div className="bill-details-page">
             <PageHeader
@@ -267,34 +237,14 @@ function BillDetails() {
                                 <Button type="button" variant="outline" onClick={() => window.print()}>
                                     <Printer size={16} /> Print
                                 </Button>
-                                <Button
-                                    type="button"
-                                    disabled={bill.status === "Paid" || paymentPending}
-                                    onClick={() => {
-                                        setPaymentMessage(null);
-                                        setPaymentDialogOpen(true);
-                                    }}
-                                >
-                                    {paymentPending
-                                        ? "Processing demo payment…"
-                                        : bill.status === "Paid"
-                                          ? "Paid"
-                                          : "Simulate payment"}
-                                </Button>
                             </div>
                         </div>
 
-                        <p className="bill-demo-payment-note">
-                            Demo only. No real payment will be charged.
-                        </p>
-                        {paymentMessage ? (
-                            <p
-                                className={`bill-demo-payment-message bill-demo-payment-message--${paymentMessage.status}`}
-                                role={paymentMessage.status === "error" ? "alert" : "status"}
-                            >
-                                {paymentMessage.text}
+                        {bill.status !== "Paid" && (
+                            <p className="bill-payment-notice">
+                                Online payment is not available here yet. This page displays bill details and recorded payment history only.
                             </p>
-                        ) : null}
+                        )}
 
                         {days.length > 0 ? (
                             <DataTable
@@ -311,14 +261,6 @@ function BillDetails() {
                             />
                         )}
                     </section>
-                    <ConfirmDialog
-                        isOpen={paymentDialogOpen}
-                        title="Confirm demo payment"
-                        message={`Record a demo payment of ${CURRENCY_FORMATTER.format(bill.amount)} for ${formatBillMonth(bill.month)}? No money will be charged.`}
-                        confirmText={paymentPending ? "Processing…" : "Confirm demo payment"}
-                        onConfirm={() => { void completePayment(); }}
-                        onCancel={() => { if (!paymentPending) setPaymentDialogOpen(false); }}
-                    />
                 </>
             ) : null}
         </div>

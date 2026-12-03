@@ -38,7 +38,7 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
                         alert.Type,
                         zone.Name,
                         db.Meters.Where(meter => meter.Id == alert.MeterId)
-                            .Select(meter => meter.MeterNo)
+                            .Select(meter => meter.MeterNumber)
                             .FirstOrDefault() ?? string.Empty,
                         alert.Severity.ToString())
                 })
