@@ -5,6 +5,7 @@ using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Xunit;
 
 namespace MDMS.Tests;
@@ -208,6 +209,51 @@ public sealed class EndUserServiceTests
         Assert.Equal(12, yearlyConsumption.Count);
         Assert.True(yearlyConsumption.Sum(point => point.Current) > 0);
         Assert.True(yearlyConsumption.Sum(point => point.Previous) > 0);
+    }
+
+    [Fact]
+    public async Task CachedEndUserServiceSeparatesCustomersAndKeepsNotificationsFresh()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var otherUserId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var otherAccount = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = otherUserId };
+        var originalBill = CreateBill(account.Id, new DateOnly(2026, 12, 1), BillStatus.Pending, "December 2026");
+        var otherBill = CreateBill(otherAccount.Id, new DateOnly(2026, 12, 1), BillStatus.Pending, "December 2026");
+        var notification = CreateNotification(account.Id);
+        account.Bills.Add(originalBill);
+        account.Notifications.Add(notification);
+        otherAccount.Bills.Add(otherBill);
+        dbContext.CustomerAccounts.AddRange(account, otherAccount);
+        await dbContext.SaveChangesAsync();
+
+        using var cache = new MemoryCache(new MemoryCacheOptions());
+        var service = new CachedEndUserService(CreateService(dbContext), cache);
+        var initialBills = await service.GetBillsAsync(userId, null, null, 1, 10, CancellationToken.None);
+
+        var addedBill = CreateBill(account.Id, new DateOnly(2026, 11, 1), BillStatus.Paid, "November 2026");
+        dbContext.Bills.Add(addedBill);
+        await dbContext.SaveChangesAsync();
+
+        var cachedBills = await service.GetBillsAsync(userId, null, null, 1, 10, CancellationToken.None);
+        var otherCustomerBills = await service.GetBillsAsync(otherUserId, null, null, 1, 10, CancellationToken.None);
+        var unreadNotifications = await service.GetNotificationsAsync(userId, true, 1, 10, CancellationToken.None);
+        var markedRead = await service.MarkNotificationReadAsync(userId, notification.Id, CancellationToken.None);
+        var refreshedUnreadNotifications = await service.GetNotificationsAsync(userId, true, 1, 10, CancellationToken.None);
+
+        Assert.NotNull(initialBills);
+        Assert.NotNull(cachedBills);
+        Assert.Equal(1, initialBills.Items);
+        Assert.Equal(1, cachedBills.Items);
+        Assert.NotNull(otherCustomerBills);
+        Assert.Single(otherCustomerBills.Data);
+        Assert.Equal(otherBill.Id, otherCustomerBills.Data[0].Id);
+        Assert.NotNull(unreadNotifications);
+        Assert.Single(unreadNotifications.Data);
+        Assert.True(markedRead);
+        Assert.NotNull(refreshedUnreadNotifications);
+        Assert.Empty(refreshedUnreadNotifications.Data);
     }
 
     [Fact]

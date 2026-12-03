@@ -34,6 +34,8 @@ The authenticated end-user API is under `/api/end-user` and requires the `End-us
 | `PUT` | `/api/end-user/notifications/{notificationId}/read` | Mark one owned notification as read |
 | `POST` | `/api/end-user/notifications/read-all` | Mark all current-account notifications as read |
 
+Dashboard, consumption, meter reading, bill, and payment-history responses are cached in API memory for five minutes. Cache keys include the signed-in user and query parameters; notification reads are not cached so read-state changes appear immediately. This cache is local to each API instance and clears on restart.
+
 The profile routes remain under `/api/end-user/profile`. End-user data is linked through one active `CustomerAccount` per Identity account; each account stores its IANA time-zone ID (default `Asia/Kolkata`) so date filters and consumption buckets follow the customer’s local day. Apply migrations before starting the API:
 
 ```bash
