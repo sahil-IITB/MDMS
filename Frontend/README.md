@@ -10,13 +10,13 @@ Install dependencies once:
 npm install
 ```
 
-For the end-user screens, configure the backend database and development account using [Backend setup](../Backend/README.md), then start the ASP.NET API from the repository root:
+Configure the Backend API using the [Backend setup guide](../Backend/README.md). From the repository root, start the Backend in one terminal:
 
 ```sh
-dotnet run --project Backend/MDMS.API --launch-profile https
+dotnet run --project Backend/MDMS.API
 ```
 
-From `Frontend/`, start JSON Server in a separate terminal for zone and enterprise screens:
+In another terminal, start JSON Server only if you are testing a feature that still uses its fixtures:
 
 ```sh
 npm run seed:enterprise
@@ -29,7 +29,9 @@ In another terminal, start the frontend:
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal, sign in with the configured development end-user account, and use `/dashboard`. Zone and enterprise routes continue to use JSON Server fixtures.
+Open the Vite URL shown in the terminal and sign in with the configured development account. End-user and Enterprise features use the ASP.NET Core API.
+
+Enterprise Zone Management (including zone create, edit, and status changes), Zone Details (summary, meters, and users), Meter Management, User & Role Management, the Enterprise Dashboard, Reports & Analytics, Alerts, Audit Logs, and Settings read from the ASP.NET Core Backend. Zone create/edit/status changes, meter create/edit/status changes, user status changes, alert acknowledgement/resolution, and Settings updates are persisted by an authenticated Enterprise Admin. Meter creation is limited to active zones and active consumers assigned to the selected zone; meter edits preserve owner and zone relationships. During local development, Vite proxies `/api` to `https://localhost:7001`. To point the browser directly at another API origin, set `VITE_API_BASE_URL` to that API's base URL (including `/api`) in an ignored local env file such as `.env.local`. Do not put database credentials in frontend environment variables. Other pages continue to use JSON Server until their Backend API integration is implemented.
 
 Currently, two official plugins are available:
 

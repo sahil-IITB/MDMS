@@ -1,14 +1,22 @@
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { ROLES, USER_STATUS_OPTIONS } from "../types/enterprise.constants";
-import type { EnterpriseUser } from "../types/enterprise.types";
-import { getUsers } from "../services/userService";
+import type {
+    AssignableUserRole,
+    EnterpriseUser,
+} from "../types/enterprise.types";
+import {
+    getUsers,
+    updateUserRole,
+    updateUserStatus,
+} from "../services/userService";
 import { useAsync } from "../services/useEnterpriseData";
 import { useServerTable } from "../services/useServerTable";
 import { DetailsModal } from "./DetailsModal";
-import { EntityTable } from "./EntityTable";
+import { EntityTable, type EntityRowAction } from "./EntityTable";
 import { SelectField } from "./formFields";
 import { formatDate } from "./format";
 
@@ -32,6 +40,84 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
     const [selected, setSelected] = useState<EnterpriseUser | null>(null);
     const [pendingStatusChange, setPendingStatusChange] =
         useState<EnterpriseUser | null>(null);
+    const [statusError, setStatusError] = useState<string | null>(null);
+    const [savingStatusChange, setSavingStatusChange] = useState(false);
+    const [pendingRoleChange, setPendingRoleChange] =
+        useState<EnterpriseUser | null>(null);
+    const [roleError, setRoleError] = useState<string | null>(null);
+    const [savingRoleChange, setSavingRoleChange] = useState(false);
+
+    const handleStatusChange = async () => {
+        if (!pendingStatusChange || savingStatusChange) {
+            return;
+        }
+
+        const status =
+            pendingStatusChange.status === "Active" ? "Deactivated" : "Active";
+        setSavingStatusChange(true);
+        setStatusError(null);
+        try {
+            await updateUserStatus(pendingStatusChange.id, status);
+            setPendingStatusChange(null);
+            users.reload();
+        } catch (error) {
+            setStatusError(
+                isAxiosError<{ detail?: string; title?: string }>(error)
+                    ? error.response?.data?.detail ??
+                          error.response?.data?.title ??
+                          error.message
+                    : error instanceof Error
+                      ? error.message
+                      : "The user status could not be updated.",
+            );
+        } finally {
+            setSavingStatusChange(false);
+        }
+    };
+
+    const cancelStatusChange = () => {
+        if (!savingStatusChange) {
+            setPendingStatusChange(null);
+            setStatusError(null);
+        }
+    };
+
+    const handleRoleChange = async () => {
+        if (!pendingRoleChange || savingRoleChange) {
+            return;
+        }
+
+        const role: AssignableUserRole =
+            pendingRoleChange.role === ROLES.consumer
+                ? "Zone Admin"
+                : "Consumer";
+        setSavingRoleChange(true);
+        setRoleError(null);
+        try {
+            await updateUserRole(pendingRoleChange.id, role);
+            setPendingRoleChange(null);
+            users.reload();
+        } catch (error) {
+            setRoleError(
+                isAxiosError<{ detail?: string; title?: string }>(error)
+                    ? error.response?.data?.detail ??
+                          error.response?.data?.title ??
+                          error.message
+                    : error instanceof Error
+                      ? error.message
+                      : "The user role could not be updated.",
+            );
+        } finally {
+            setSavingRoleChange(false);
+        }
+    };
+
+    const cancelRoleChange = () => {
+        if (!savingRoleChange) {
+            setPendingRoleChange(null);
+            setRoleError(null);
+        }
+    };
 
     const columns: DataTableColumn<EnterpriseUser>[] = [
         { key: "userCode", header: "ID", sortable: true },
@@ -52,14 +138,43 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
         },
     ];
 
-    const rowActions = (user: EnterpriseUser) => [
-        { label: "View", onClick: () => setSelected(user) },
-        {
-            label: user.status === "Active" ? "Deactivate" : "Activate",
-            danger: user.status === "Active",
-            onClick: () => setPendingStatusChange(user),
-        },
-    ];
+    const rowActions = (user: EnterpriseUser) => {
+        const actions: EntityRowAction<EnterpriseUser>[] = [
+            { label: "View", onClick: () => setSelected(user) },
+            {
+                label: user.status === "Active" ? "Deactivate" : "Activate",
+                danger: user.status === "Active",
+                onClick: () => {
+                    setStatusError(null);
+                    setPendingStatusChange(user);
+                },
+            },
+        ];
+
+        if (user.role === ROLES.consumer) {
+            actions.push({
+                label: "Make Zone Admin",
+                onClick: () => {
+                    setRoleError(null);
+                    setPendingRoleChange(user);
+                },
+            });
+        } else if (user.role === ROLES.zoneAdmin) {
+            actions.push({
+                label: "Make Consumer",
+                disabled: Boolean(user.zoneId),
+                title: user.zoneId
+                    ? "Unassign this administrator from their zone first."
+                    : undefined,
+                onClick: () => {
+                    setRoleError(null);
+                    setPendingRoleChange(user);
+                },
+            });
+        }
+
+        return actions;
+    };
 
     const filters = (
         <div className="ent-filters">
@@ -114,17 +229,39 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
                 <ConfirmDialog
                     isOpen
                     title={`${pendingStatusChange.status === "Active" ? "Deactivate" : "Activate"} ${pendingStatusChange.name}?`}
-                    message="This confirmation is a preview. Changes are not saved in Phase 1."
-                    confirmText={
-                        pendingStatusChange.status === "Active"
-                            ? "Deactivate"
-                            : "Activate"
+                    message={
+                        statusError ??
+                        "This change will update the user status."
                     }
-                    onConfirm={() => setPendingStatusChange(null)}
-                    onCancel={() => setPendingStatusChange(null)}
+                    confirmText={
+                        savingStatusChange
+                            ? "Saving..."
+                            : pendingStatusChange.status === "Active"
+                              ? "Deactivate"
+                              : "Activate"
+                    }
+                    confirmDisabled={savingStatusChange}
+                    onConfirm={() => void handleStatusChange()}
+                    onCancel={cancelStatusChange}
                     variant={
                         pendingStatusChange.status === "Active" ? "danger" : "primary"
                     }
+                />
+            ) : null}
+            {pendingRoleChange ? (
+                <ConfirmDialog
+                    isOpen
+                    title={`Change ${pendingRoleChange.name} to ${pendingRoleChange.role === ROLES.consumer ? ROLES.zoneAdmin : ROLES.consumer}?`}
+                    message={
+                        roleError ??
+                        (pendingRoleChange.role === ROLES.consumer
+                            ? "Consumers who own meters cannot be promoted to Zone Admin."
+                            : "The user must be unassigned from their zone before becoming a Consumer.")
+                    }
+                    confirmText={savingRoleChange ? "Saving..." : "Change role"}
+                    confirmDisabled={savingRoleChange}
+                    onConfirm={() => void handleRoleChange()}
+                    onCancel={cancelRoleChange}
                 />
             ) : null}
         </>

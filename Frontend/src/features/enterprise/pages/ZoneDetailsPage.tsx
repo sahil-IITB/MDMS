@@ -62,7 +62,7 @@ export default function ZoneDetailsPage() {
         <div className="ent-page">
             <PageHeader
                 title={zoneData.name}
-                description={`${zoneData.zoneCode} | ${zoneData.location}`}
+                description={`${zoneData.zoneCode} | ${zoneData.location ?? "Location not provided"}`}
                 actions={
                     <Link className="ent-btn" to="/enterprise/zones">
                         Back to zones
@@ -79,7 +79,7 @@ export default function ZoneDetailsPage() {
                     <dt>Assigned admin</dt>
                     <dd>{zoneData.adminName || "—"}</dd>
                     <dt>Pincode</dt>
-                    <dd>{zoneData.pincode}</dd>
+                    <dd>{zoneData.pincode ?? "Not provided"}</dd>
                     <dt>Description</dt>
                     <dd>{zoneData.description || "—"}</dd>
                 </dl>
