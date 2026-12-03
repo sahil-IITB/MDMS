@@ -231,7 +231,7 @@ function MeterData() {
                             <p>{readingsLoading ? "Loading readings…" : `${totalItems} readings from ${formatDate(startDate)} to ${formatDate(endDate)}`}</p>
                         </div>
                     </div>
-                    <span className="meter-readings-panel__meter"><Gauge size={15} /> MNG-20418</span>
+                    <span className="meter-readings-panel__meter"><Gauge size={15} /> {readings[0]?.meterNumber ?? "—"}</span>
                 </div>
 
                 {dateRangeError ? (

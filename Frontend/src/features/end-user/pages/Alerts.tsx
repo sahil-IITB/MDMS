@@ -7,7 +7,11 @@ import PageHeader from "../../../shared/components/PageHeader";
 import Pagination from "../../../shared/components/Pagination/Pagination";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import type { StatusBadgeVariant } from "../../../shared/components/StatusBadge/StatusBadge";
-import { getEndUserNotifications } from "../services/notificationService";
+import {
+    getEndUserNotifications,
+    markAllNotificationsRead,
+    markNotificationRead,
+} from "../services/notificationService";
 import type { EndUserNotification, NotificationType } from "../types/notification";
 import "./Alerts.css";
 
@@ -54,9 +58,12 @@ function Alerts() {
     const navigate = useNavigate();
     const [filter, setFilter] = useState<"all" | "unread">("all");
     const [page, setPage] = useState(1);
+    const [refreshVersion, setRefreshVersion] = useState(0);
     const [requestState, setRequestState] = useState<NotificationsState>(null);
+    const [mutationPending, setMutationPending] = useState(false);
+    const [mutationError, setMutationError] = useState("");
     const unreadOnly = filter === "unread";
-    const queryKey = `${filter}:${page}`;
+    const queryKey = `${filter}:${page}:${refreshVersion}`;
 
     useEffect(() => {
         let isCurrent = true;
@@ -100,6 +107,41 @@ function Alerts() {
         setPage(1);
     };
 
+    const refreshAfterRead = () => {
+        if (unreadOnly) setPage(1);
+        setRefreshVersion((version) => version + 1);
+    };
+
+    const handleMarkRead = async (notificationId: string) => {
+        if (mutationPending) return;
+        setMutationPending(true);
+        setMutationError("");
+        try {
+            await markNotificationRead(notificationId);
+            refreshAfterRead();
+        } catch {
+            setMutationError("Could not update this notification. Please try again.");
+        } finally {
+            setMutationPending(false);
+        }
+    };
+
+    const handleMarkAllRead = async () => {
+        if (mutationPending) return;
+        setMutationPending(true);
+        setMutationError("");
+        try {
+            await markAllNotificationsRead();
+            refreshAfterRead();
+        } catch {
+            setMutationError("Could not update your notifications. Please try again.");
+        } finally {
+            setMutationPending(false);
+        }
+    };
+
+    const hasUnreadNotifications = notifications.some((notification) => !notification.isRead);
+
     return (
         <div className="end-user-alerts">
             <PageHeader
@@ -136,8 +178,20 @@ function Alerts() {
                             Unread
                         </Button>
                     </div>
+                    {hasUnreadNotifications && (
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={mutationPending}
+                            onClick={() => void handleMarkAllRead()}
+                        >
+                            Mark all as read
+                        </Button>
+                    )}
                 </div>
 
+                {mutationError ? <div className="alerts-error" role="alert">{mutationError}</div> : null}
                 {error ? (
                     <div className="alerts-error" role="alert">{error}</div>
                 ) : currentRequest?.status === "success" && notifications.length === 0 ? (
@@ -172,16 +226,34 @@ function Alerts() {
                                         <span className="alert-item__time"><Clock3 size={13} />{formatTimestamp(notification.createdAt)}</span>
                                     </div>
                                 </div>
-                                {notification.actionLabel && notification.actionTo ? (
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        className="alert-item__action"
-                                        onClick={() => navigate(notification.actionTo!)}
-                                    >
-                                        {notification.actionLabel}
-                                    </Button>
+                                {notification.actionLabel && notification.actionTo || !notification.isRead ? (
+                                    <div className="alert-item__actions">
+                                        {notification.actionLabel && notification.actionTo ? (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="alert-item__action"
+                                                onClick={() => {
+                                                    if (notification.actionTo) navigate(notification.actionTo);
+                                                }}
+                                            >
+                                                {notification.actionLabel}
+                                            </Button>
+                                        ) : null}
+                                        {!notification.isRead ? (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                className="alert-item__action"
+                                                disabled={mutationPending}
+                                                onClick={() => void handleMarkRead(notification.id)}
+                                            >
+                                                Mark as read
+                                            </Button>
+                                        ) : null}
+                                    </div>
                                 ) : null}
                             </article>
                         ))}

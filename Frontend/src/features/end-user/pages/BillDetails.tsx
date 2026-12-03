@@ -7,8 +7,6 @@ import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import Loader from "../../../shared/components/Loader/Loader";
-import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
-import { payBill } from "../services/billsService";
 import { getBillById, getBillDays } from "../services/billsService";
 import type { Bill, BillDay } from "../types/bill";
 import "./BillDetails.css";
@@ -106,10 +104,6 @@ function BillDetails() {
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
-    const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
-    const [paymentPending, setPaymentPending] = useState(false);
-    const [paymentMessage, setPaymentMessage] = useState("");
-    const [paymentError, setPaymentError] = useState("");
 
     useEffect(() => {
         if (!billId) return;
@@ -181,24 +175,6 @@ function BillDetails() {
         },
     ];
 
-    const completePayment = async () => {
-        if (!bill || bill.status === "Paid" || paymentPending) return;
-        setPaymentPending(true);
-        setPaymentError("");
-        try {
-            const paidBill = await payBill(bill);
-            setDetailsState((current) => current?.status === "success" && current.billId === bill.id
-                ? { ...current, bill: paidBill }
-                : current);
-            setPaymentDialogOpen(false);
-            setPaymentMessage("Payment recorded successfully using UPI.");
-        } catch {
-            setPaymentError("Payment could not be recorded. Please try again.");
-        } finally {
-            setPaymentPending(false);
-        }
-    };
-
     return (
         <div className="bill-details-page">
             <PageHeader
@@ -261,14 +237,14 @@ function BillDetails() {
                                 <Button type="button" variant="outline" onClick={() => window.print()}>
                                     <Printer size={16} /> Print
                                 </Button>
-                                <Button type="button" disabled={bill.status === "Paid" || paymentPending} onClick={() => { setPaymentMessage(""); setPaymentError(""); setPaymentDialogOpen(true); }}>
-                                    {bill.status === "Paid" ? "Paid" : paymentPending ? "Processing…" : "Pay now"}
-                                </Button>
                             </div>
                         </div>
 
-                        {paymentMessage && <p className="bill-payment-message" role="status">{paymentMessage}</p>}
-                        {paymentError && <p className="bill-payment-error" role="alert">{paymentError}</p>}
+                        {bill.status !== "Paid" && (
+                            <p className="bill-payment-notice">
+                                Online payment is not available here yet. This page displays bill details and recorded payment history only.
+                            </p>
+                        )}
 
                         {days.length > 0 ? (
                             <DataTable
@@ -285,14 +261,6 @@ function BillDetails() {
                             />
                         )}
                     </section>
-                    <ConfirmDialog
-                        isOpen={paymentDialogOpen}
-                        title="Confirm bill payment"
-                        message={`Record a UPI payment of ${CURRENCY_FORMATTER.format(bill.amount)} for ${formatBillMonth(bill.month)}?`}
-                        confirmText={paymentPending ? "Processing…" : "Confirm payment"}
-                        onConfirm={() => { void completePayment(); }}
-                        onCancel={() => { if (!paymentPending) setPaymentDialogOpen(false); }}
-                    />
                 </>
             ) : null}
         </div>

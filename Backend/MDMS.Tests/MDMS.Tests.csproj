@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\MDMS.API\MDMS.API.csproj" />
     <ProjectReference Include="..\MDMS.Application\MDMS.Application.csproj" />
     <ProjectReference Include="..\MDMS.Infrastructure\MDMS.Infrastructure.csproj" />
   </ItemGroup>

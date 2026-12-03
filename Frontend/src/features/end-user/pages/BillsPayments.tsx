@@ -84,7 +84,7 @@ function BillsPayments() {
         let isCurrent = true;
         getUserPayments()
             .then((response) => {
-                if (isCurrent) setPayments(response.data);
+                if (isCurrent) setPayments(response.data.data);
             })
             .catch(() => {
                 if (isCurrent) setPaymentsError("Payment history could not be loaded. Check your connection and try again.");
@@ -146,7 +146,7 @@ function BillsPayments() {
                     className="bill-action-button"
                     onClick={() => navigate(`/user/bills/${bill.id}`)}
                 >
-                    {bill.status === "Paid" ? "View" : "Pay"}
+                    View
                     <ArrowUpRight size={14} aria-hidden="true" />
                 </Button>
             ),
