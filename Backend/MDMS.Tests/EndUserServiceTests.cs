@@ -1,5 +1,7 @@
 using MDMS.Domain.Entities;
 using MDMS.Domain.Enums;
+using MDMS.API.Identity;
+using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
@@ -122,6 +124,90 @@ public sealed class EndUserServiceTests
         var twoPm = result.Single(point => point.Label == "14:00");
         Assert.Equal(3m, twoPm.Current);
         Assert.Equal(2m, twoPm.Previous);
+    }
+
+    [Fact]
+    public async Task DevelopmentSeederCreatesYearOfDashboardFixturesAndCanRunMoreThanOnce()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var user = new ApplicationUser
+        {
+            Id = userId,
+            UserName = "demo@example.test",
+            Email = "demo@example.test",
+            DisplayName = "Demo Customer",
+            IsActive = true
+        };
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, timeZone).DateTime);
+        var recordedAt = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(
+            today.ToDateTime(new TimeOnly(8, 0), DateTimeKind.Unspecified),
+            timeZone));
+        var account = new CustomerAccount
+        {
+            Id = Guid.NewGuid(),
+            ApplicationUserId = userId,
+            TimeZoneId = timeZone.Id
+        };
+        var meter = new Meter
+        {
+            Id = Guid.NewGuid(),
+            CustomerAccountId = account.Id,
+            MeterNumber = $"MNG-{userId.ToString("N")[..8].ToUpperInvariant()}"
+        };
+        var existingReadingId = Guid.NewGuid();
+        meter.Readings.Add(new MeterReading
+        {
+            Id = existingReadingId,
+            MeterId = meter.Id,
+            RecordedAt = recordedAt,
+            ReadingKwh = 99m,
+            ConsumptionKwh = 5m,
+            Notes = "Development smart meter reading"
+        });
+        account.Meters.Add(meter);
+        dbContext.Users.Add(user);
+        dbContext.CustomerAccounts.Add(account);
+        await dbContext.SaveChangesAsync();
+
+        await DevelopmentEndUserSeeder.SeedAsync(dbContext, user);
+        var billCount = await dbContext.Bills.CountAsync();
+        var readingCount = await dbContext.MeterReadings.CountAsync();
+        var billReadingCount = await dbContext.BillDailyReadings.CountAsync();
+        var paymentCount = await dbContext.Payments.CountAsync();
+        var notificationCount = await dbContext.EndUserNotifications.CountAsync();
+
+        var service = new EndUserService(dbContext, TimeProvider.System);
+        var dashboard = await service.GetDashboardAsync(user.Id, CancellationToken.None);
+        var yearlyConsumption = await service.GetConsumptionAsync(
+            user.Id,
+            MDMS.Application.Features.EndUser.ConsumptionRange.Year,
+            CancellationToken.None);
+
+        await DevelopmentEndUserSeeder.SeedAsync(dbContext, user);
+
+        Assert.Equal(12, billCount);
+        Assert.InRange(readingCount, 600, 744);
+        Assert.True(billReadingCount > 300);
+        Assert.Equal(8, paymentCount);
+        Assert.Equal(12, notificationCount);
+        var preservedReading = await dbContext.MeterReadings.SingleAsync(reading => reading.Id == existingReadingId);
+        Assert.Equal(99m, preservedReading.ReadingKwh);
+        Assert.Equal("Development smart meter reading", preservedReading.Notes);
+        Assert.Equal(billCount, await dbContext.Bills.CountAsync());
+        Assert.Equal(readingCount, await dbContext.MeterReadings.CountAsync());
+        Assert.Equal(billReadingCount, await dbContext.BillDailyReadings.CountAsync());
+        Assert.Equal(paymentCount, await dbContext.Payments.CountAsync());
+        Assert.Equal(notificationCount, await dbContext.EndUserNotifications.CountAsync());
+        Assert.NotNull(dashboard);
+        Assert.True(dashboard.CurrentMonthBill > 0);
+        Assert.True(dashboard.OutstandingBalance > 0);
+        Assert.True(dashboard.LastPaymentAmount > 0);
+        Assert.NotNull(yearlyConsumption);
+        Assert.Equal(12, yearlyConsumption.Count);
+        Assert.True(yearlyConsumption.Sum(point => point.Current) > 0);
+        Assert.True(yearlyConsumption.Sum(point => point.Previous) > 0);
     }
 
     [Fact]

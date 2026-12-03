@@ -30,6 +30,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 16px;
     padding: 18px 20px;
     border-bottom: 1px solid var(--border);
@@ -66,6 +67,15 @@
 
 .alerts-filter {
     display: flex;
+    gap: 8px;
+}
+
+.alert-item__actions {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    align-self: center;
     gap: 8px;
 }
 
@@ -244,7 +254,7 @@
         flex-basis: calc(100% - 56px);
     }
 
-    .alert-item__action {
+    .alert-item__actions {
         margin-left: 54px;
     }
 }

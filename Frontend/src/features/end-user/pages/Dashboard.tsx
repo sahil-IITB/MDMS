@@ -17,12 +17,26 @@ const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: 2,
 });
 
-function formatDate(date: string) {
+function formatDate(date: string | null) {
+    if (!date) return "—";
+
     return new Intl.DateTimeFormat("en-IN", {
         day: "numeric",
         month: "short",
         year: "numeric",
     }).format(new Date(`${date}T00:00:00`));
+}
+
+function formatTimestamp(value: string | null | undefined) {
+    if (!value) return "—";
+
+    return new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+    }).format(new Date(value));
 }
 
 function formatToday() {
@@ -112,7 +126,7 @@ function Dashboard() {
                 <div className="dashboard-welcome__sync">
                     <div className="dashboard-welcome__sync-item">
                         <span className="dashboard-welcome__sync-label"><CalendarDays size={15} /> Last synced</span>
-                        <strong>{summary?.lastSynced ?? "—"}</strong>
+                        <strong>{formatTimestamp(summary?.lastSynced)}</strong>
                     </div>
                     <div className="dashboard-welcome__sync-item">
                         <span className="dashboard-welcome__sync-label"><Gauge size={15} /> Data source</span>

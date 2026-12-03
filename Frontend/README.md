@@ -10,21 +10,26 @@ Install dependencies once:
 npm install
 ```
 
-In the first terminal, seed the demo data and start the API:
+For the end-user screens, configure the backend database and development account using [Backend setup](../Backend/README.md), then start the ASP.NET API from the repository root:
+
+```sh
+dotnet run --project Backend/MDMS.API --launch-profile https
+```
+
+From `Frontend/`, start JSON Server in a separate terminal for zone and enterprise screens:
 
 ```sh
 npm run seed:enterprise
-npm run seed:end-user
 npm run server
 ```
 
-In a second terminal, start the frontend:
+In another terminal, start the frontend:
 
 ```sh
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal, then use `/dashboard` for the consumer view or `/enterprise/dashboard` for Enterprise.
+Open the Vite URL shown in the terminal, sign in with the configured development end-user account, and use `/dashboard`. Zone and enterprise routes continue to use JSON Server fixtures.
 
 Currently, two official plugins are available:
 

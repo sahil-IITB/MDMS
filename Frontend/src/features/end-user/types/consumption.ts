@@ -6,21 +6,19 @@ export interface DailyData {
 }
 
 export interface DashboardSummary {
-    id: string;
     userName: string;
     zoneName: string;
     meterNumber: string;
-    lastSynced: string;
+    lastSynced: string | null;
     currentConsumptionKwh: number;
     currentMonthBill: number;
-    billDueDate: string;
+    billDueDate: string | null;
     outstandingBalance: number;
     lastPaymentAmount: number;
-    lastPaymentDate: string;
+    lastPaymentDate: string | null;
 }
 
 export interface ConsumptionPoint {
-    id: string;
     label: string;
     current: number;
     previous: number;

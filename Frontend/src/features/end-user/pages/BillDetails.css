@@ -141,47 +141,17 @@
     gap: 8px;
 }
 
-.bill-payment-message,
-.bill-payment-error {
+.bill-payment-notice {
     margin: 0;
     padding: 0 20px 14px;
+    color: var(--text-muted);
     font-size: 13px;
 }
-
-.bill-payment-message { color: var(--success, #15803d); }
-.bill-payment-error { color: var(--danger, #dc2626); }
 
 .bill-details-actions .btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-}
-
-.bill-demo-payment-note {
-    padding: 0 20px 14px;
-    color: var(--text-muted);
-    font-size: 12px;
-}
-
-.bill-demo-payment-message {
-    margin: 0 20px 16px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.bill-demo-payment-message--success {
-    border-color: color-mix(in srgb, var(--success) 28%, var(--surface));
-    background: color-mix(in srgb, var(--success) 10%, var(--surface));
-    color: var(--success);
-}
-
-.bill-demo-payment-message--error {
-    border-color: color-mix(in srgb, var(--danger) 28%, var(--surface));
-    background: color-mix(in srgb, var(--danger) 10%, var(--surface));
-    color: var(--danger);
 }
 
 .bill-readings .empty-state {
