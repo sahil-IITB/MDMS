@@ -1,6 +1,8 @@
+using MDMS.Application.Features.EndUser;
 using MDMS.Application.Features.Auth;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
+using MDMS.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -24,6 +26,7 @@ public static class DependencyInjection
             options.UseNpgsql(NormalizeConnectionString(connectionString)));
 
         services.AddScoped<IAuthService, IdentityAuthService>();
+        services.AddScoped<IEndUserService, EndUserService>();
 
         return services;
     }

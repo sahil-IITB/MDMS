@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { isAxiosError } from "axios";
 import { useSearchParams } from "react-router-dom";
 import { Bell, Check, Eye, EyeOff, LockKeyhole, UserRound } from "lucide-react";
 import Button from "../../../shared/components/Button/Button";
@@ -38,7 +39,7 @@ function ProfileSettings() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
-    const [profileErrors, setProfileErrors] = useState({ name: "", email: "", phone: "" });
+    const [profileErrors, setProfileErrors] = useState({ name: "", phone: "" });
     const [profileMessage, setProfileMessage] = useState("");
     const [profileSaveError, setProfileSaveError] = useState("");
     const [profileSaving, setProfileSaving] = useState(false);
@@ -66,11 +67,13 @@ function ProfileSettings() {
                 setPhone(profile.phone);
                 setPreferences(profile.notificationPreferences);
             })
-            .catch(() => {
+            .catch((error: unknown) => {
                 if (isCurrent) {
                     setLoadState({
                         status: "error",
-                        message: "Your profile could not be loaded. Check your connection and try again.",
+                        message: isAxiosError(error) && error.response?.status === 401
+                            ? "Sign in to view your profile."
+                            : "Your profile could not be loaded. Check your connection and try again.",
                     });
                 }
             });
@@ -82,16 +85,12 @@ function ProfileSettings() {
 
     const handleProfileSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const nextErrors = { name: "", email: "", phone: "" };
+        const nextErrors = { name: "", phone: "" };
         const normalizedName = name.trim();
-        const normalizedEmail = email.trim();
         const normalizedPhone = phone.trim();
 
         if (!normalizedName) nextErrors.name = "Name is required";
-        if (!normalizedEmail) nextErrors.email = "Email address is required";
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-            nextErrors.email = "Enter a valid email address";
-        }
+        else if (normalizedName.length > 120) nextErrors.name = "Use 120 characters or fewer";
         if (!normalizedPhone) nextErrors.phone = "Phone number is required";
         else if (!/^[+\d][\d\s()-]{7,17}$/.test(normalizedPhone)) {
             nextErrors.phone = "Enter a valid phone number";
@@ -101,20 +100,19 @@ function ProfileSettings() {
         setProfileMessage("");
         setProfileSaveError("");
 
-        if (nextErrors.name || nextErrors.email || nextErrors.phone) return;
+        if (nextErrors.name || nextErrors.phone) return;
 
         setProfileSaving(true);
         try {
             const response = await updateCurrentUserProfile({
                 name: normalizedName,
-                email: normalizedEmail,
                 phone: normalizedPhone,
             });
             setName(response.data.name);
             setEmail(response.data.email);
             setPhone(response.data.phone);
             setLoadState({ status: "success", profile: response.data });
-            setProfileMessage("Profile saved to the local demo account.");
+            setProfileMessage("Profile saved.");
         } catch {
             setProfileSaveError("Profile changes could not be saved. Check the API connection and try again.");
         } finally {
@@ -156,7 +154,7 @@ function ProfileSettings() {
             const response = await updateNotificationPreferences(nextPreferences);
             setPreferences(response.data.notificationPreferences);
             setLoadState({ status: "success", profile: response.data });
-            setNotificationMessage("Notification preferences saved to the local demo account.");
+            setNotificationMessage("Notification preferences saved.");
         } catch {
             setPreferences(previousPreferences);
             setNotificationSaveError("Notification preferences could not be saved. Your previous settings were restored.");
@@ -231,6 +229,7 @@ function ProfileSettings() {
                                             setProfileSaveError("");
                                         }}
                                         error={profileErrors.name}
+                                        maxLength={120}
                                         required
                                     />
                                     <FormField
@@ -238,14 +237,9 @@ function ProfileSettings() {
                                         name="profile-email"
                                         type="email"
                                         value={email}
-                                        onChange={(value) => {
-                                            setEmail(value);
-                                            setProfileErrors((errors) => ({ ...errors, email: "" }));
-                                            setProfileMessage("");
-                                            setProfileSaveError("");
-                                        }}
-                                        error={profileErrors.email}
-                                        required
+                                        onChange={() => undefined}
+                                        disabled
+                                        helperText="This address is used for sign-in and password recovery."
                                     />
                                     <FormField
                                         label="Phone number"
@@ -343,7 +337,7 @@ function ProfileSettings() {
                                     <div className="profile-settings-section-heading__icon"><Bell size={18} /></div>
                                     <div>
                                         <h2>Notification preferences</h2>
-                                        <p>Choose how you’d like to receive account updates. Changes are saved to this local demo account.</p>
+                                        <p>Choose how you’d like to receive account updates.</p>
                                     </div>
                                 </div>
                                 <div className="notification-preferences">

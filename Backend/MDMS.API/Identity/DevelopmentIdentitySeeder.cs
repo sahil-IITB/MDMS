@@ -1,4 +1,5 @@
 using MDMS.Infrastructure.Identity;
+using MDMS.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 
 namespace MDMS.API.Identity;
@@ -54,6 +55,7 @@ internal static class DevelopmentIdentitySeeder
         }
 
         var user = await userManager.FindByEmailAsync(email!);
+        var isNewUser = user is null;
         if (user is null)
         {
             user = new ApplicationUser
@@ -70,10 +72,8 @@ internal static class DevelopmentIdentitySeeder
                 "Created the configured development account {Email} with role {Role}.",
                 email,
                 role);
-            return;
         }
-
-        if (!user.IsActive)
+        else if (!user.IsActive)
         {
             throw new InvalidOperationException(
                 "The configured development account exists but is inactive. Reactivate it through an approved account-management flow.");
@@ -91,9 +91,18 @@ internal static class DevelopmentIdentitySeeder
                 "The configured development account already has a different role. Choose a new development email or correct the role assignment.");
         }
 
-        logger.LogInformation(
-            "The configured development account {Email} already exists; its password was left unchanged.",
-            email);
+        if (role == "End-user")
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await DevelopmentEndUserSeeder.SeedAsync(dbContext, user);
+        }
+
+        if (!isNewUser)
+        {
+            logger.LogInformation(
+                "The configured development account {Email} already exists; its password was left unchanged.",
+                email);
+        }
     }
 
     private static void EnsureSucceeded(IdentityResult result, string operation)

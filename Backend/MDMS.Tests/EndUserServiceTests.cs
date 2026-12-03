@@ -1,0 +1,229 @@
+using MDMS.Domain.Entities;
+using MDMS.Domain.Enums;
+using MDMS.Infrastructure.Persistence;
+using MDMS.Infrastructure.Services;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace MDMS.Tests;
+
+public sealed class EndUserServiceTests
+{
+    private static readonly DateTimeOffset FixedNow =
+        new(2026, 12, 3, 12, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public async Task GetBills_FiltersAndPagesOnlyTheSignedInCustomersBills()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var otherAccount = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = Guid.NewGuid() };
+        account.Bills.Add(CreateBill(account.Id, new DateOnly(2026, 12, 1), BillStatus.Pending, "December 2026"));
+        account.Bills.Add(CreateBill(account.Id, new DateOnly(2026, 11, 1), BillStatus.Paid, "November 2026"));
+        otherAccount.Bills.Add(CreateBill(otherAccount.Id, new DateOnly(2026, 12, 1), BillStatus.Pending, "December 2026"));
+        dbContext.CustomerAccounts.AddRange(account, otherAccount);
+        await dbContext.SaveChangesAsync();
+
+        var service = CreateService(dbContext);
+        var result = await service.GetBillsAsync(
+            userId,
+            BillStatus.Pending,
+            "december",
+            page: 1,
+            pageSize: 1,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(1, result.Items);
+        Assert.Single(result.Data);
+        Assert.Equal(account.Bills.First().Id, result.Data[0].Id);
+        Assert.Equal("2026-12", result.Data[0].Month);
+        Assert.Null(result.Next);
+    }
+
+    [Fact]
+    public async Task GetBill_DoesNotRevealBillsOwnedByAnotherCustomer()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var otherAccount = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = Guid.NewGuid() };
+        var bill = CreateBill(otherAccount.Id, new DateOnly(2026, 12, 1), BillStatus.Pending, "December 2026");
+        otherAccount.Bills.Add(bill);
+        dbContext.CustomerAccounts.AddRange(account, otherAccount);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).GetBillAsync(userId, bill.Id, CancellationToken.None);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetMeterReadings_AppliesInclusiveDateRangeAndPagination()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var meter = new Meter
+        {
+            Id = Guid.NewGuid(),
+            CustomerAccountId = account.Id,
+            MeterNumber = "MTR-100"
+        };
+        meter.Readings.Add(CreateMeterReading(meter.Id, new DateTimeOffset(2026, 12, 1, 7, 0, 0, TimeSpan.Zero)));
+        meter.Readings.Add(CreateMeterReading(meter.Id, new DateTimeOffset(2026, 12, 2, 20, 0, 0, TimeSpan.Zero)));
+        meter.Readings.Add(CreateMeterReading(meter.Id, new DateTimeOffset(2026, 12, 3, 7, 0, 0, TimeSpan.Zero)));
+        account.Meters.Add(meter);
+        dbContext.CustomerAccounts.Add(account);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).GetMeterReadingsAsync(
+            userId,
+            new DateOnly(2026, 12, 3),
+            new DateOnly(2026, 12, 3),
+            page: 1,
+            pageSize: 1,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(2, result.Items);
+        Assert.Equal(2, result.Pages);
+        Assert.Single(result.Data);
+        Assert.Equal(new DateOnly(2026, 12, 3), result.Data[0].Date);
+        Assert.Equal(2, result.Next);
+    }
+
+    [Fact]
+    public async Task GetConsumption_AlignsCurrentAndPreviousDayIntoHourlyBuckets()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var meter = new Meter
+        {
+            Id = Guid.NewGuid(),
+            CustomerAccountId = account.Id,
+            MeterNumber = "MTR-100"
+        };
+        meter.Readings.Add(CreateMeterReading(meter.Id, new DateTimeOffset(2026, 12, 2, 9, 0, 0, TimeSpan.Zero), 2m));
+        meter.Readings.Add(CreateMeterReading(meter.Id, new DateTimeOffset(2026, 12, 3, 9, 0, 0, TimeSpan.Zero), 3m));
+        account.Meters.Add(meter);
+        dbContext.CustomerAccounts.Add(account);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).GetConsumptionAsync(
+            userId,
+            MDMS.Application.Features.EndUser.ConsumptionRange.Day,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        Assert.Equal(24, result.Count);
+        var twoPm = result.Single(point => point.Label == "14:00");
+        Assert.Equal(3m, twoPm.Current);
+        Assert.Equal(2m, twoPm.Previous);
+    }
+
+    [Fact]
+    public async Task NotificationsCanOnlyBeReadByTheirOwningCustomer()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var otherAccount = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = Guid.NewGuid() };
+        var privateNotification = CreateNotification(otherAccount.Id);
+        var ownedNotification = CreateNotification(account.Id);
+        otherAccount.Notifications.Add(privateNotification);
+        account.Notifications.Add(ownedNotification);
+        dbContext.CustomerAccounts.AddRange(account, otherAccount);
+        await dbContext.SaveChangesAsync();
+
+        var service = CreateService(dbContext);
+        var attemptedUpdate = await service.MarkNotificationReadAsync(
+            userId,
+            privateNotification.Id,
+            CancellationToken.None);
+        var unread = await service.GetNotificationsAsync(
+            userId,
+            unreadOnly: true,
+            page: 1,
+            pageSize: 10,
+            CancellationToken.None);
+
+        Assert.False(attemptedUpdate);
+        Assert.NotNull(unread);
+        Assert.Single(unread.Data);
+        Assert.All(unread.Data, notification => Assert.False(notification.IsRead));
+        Assert.False(privateNotification.IsRead);
+
+        var markedOwned = await service.MarkNotificationReadAsync(
+            userId,
+            ownedNotification.Id,
+            CancellationToken.None);
+        var remainingUnread = await service.GetNotificationsAsync(
+            userId,
+            unreadOnly: true,
+            page: 1,
+            pageSize: 10,
+            CancellationToken.None);
+
+        Assert.True(markedOwned);
+        Assert.NotNull(remainingUnread);
+        Assert.Empty(remainingUnread.Data);
+        Assert.False(privateNotification.IsRead);
+    }
+
+    private static ApplicationDbContext CreateDbContext()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+
+    private static EndUserService CreateService(ApplicationDbContext dbContext) =>
+        new(dbContext, new FixedTimeProvider(FixedNow));
+
+    private static Bill CreateBill(Guid accountId, DateOnly month, BillStatus status, string label) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            CustomerAccountId = accountId,
+            BillingMonth = month,
+            BillingMonthLabel = label,
+            Amount = 123.45m,
+            DueDate = month.AddDays(10),
+            Status = status
+        };
+
+    private static MeterReading CreateMeterReading(
+        Guid meterId,
+        DateTimeOffset recordedAt,
+        decimal consumption = 1m) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            MeterId = meterId,
+            RecordedAt = recordedAt,
+            ReadingKwh = 100m + consumption,
+            ConsumptionKwh = consumption,
+            Notes = "test reading"
+        };
+
+    private static EndUserNotification CreateNotification(Guid accountId) =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            CustomerAccountId = accountId,
+            Type = "payment-due",
+            Title = "Payment reminder",
+            Message = "A payment is due.",
+            CreatedAt = FixedNow,
+            IsRead = false
+        };
+
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+}

@@ -1,4 +1,5 @@
 import axios from "axios";
+import authApi, { getBackendCsrfToken } from "../../../services/backendApi";
 
 export interface AuthUser {
     id: string;
@@ -7,29 +8,16 @@ export interface AuthUser {
     roles: string[];
 }
 
-interface CsrfResponse {
-    requestToken: string;
-}
-
 interface ApiProblem {
     title?: string;
     detail?: string;
     errors?: Record<string, string[]>;
 }
 
-const authApi = axios.create({
-    baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api",
-    withCredentials: true,
-    headers: {
-        "Content-Type": "application/json",
-    },
-});
-
 let csrfToken: string | null = null;
 
 async function getCsrfToken(): Promise<string> {
-    const response = await authApi.get<CsrfResponse>("/auth/csrf");
-    csrfToken = response.data.requestToken;
+    csrfToken = await getBackendCsrfToken();
     return csrfToken;
 }
 
