@@ -14,7 +14,9 @@ public sealed class MeterQueryService(ApplicationDbContext db) : IMeterQueryServ
     {
         ValidateQuery(query);
 
-        IQueryable<Meter> meters = db.Meters.AsNoTracking();
+        IQueryable<Meter> meters = db.Meters
+            .AsNoTracking()
+            .Where(meter => meter.CustomerAccountId.HasValue);
         if (query.ZoneId.HasValue)
         {
             meters = meters.Where(meter =>

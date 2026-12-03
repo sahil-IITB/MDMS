@@ -20,6 +20,9 @@ public sealed class MeterReadingConfiguration : IEntityTypeConfiguration<MeterRe
         builder.Property(reading => reading.Notes)
             .HasMaxLength(300)
             .IsRequired();
+        builder.Property(reading => reading.Signal)
+            .HasMaxLength(24)
+            .IsRequired();
 
         builder.Property(reading => reading.RecordedAt)
             .HasColumnName("RecordedAt")

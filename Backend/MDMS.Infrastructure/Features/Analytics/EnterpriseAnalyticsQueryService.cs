@@ -169,7 +169,7 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
                     join meter in db.Meters.AsNoTracking()
                         on reading.MeterId equals meter.Id
                     join account in db.CustomerAccounts.AsNoTracking()
-                        on meter.CustomerAccountId equals account.Id
+                        on meter.CustomerAccountId equals (Guid?)account.Id
                     select new ReadingWithZone(
                         reading.RecordedAt,
                         account.ZoneId,
@@ -188,7 +188,7 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
                     join meter in db.Meters.AsNoTracking()
                         on reading.MeterId equals meter.Id
                     join account in db.CustomerAccounts.AsNoTracking()
-                        on meter.CustomerAccountId equals account.Id
+                        on meter.CustomerAccountId equals (Guid?)account.Id
                     where reading.RecordedAt >= startAt && reading.RecordedAt < endAt
                     select new ReadingWithZone(
                         reading.RecordedAt,

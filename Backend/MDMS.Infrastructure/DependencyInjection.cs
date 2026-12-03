@@ -61,6 +61,7 @@ public static class DependencyInjection
             new CachedEndUserService(
                 serviceProvider.GetRequiredService<EndUserService>(),
                 serviceProvider.GetRequiredService<IMemoryCache>()));
+        services.AddScoped<IZoneAdminService, ZoneAdminService>();
 
         return services;
     }

@@ -4,5 +4,7 @@ public enum MeterStatus
 {
     Active,
     Deactivated,
-    Pending
+    Pending,
+    Offline,
+    Maintenance
 }

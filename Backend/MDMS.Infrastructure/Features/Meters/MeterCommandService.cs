@@ -185,7 +185,7 @@ public sealed class MeterCommandService(ApplicationDbContext db) : IMeterCommand
         var meterDto = await (
                 from persistedMeter in db.Meters.AsNoTracking()
                 join account in db.CustomerAccounts.AsNoTracking()
-                    on persistedMeter.CustomerAccountId equals account.Id
+                    on persistedMeter.CustomerAccountId equals (Guid?)account.Id
                 join owner in db.Users.AsNoTracking()
                     on account.ApplicationUserId equals owner.Id
                 where persistedMeter.Id == meterId

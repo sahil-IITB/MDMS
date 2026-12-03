@@ -1,0 +1,185 @@
+using MDMS.Application.Features.Auth;
+using MDMS.Domain.Entities;
+using MDMS.Domain.Enums;
+using MDMS.Infrastructure.Identity;
+using MDMS.Infrastructure.Persistence;
+using MDMS.Infrastructure.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Xunit;
+
+namespace MDMS.Tests;
+
+public sealed class ZoneAdminServiceTests
+{
+    [Fact]
+    public async Task MeterQueriesOnlyReturnMetersFromTheSignedInAdministratorsZone()
+    {
+        await using var dbContext = CreateDbContext();
+        var administrator = CreateUser();
+        var otherAdministrator = CreateUser();
+        var zone = CreateZone(administrator.Id);
+        var otherZone = CreateZone(otherAdministrator.Id);
+        var zoneMeter = CreateMeter(zone.Id, "ZONE-001");
+        var otherZoneMeter = CreateMeter(otherZone.Id, "ZONE-002");
+        dbContext.Users.AddRange(administrator, otherAdministrator);
+        dbContext.Zones.AddRange(zone, otherZone);
+        dbContext.Meters.AddRange(zoneMeter, otherZoneMeter);
+        await dbContext.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(dbContext);
+        var service = CreateService(dbContext, provider);
+
+        var meters = await service.GetMetersAsync(administrator.Id, CancellationToken.None);
+        var foreignMeter = await service.GetMeterAsync(
+            administrator.Id,
+            otherZoneMeter.Id,
+            CancellationToken.None);
+
+        Assert.NotNull(meters);
+        Assert.Single(meters);
+        Assert.Equal(zoneMeter.Id.ToString(), meters[0].Id);
+        Assert.Null(foreignMeter);
+    }
+
+    [Fact]
+    public async Task AlertStatusCannotBeChangedAcrossZoneBoundaries()
+    {
+        await using var dbContext = CreateDbContext();
+        var administrator = CreateUser();
+        var otherAdministrator = CreateUser();
+        var zone = CreateZone(administrator.Id);
+        var otherZone = CreateZone(otherAdministrator.Id);
+        var foreignAlert = new ZoneAlert
+        {
+            Id = Guid.NewGuid(),
+            ZoneId = otherZone.Id,
+            Title = "Foreign alert",
+            Detail = "Must not be visible to the first administrator.",
+            MeterNumber = "ZONE-002",
+            Location = "Other area",
+            Severity = "Warning",
+            Status = "Open",
+            CreatedAt = DateTimeOffset.UtcNow
+        };
+        dbContext.Users.AddRange(administrator, otherAdministrator);
+        dbContext.Zones.AddRange(zone, otherZone);
+        dbContext.ZoneAlerts.Add(foreignAlert);
+        await dbContext.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(dbContext);
+        var service = CreateService(dbContext, provider);
+
+        var result = await service.UpdateAlertStatusAsync(
+            administrator.Id,
+            foreignAlert.Id,
+            "Resolved",
+            CancellationToken.None);
+
+        Assert.Null(result);
+        Assert.Equal("Open", foreignAlert.Status);
+    }
+
+    [Fact]
+    public async Task MeterSyncRequestIsPersistedForTheZoneMeter()
+    {
+        await using var dbContext = CreateDbContext();
+        var administrator = CreateUser();
+        var zone = CreateZone(administrator.Id);
+        var meter = CreateMeter(zone.Id, "ZONE-003");
+        dbContext.Users.Add(administrator);
+        dbContext.Zones.Add(zone);
+        dbContext.Meters.Add(meter);
+        await dbContext.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(dbContext);
+        var service = CreateService(dbContext, provider);
+
+        var request = await service.RequestMeterSyncAsync(
+            administrator.Id,
+            meter.Id,
+            CancellationToken.None);
+
+        Assert.NotNull(request);
+        Assert.Equal("Sync", request.Type);
+        Assert.Equal("Queued", request.Status);
+        Assert.Equal(1, await dbContext.ZoneMeterOperations.CountAsync());
+    }
+
+    private static ApplicationDbContext CreateDbContext() =>
+        new(new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options);
+
+    private static ApplicationUser CreateUser() => new()
+    {
+        Id = Guid.NewGuid(),
+        UserName = $"{Guid.NewGuid():N}@example.test",
+        Email = $"{Guid.NewGuid():N}@example.test",
+        DisplayName = "Zone Admin",
+        IsActive = true
+    };
+
+    private static Zone CreateZone(Guid administratorId) => new()
+    {
+        Id = Guid.NewGuid(),
+        AdministratorUserId = administratorId,
+        AssignedAdminId = administratorId,
+        Name = "Test zone",
+        Code = $"TEST-{Guid.NewGuid():N}",
+        ZoneCode = $"TEST-{Guid.NewGuid():N}",
+        Region = "Test region"
+    };
+
+    private static Meter CreateMeter(Guid zoneId, string meterNumber) => new()
+    {
+        Id = Guid.NewGuid(),
+        CustomerAccountId = null,
+        ZoneId = zoneId,
+        MeterNumber = meterNumber,
+        CustomerName = "Test customer",
+        CustomerEmail = "customer@example.test",
+        ServiceAddress = "1 Test street",
+        MeterType = "Smart meter",
+        Status = MeterStatus.Active,
+        IsActive = true,
+        InstalledOn = new DateOnly(2026, 1, 1),
+        TariffPlan = "Residential · Standard"
+    };
+
+    private static ServiceProvider CreateIdentityProvider(ApplicationDbContext dbContext)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddScoped(_ => dbContext);
+        services.AddIdentityCore<ApplicationUser>()
+            .AddRoles<IdentityRole<Guid>>()
+            .AddEntityFrameworkStores<ApplicationDbContext>();
+        services.AddSingleton<IPasswordResetEmailSender, TestPasswordResetEmailSender>();
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        return services.BuildServiceProvider();
+    }
+
+    private static ZoneAdminService CreateService(
+        ApplicationDbContext dbContext,
+        ServiceProvider provider) =>
+        new(
+            dbContext,
+            provider.GetRequiredService<UserManager<ApplicationUser>>(),
+            provider.GetRequiredService<RoleManager<IdentityRole<Guid>>>(),
+            provider.GetRequiredService<IPasswordResetEmailSender>(),
+            provider.GetRequiredService<IConfiguration>(),
+            TimeProvider.System);
+
+    private sealed class TestPasswordResetEmailSender : IPasswordResetEmailSender
+    {
+        public Task SendPasswordResetLinkAsync(
+            string email,
+            string resetLink,
+            CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+    }
+}

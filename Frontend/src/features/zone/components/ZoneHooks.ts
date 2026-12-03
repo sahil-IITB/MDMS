@@ -6,6 +6,7 @@ export function useZoneData<T>(resource: string) {
     const [data, setData] = useState<T[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [refreshKey, setRefreshKey] = useState(0);
 
     useEffect(() => {
         let active = true;
@@ -14,7 +15,7 @@ export function useZoneData<T>(resource: string) {
                 if (active) setData(records);
             })
             .catch(() => {
-                if (active) setError(`Could not load ${resource}. Check that the JSON server is running.`);
+                if (active) setError(`Could not load ${resource}. Check your connection and zone access.`);
             })
             .finally(() => {
                 if (active) setLoading(false);
@@ -23,9 +24,14 @@ export function useZoneData<T>(resource: string) {
         return () => {
             active = false;
         };
-    }, [resource]);
+    }, [resource, refreshKey]);
 
-    return { data, setData, loading, error };
+    const refresh = () => {
+        setLoading(true);
+        setError("");
+        setRefreshKey((current) => current + 1);
+    };
+    return { data, setData, loading, error, refresh };
 }
 
 export function useZoneToasts() {

@@ -23,14 +23,18 @@ public sealed class ZoneCommandService(
         }
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var zoneCode = await GetNextZoneCodeAsync(cancellationToken);
         var zone = new Zone
         {
             Id = Guid.NewGuid(),
-            ZoneCode = await GetNextZoneCodeAsync(cancellationToken),
+            ZoneCode = zoneCode,
             Name = mutation.Name.Trim(),
+            Code = zoneCode,
             Location = mutation.Location.Trim(),
+            Region = mutation.Location.Trim(),
             Pincode = mutation.Pincode.Trim(),
             Description = mutation.Description.Trim(),
+            AdministratorUserId = mutation.AdminId,
             AssignedAdminId = mutation.AdminId,
             Status = ZoneStatus.Active,
             CreatedAt = DateTimeOffset.UtcNow
@@ -89,6 +93,7 @@ public sealed class ZoneCommandService(
 
             adminCheck.Admin!.ZoneId = zone.Id;
             zone.AssignedAdminId = mutation.AdminId;
+            zone.AdministratorUserId = mutation.AdminId;
         }
 
         zone.Name = mutation.Name.Trim();

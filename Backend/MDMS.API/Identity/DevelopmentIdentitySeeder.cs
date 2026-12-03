@@ -96,6 +96,11 @@ internal static class DevelopmentIdentitySeeder
             var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             await DevelopmentEndUserSeeder.SeedAsync(dbContext, user);
         }
+        else if (role == "Zone Admin")
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await DevelopmentZoneAdminSeeder.SeedAsync(dbContext, user);
+        }
 
         if (!isNewUser)
         {

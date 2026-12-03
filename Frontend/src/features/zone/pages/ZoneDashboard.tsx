@@ -31,7 +31,7 @@ export function ZoneDashboard() {
                 <Metric label="Total meters" value={(stats?.totalMeters ?? 0).toLocaleString("en-IN")} icon={<Gauge size={20} />} footnote={`Across ${stats?.activeServiceAreas ?? 0} service areas`} />
                 <Metric label="Online right now" value={`${stats?.onlineRate ?? 0}%`} icon={<Wifi size={20} />} tone="green" footnote={`${(stats?.onlineMeters ?? 0).toLocaleString("en-IN")} meters reporting`} />
                 <Metric label="Registered consumers" value={(stats?.registeredConsumers ?? 0).toLocaleString("en-IN")} icon={<Users size={20} />} tone="violet" />
-                <Metric label="Open alerts" value={openAlerts} icon={<Bell size={20} />} tone="amber" footnote="2 require attention" />
+                <Metric label="Open alerts" value={openAlerts} icon={<Bell size={20} />} tone="amber" footnote={`${openAlerts} require attention`} />
             </div>
             <div className="za-dashboard-grid">
                 <ChartCard title="Zone energy consumption" subtitle="Monthly usage compared with previous month (MWh)" height={300}>

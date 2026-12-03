@@ -158,11 +158,14 @@ public static class DevelopmentDataSeeder
             {
                 Id = CreateId($"zone-{index}"),
                 ZoneCode = $"ZN-{index:000}",
+                Code = $"ZN-{index:000}",
                 Name = $"Development Zone {index}",
                 Location = $"District {index}",
+                Region = $"District {index}",
                 Pincode = $"560{index:000}",
                 Description = $"Deterministic development fixture for zone {index}.",
                 AssignedAdminId = CreateId($"zone-admin-{index}"),
+                AdministratorUserId = CreateId($"zone-admin-{index}"),
                 Status = index == ZoneCount ? ZoneStatus.Deactivated : ZoneStatus.Active
             })
             .ToArray();
