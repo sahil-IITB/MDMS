@@ -12,6 +12,8 @@ public sealed class MeterReading
 
     public decimal ConsumptionKwh { get; set; }
 
+    public string Signal { get; set; } = "Good";
+
     public string Notes { get; set; } = string.Empty;
 
     public Meter Meter { get; set; } = null!;

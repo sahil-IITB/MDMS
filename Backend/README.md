@@ -48,3 +48,35 @@ dotnet ef database update \
 In Development, configuring `Auth:DevelopmentUser` with the `End-user` role creates a demo account with a meter, readings, bills, a successful sample payment, and notifications. The seeder only creates this sample once for an account; it does not overwrite existing customer data.
 
 Payment history is read-only in this API. There is deliberately no endpoint that records a successful payment or changes bill status; that requires a real provider and verified payment result before implementation.
+
+## Zone admin API
+
+The authenticated zone-admin API is under `/api/zone` and requires the `Zone Admin` Identity role. It resolves the zone from the signed-in account or its active zone-team membership; clients cannot choose another zone's ID. The React zone screens use this API instead of JSON Server.
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/zone/profile` | Zone profile and service areas |
+| `GET` | `/api/zone/dashboard` | Meter, reading, and billing summary |
+| `GET` | `/api/zone/meters` | Zone meter inventory |
+| `GET` | `/api/zone/meters/{meterId}` | Meter details |
+| `POST` | `/api/zone/meters` | Register a meter in the signed-in zone |
+| `POST` | `/api/zone/meters/{meterId}/sync` | Persist a sync request for the meter |
+| `POST` | `/api/zone/meters/{meterId}/service-requests` | Open a service request for the meter |
+| `GET` | `/api/zone/meter-readings?meterId={id}` | Recent readings, optionally for one meter |
+| `GET` | `/api/zone/team` | Zone team |
+| `POST` | `/api/zone/team` | Create an invited Identity account and email its password-setup link |
+| `PATCH` | `/api/zone/team/{memberId}/status` | Activate or suspend a team member |
+| `GET` | `/api/zone/alerts` | Zone alerts |
+| `PATCH` | `/api/zone/alerts/{alertId}/status` | Acknowledge or resolve an alert |
+| `GET` | `/api/zone/reports/consumption?period=Month` | Week, month, or year consumption comparison |
+| `GET` | `/api/zone/reports/area-usage` | Usage grouped by configured service area |
+| `GET` | `/api/zone/reports/library` | Available report exports |
+| `GET` | `/api/zone/settings/defaults` | Default operational settings |
+| `PUT` | `/api/zone/settings` | Save operational settings |
+| `GET` | `/api/zone/tariff-plans` | Tariff choices for meter registration |
+
+State-changing requests require the existing `X-XSRF-TOKEN` antiforgery header and credentialed cookie. Team invitations use the configured Resend sender and `Auth:PasswordReset:ResetPageUrl`; an invitation is not created if email delivery fails. Suspending a member disables the Identity account. A zone administrator cannot suspend their own account.
+
+The migration `ZoneAdminData` adds zone ownership/settings, alerts, team membership, service areas, and zone fields to the existing `Meters`/`MeterReadings` model. Meters already linked to customer accounts remain linked; zone registrations can also exist without an end-user account until that association is established. Apply the migration using the database-update command above before starting the API.
+
+In Development, configuring `Auth:DevelopmentUser:Role` as `Zone Admin` provisions a Mangalore North demo zone, sample meters/readings/alerts, and a linked admin team record. Production zones and meter telemetry must be provisioned by trusted business workflows. Sync requests are persisted for downstream processing; this API does not communicate with physical meters or ingest device telemetry.

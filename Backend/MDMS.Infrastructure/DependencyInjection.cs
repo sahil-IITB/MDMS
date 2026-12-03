@@ -1,5 +1,6 @@
 using MDMS.Application.Features.EndUser;
 using MDMS.Application.Features.Auth;
+using MDMS.Application.Features.Zones;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
@@ -33,6 +34,7 @@ public static class DependencyInjection
             new CachedEndUserService(
                 serviceProvider.GetRequiredService<EndUserService>(),
                 serviceProvider.GetRequiredService<IMemoryCache>()));
+        services.AddScoped<IZoneAdminService, ZoneAdminService>();
 
         return services;
     }

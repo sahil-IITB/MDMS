@@ -24,6 +24,16 @@ public sealed class ApplicationDbContext(
 
     public DbSet<EndUserNotification> EndUserNotifications => Set<EndUserNotification>();
 
+    public DbSet<Zone> Zones => Set<Zone>();
+
+    public DbSet<ZoneServiceArea> ZoneServiceAreas => Set<ZoneServiceArea>();
+
+    public DbSet<ZoneAlert> ZoneAlerts => Set<ZoneAlert>();
+
+    public DbSet<ZoneMeterOperation> ZoneMeterOperations => Set<ZoneMeterOperation>();
+
+    public DbSet<ZoneTeamMember> ZoneTeamMembers => Set<ZoneTeamMember>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

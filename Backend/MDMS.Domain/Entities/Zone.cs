@@ -1,0 +1,36 @@
+namespace MDMS.Domain.Entities;
+
+public sealed class Zone
+{
+    public Guid Id { get; set; }
+
+    public Guid AdministratorUserId { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public string Code { get; set; } = string.Empty;
+
+    public string Region { get; set; } = string.Empty;
+
+    public string SyncInterval { get; set; } = "15 minutes";
+
+    public int AlertThreshold { get; set; } = 20;
+
+    public bool EmailAlerts { get; set; } = true;
+
+    public bool SmsAlerts { get; set; }
+
+    public bool WeeklyReport { get; set; } = true;
+
+    public string MaintenanceWindow { get; set; } = "02:00–04:00";
+
+    public ICollection<ZoneServiceArea> ServiceAreas { get; set; } = new List<ZoneServiceArea>();
+
+    public ICollection<Meter> Meters { get; set; } = new List<Meter>();
+
+    public ICollection<ZoneAlert> Alerts { get; set; } = new List<ZoneAlert>();
+
+    public ICollection<ZoneMeterOperation> MeterOperations { get; set; } = new List<ZoneMeterOperation>();
+
+    public ICollection<ZoneTeamMember> TeamMembers { get; set; } = new List<ZoneTeamMember>();
+}
