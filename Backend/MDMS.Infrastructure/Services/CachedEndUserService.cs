@@ -102,19 +102,43 @@ public sealed class CachedEndUserService(
         bool unreadOnly,
         int page,
         int pageSize,
-        CancellationToken cancellationToken) =>
-        inner.GetNotificationsAsync(applicationUserId, unreadOnly, page, pageSize, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var version = GetNotificationCacheVersion(applicationUserId);
+        return GetCachedAsync(
+            CacheKey(applicationUserId, $"notifications:{version}:{unreadOnly}:{page}:{pageSize}"),
+            () => inner.GetNotificationsAsync(applicationUserId, unreadOnly, page, pageSize, cancellationToken),
+            cancellationToken);
+    }
 
-    public Task<bool?> MarkNotificationReadAsync(
+    public async Task<bool?> MarkNotificationReadAsync(
         Guid applicationUserId,
         Guid notificationId,
-        CancellationToken cancellationToken) =>
-        inner.MarkNotificationReadAsync(applicationUserId, notificationId, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        InvalidateNotifications(applicationUserId);
+        var result = await inner.MarkNotificationReadAsync(applicationUserId, notificationId, cancellationToken);
+        if (result == true)
+        {
+            InvalidateNotifications(applicationUserId);
+        }
 
-    public Task<int?> MarkAllNotificationsReadAsync(
+        return result;
+    }
+
+    public async Task<int?> MarkAllNotificationsReadAsync(
         Guid applicationUserId,
-        CancellationToken cancellationToken) =>
-        inner.MarkAllNotificationsReadAsync(applicationUserId, cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        InvalidateNotifications(applicationUserId);
+        var result = await inner.MarkAllNotificationsReadAsync(applicationUserId, cancellationToken);
+        if (result > 0)
+        {
+            InvalidateNotifications(applicationUserId);
+        }
+
+        return result;
+    }
 
     private async Task<T?> GetCachedAsync<T>(
         string key,
@@ -139,4 +163,25 @@ public sealed class CachedEndUserService(
 
     private static string CacheKey(Guid applicationUserId, string query) =>
         $"end-user:{applicationUserId:N}:{query}";
+
+    private string GetNotificationCacheVersion(Guid applicationUserId)
+    {
+        var versionKey = CacheKey(applicationUserId, "notifications:version");
+        if (cache.TryGetValue(versionKey, out Guid version))
+        {
+            return version.ToString("N");
+        }
+
+        version = Guid.NewGuid();
+        cache.Set(versionKey, version, CacheDuration);
+        return version.ToString("N");
+    }
+
+    private void InvalidateNotifications(Guid applicationUserId)
+    {
+        cache.Set(
+            CacheKey(applicationUserId, "notifications:version"),
+            Guid.NewGuid(),
+            CacheDuration);
+    }
 }

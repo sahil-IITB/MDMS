@@ -3,24 +3,42 @@ using MDMS.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace MDMS.API.Controllers.EndUser;
 
 [ApiController]
 [Authorize]
 [Route("api/end-user/profile")]
-public sealed class ProfileController(UserManager<ApplicationUser> userManager) : ControllerBase
+public sealed class ProfileController(
+    UserManager<ApplicationUser> userManager,
+    IMemoryCache cache) : ControllerBase
 {
+    private static readonly TimeSpan ProfileCacheDuration = TimeSpan.FromMinutes(5);
+
     [HttpGet]
     public async Task<ActionResult<EndUserProfile>> GetProfile()
     {
-        var user = await userManager.GetUserAsync(User);
-        if (user is null || !user.IsActive)
+        if (!Guid.TryParse(userManager.GetUserId(User), out var userId))
         {
             return Unauthorized();
         }
 
-        return ToProfile(user);
+        var cacheKey = ProfileCacheKey(userId);
+        if (cache.TryGetValue(cacheKey, out EndUserProfile? cachedProfile))
+        {
+            return Ok(cachedProfile);
+        }
+
+        var user = await userManager.GetUserAsync(User);
+        if (user is null || user.Id != userId || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        var profile = ToProfile(user);
+        cache.Set(cacheKey, profile, ProfileCacheDuration);
+        return Ok(profile);
     }
 
     [HttpPut]
@@ -64,9 +82,12 @@ public sealed class ProfileController(UserManager<ApplicationUser> userManager) 
     private async Task<ActionResult<EndUserProfile>> SaveProfileAsync(ApplicationUser user)
     {
         var result = await userManager.UpdateAsync(user);
+        cache.Remove(ProfileCacheKey(user.Id));
         if (result.Succeeded)
         {
-            return ToProfile(user);
+            var profile = ToProfile(user);
+            cache.Set(ProfileCacheKey(user.Id), profile, ProfileCacheDuration);
+            return profile;
         }
 
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)))
@@ -88,4 +109,6 @@ public sealed class ProfileController(UserManager<ApplicationUser> userManager) 
         user.Email ?? string.Empty,
         user.PhoneNumber ?? string.Empty,
         new NotificationPreferences(user.EmailNotificationsEnabled, user.SmsNotificationsEnabled));
+
+    private static string ProfileCacheKey(Guid userId) => $"end-user:profile:{userId:N}";
 }
