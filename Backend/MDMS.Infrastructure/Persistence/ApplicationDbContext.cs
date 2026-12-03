@@ -1,4 +1,5 @@
 using MDMS.Infrastructure.Identity;
+using MDMS.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -9,4 +10,23 @@ public sealed class ApplicationDbContext(
     DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<Zone> Zones => Set<Zone>();
+    public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
+    public DbSet<Meter> Meters => Set<Meter>();
+    public DbSet<MeterReading> MeterReadings => Set<MeterReading>();
+    public DbSet<Bill> Bills => Set<Bill>();
+    public DbSet<BillDay> BillDays => Set<BillDay>();
+    public DbSet<Alert> Alerts => Set<Alert>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<ZoneSettings> ZoneSettings => Set<ZoneSettings>();
+    public DbSet<EnterpriseSettings> EnterpriseSettings => Set<EnterpriseSettings>();
+    public DbSet<UserNotificationPreference> UserNotificationPreferences =>
+        Set<UserNotificationPreference>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+    }
 }

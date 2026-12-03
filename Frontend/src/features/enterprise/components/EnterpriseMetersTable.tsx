@@ -1,11 +1,17 @@
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import { METER_STATUS_OPTIONS } from "../types/enterprise.constants";
 import type { Meter, Zone } from "../types/enterprise.types";
-import { getMeters } from "../services/meterService";
+import {
+    createMeter,
+    getMeters,
+    updateMeter,
+    updateMeterStatus,
+} from "../services/meterService";
 import { getAllZones } from "../services/zoneService";
 import { useAsync } from "../services/useEnterpriseData";
 import { useServerTable } from "../services/useServerTable";
@@ -13,6 +19,7 @@ import { DetailsModal } from "./DetailsModal";
 import { EntityTable } from "./EntityTable";
 import { SelectField } from "./formFields";
 import { formatDate, formatDateTime } from "./format";
+import { MeterFormModal, type MeterFormValues } from "./MeterFormModal";
 
 interface EnterpriseMetersTableProps {
     zoneId?: string;
@@ -39,6 +46,67 @@ export function EnterpriseMetersTable({
     const [pendingStatusChange, setPendingStatusChange] = useState<Meter | null>(
         null,
     );
+    const [statusError, setStatusError] = useState<string | null>(null);
+    const [savingStatusChange, setSavingStatusChange] = useState(false);
+    const [meterForm, setMeterForm] = useState<{ meter: Meter | null } | null>(
+        null,
+    );
+
+    const handleSaveMeter = async (values: MeterFormValues) => {
+        if (meterForm?.meter) {
+            await updateMeter(meterForm.meter.id, {
+                address: values.address.trim(),
+                tariff: values.tariff.trim(),
+            });
+        } else {
+            await createMeter({
+                meterNo: values.meterNo.trim(),
+                ownerId: values.ownerId,
+                zoneId: values.zoneId,
+                address: values.address.trim(),
+                installedOn: values.installedOn,
+                tariff: values.tariff.trim(),
+            });
+        }
+
+        setMeterForm(null);
+        meters.reload();
+    };
+
+    const handleStatusChange = async () => {
+        if (!pendingStatusChange || pendingStatusChange.status === "Pending") {
+            return;
+        }
+
+        const status =
+            pendingStatusChange.status === "Active" ? "Deactivated" : "Active";
+        setSavingStatusChange(true);
+        setStatusError(null);
+        try {
+            await updateMeterStatus(pendingStatusChange.id, status);
+            setPendingStatusChange(null);
+            meters.reload();
+        } catch (error) {
+            setStatusError(
+                isAxiosError<{ detail?: string; title?: string }>(error)
+                    ? error.response?.data?.detail ??
+                          error.response?.data?.title ??
+                          error.message
+                    : error instanceof Error
+                      ? error.message
+                      : "The meter status could not be updated.",
+            );
+        } finally {
+            setSavingStatusChange(false);
+        }
+    };
+
+    const cancelStatusChange = () => {
+        if (!savingStatusChange) {
+            setPendingStatusChange(null);
+            setStatusError(null);
+        }
+    };
 
     const columns: DataTableColumn<Meter>[] = [
         { key: "meterNo", header: "Meter ID", sortable: true },
@@ -68,11 +136,19 @@ export function EnterpriseMetersTable({
 
     const rowActions = (meter: Meter) => [
         { label: "View details", onClick: () => setSelected(meter) },
-        {
-            label: meter.status === "Active" ? "Deactivate" : "Activate",
-            danger: meter.status === "Active",
-            onClick: () => setPendingStatusChange(meter),
-        },
+        { label: "Edit", onClick: () => setMeterForm({ meter }) },
+        ...(meter.status === "Pending"
+            ? []
+            : [
+                  {
+                      label: meter.status === "Active" ? "Deactivate" : "Activate",
+                      danger: meter.status === "Active",
+                      onClick: () => {
+                          setStatusError(null);
+                          setPendingStatusChange(meter);
+                      },
+                  },
+              ]),
     ];
 
     const filters = (
@@ -115,6 +191,16 @@ export function EnterpriseMetersTable({
 
     return (
         <>
+            {showZoneFilter ? (
+                <div className="ent-modal-actions">
+                    <Button
+                        variant="primary"
+                        onClick={() => setMeterForm({ meter: null })}
+                    >
+                        Add meter
+                    </Button>
+                </div>
+            ) : null}
             <EntityTable<Meter>
                 columns={columns}
                 table={table}
@@ -127,6 +213,13 @@ export function EnterpriseMetersTable({
                 searchPlaceholder="Search meters or owners"
                 emptyTitle="No meters found"
             />
+            {meterForm ? (
+                <MeterFormModal
+                    meter={meterForm.meter}
+                    onClose={() => setMeterForm(null)}
+                    onSubmit={handleSaveMeter}
+                />
+            ) : null}
             {selected ? (
                 <DetailsModal
                     title={`Meter ${selected.meterNo}`}
@@ -139,12 +232,18 @@ export function EnterpriseMetersTable({
                             label: "Status",
                             value: <StatusBadge status={selected.status} />,
                         },
-                        { label: "Address", value: selected.address },
+                        {
+                            label: "Address",
+                            value: selected.address ?? "Not provided",
+                        },
                         {
                             label: "Installed on",
                             value: formatDate(selected.installedOn),
                         },
-                        { label: "Tariff category", value: selected.tariff },
+                        {
+                            label: "Tariff category",
+                            value: selected.tariff ?? "Not provided",
+                        },
                         {
                             label: "Last reading",
                             value: formatDateTime(selected.lastReading),
@@ -156,14 +255,20 @@ export function EnterpriseMetersTable({
                 <ConfirmDialog
                     isOpen
                     title={`${pendingStatusChange.status === "Active" ? "Deactivate" : "Activate"} meter ${pendingStatusChange.meterNo}?`}
-                    message="This confirmation is a preview. Changes are not saved in Phase 1."
+                    message={
+                        statusError ??
+                        "This change will update the meter status."
+                    }
                     confirmText={
-                        pendingStatusChange.status === "Active"
+                        savingStatusChange
+                            ? "Saving..."
+                            : pendingStatusChange.status === "Active"
                             ? "Deactivate"
                             : "Activate"
                     }
-                    onConfirm={() => setPendingStatusChange(null)}
-                    onCancel={() => setPendingStatusChange(null)}
+                    confirmDisabled={savingStatusChange}
+                    onConfirm={() => void handleStatusChange()}
+                    onCancel={cancelStatusChange}
                     variant={
                         pendingStatusChange.status === "Active" ? "danger" : "primary"
                     }

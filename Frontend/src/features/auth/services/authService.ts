@@ -26,7 +26,7 @@ const authApi = axios.create({
 
 let csrfToken: string | null = null;
 
-async function getCsrfToken(): Promise<string> {
+export async function getCsrfToken(): Promise<string> {
     const response = await authApi.get<CsrfResponse>("/auth/csrf");
     csrfToken = response.data.requestToken;
     return csrfToken;

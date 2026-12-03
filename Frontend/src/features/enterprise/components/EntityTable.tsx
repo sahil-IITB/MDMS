@@ -11,6 +11,8 @@ export interface EntityRowAction<T> {
     label: string;
     onClick: (row: T) => void;
     danger?: boolean;
+    disabled?: boolean;
+    title?: string;
 }
 
 export interface EntityTableProps<T extends { id: string | number }> {
@@ -97,6 +99,8 @@ export function EntityTable<T extends { id: string | number }>({
                             key={action.label}
                             size="sm"
                             variant={action.danger ? "danger" : "outline"}
+                            disabled={action.disabled}
+                            title={action.title}
                             onClick={() => action.onClick(row)}
                         >
                             {action.label}

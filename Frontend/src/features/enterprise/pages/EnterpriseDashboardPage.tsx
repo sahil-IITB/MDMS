@@ -6,26 +6,17 @@ import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import { StatCard } from "../../../shared/components/StatCard/StatCard";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
-import { getOpenCriticalAlertCount, getRecentCriticalAlerts } from "../services/alertService";
-import { getMeterCount } from "../services/meterService";
-import { getZoneAverages } from "../services/analyticsService";
-import { getZoneCount } from "../services/zoneService";
+import {
+    getEnterpriseDashboard,
+    getZoneAverages,
+} from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
-import type { Alert } from "../types/enterprise.types";
 import { formatNumber } from "../components/format";
 import "./EnterpriseDashboardPage.css";
 
 export default function EnterpriseDashboardPage() {
-    const stats = useAsync(async () => {
-        const [zones, meters, critical] = await Promise.all([
-            getZoneCount(),
-            getMeterCount(),
-            getOpenCriticalAlertCount(),
-        ]);
-        return { zones, meters, critical };
-    }, []);
+    const stats = useAsync(getEnterpriseDashboard, []);
     const averages = useAsync(getZoneAverages, []);
-    const recent = useAsync(() => getRecentCriticalAlerts(5), []);
 
     return (
         <div className="ent-page">
@@ -46,21 +37,25 @@ export default function EnterpriseDashboardPage() {
             <div className="ent-grid-3">
                 <StatCard
                     label="Total zones"
-                    value={stats.data ? formatNumber(stats.data.zones) : "—"}
+                    value={stats.data ? formatNumber(stats.data.totalZones) : "—"}
                     loading={stats.loading && !stats.data}
                     linkLabel="Zones"
                     linkTo="/enterprise/zones"
                 />
                 <StatCard
                     label="Total meters"
-                    value={stats.data ? formatNumber(stats.data.meters) : "—"}
+                    value={stats.data ? formatNumber(stats.data.totalMeters) : "—"}
                     loading={stats.loading && !stats.data}
                     linkLabel="Meters"
                     linkTo="/enterprise/meters"
                 />
                 <StatCard
                     label="Critical alerts"
-                    value={stats.data ? formatNumber(stats.data.critical) : "—"}
+                    value={
+                        stats.data
+                            ? formatNumber(stats.data.openCriticalAlertCount)
+                            : "—"
+                    }
                     hint="Open critical alerts"
                     loading={stats.loading && !stats.data}
                     linkLabel="Alerts"
@@ -86,28 +81,20 @@ export default function EnterpriseDashboardPage() {
 
                 <section className="ent-card">
                     <h3>Recent critical alerts</h3>
-                    {recent.error ? (
-                        <div className="ent-error-box" role="alert">
-                            <span>Could not load recent alerts: {recent.error}</span>
-                            <Button variant="secondary" onClick={recent.reload}>
-                                Retry
-                            </Button>
-                        </div>
-                    ) : null}
-                    {recent.loading && !recent.data ? (
+                    {stats.loading && !stats.data ? (
                         <p className="ent-muted" role="status">
                             Loading recent alerts...
                         </p>
                     ) : null}
-                    {recent.data?.length === 0 ? (
+                    {stats.data?.recentCriticalAlerts.length === 0 ? (
                         <EmptyState
                             title="No critical alerts"
                             description="Everything looks fine."
                         />
                     ) : null}
-                    {recent.data && recent.data.length > 0 ? (
+                    {stats.data?.recentCriticalAlerts.length ? (
                         <ul className="ent-list">
-                            {recent.data.map((alert: Alert) => (
+                            {stats.data.recentCriticalAlerts.map((alert) => (
                                 <li key={alert.id}>
                                     <div>
                                         <strong>{alert.type}</strong>

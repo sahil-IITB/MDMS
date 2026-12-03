@@ -1,23 +1,34 @@
-import { ENDPOINTS } from "../types/enterprise.constants";
+import BackendAPI from "../../../services/backendApi";
 import type {
+    EnterpriseDashboard,
     ReportPeriod,
     UserStatusYear,
     ZoneAverage,
     ZoneComparisonRow,
 } from "../types/enterprise.types";
-import { fetchList } from "./query";
 
 export const getZoneAverages = (): Promise<ZoneAverage[]> =>
-    fetchList<ZoneAverage>(ENDPOINTS.zoneAverages);
+    BackendAPI.get<ZoneAverage[]>("/analytics/zone-averages").then(
+        (response) => response.data,
+    );
+
+export const getEnterpriseDashboard = (): Promise<EnterpriseDashboard> =>
+    BackendAPI.get<EnterpriseDashboard>("/analytics/dashboard").then(
+        (response) => response.data,
+    );
 
 export const getZoneComparison = async (
     period: ReportPeriod,
 ): Promise<ZoneComparisonRow[]> => {
-    const rows = await fetchList<ZoneComparisonRow>(ENDPOINTS.zoneComparison, {
-        period,
-    });
+    const response = await BackendAPI.get<ZoneComparisonRow[]>(
+        "/analytics/zone-comparison",
+        { params: { period } },
+    );
+    const rows = response.data;
     return rows.sort((left, right) => Number(left.id) - Number(right.id));
 };
 
 export const getUserStatusByYear = (): Promise<UserStatusYear[]> =>
-    fetchList<UserStatusYear>(ENDPOINTS.userStatusByYear, { _sort: "year" });
+    BackendAPI.get<UserStatusYear[]>("/analytics/user-status-by-year").then(
+        (response) => response.data,
+    );

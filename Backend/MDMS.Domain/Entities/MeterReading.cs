@@ -1,0 +1,11 @@
+namespace MDMS.Domain.Entities;
+
+public sealed class MeterReading
+{
+    public Guid Id { get; set; }
+    public Guid MeterId { get; set; }
+    public decimal ReadingKwh { get; set; }
+    public decimal ConsumptionKwh { get; set; }
+    public DateTimeOffset RecordedAt { get; set; }
+    public string Notes { get; set; } = string.Empty;
+}

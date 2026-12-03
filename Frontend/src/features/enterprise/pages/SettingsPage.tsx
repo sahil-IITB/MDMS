@@ -4,7 +4,10 @@ import Loader from "../../../shared/components/Loader/Loader";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import { SelectField, TextField, ToggleField } from "../components/formFields";
 import { useAsync } from "../services/useEnterpriseData";
-import { getEnterpriseSettings } from "../services/settingsService";
+import {
+    getEnterpriseSettings,
+    saveEnterpriseSettings,
+} from "../services/settingsService";
 import type { Option } from "../types/enterprise.constants";
 import type { EnterpriseSettings } from "../types/enterprise.types";
 import "./SettingsPage.css";
@@ -16,6 +19,7 @@ const TIME_ZONES: Option[] = [
 ];
 const LANGUAGES: Option[] = [
     { value: "en", label: "English" },
+    { value: "en-IN", label: "English (India)" },
     { value: "hi", label: "Hindi" },
     { value: "kn", label: "Kannada" },
 ];
@@ -77,8 +81,11 @@ function validate(settings: EnterpriseSettings): Record<string, string> {
 
 function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
     const [form, setForm] = useState<EnterpriseSettings>(initial);
+    const [savedSettings, setSavedSettings] = useState(initial);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [passed, setPassed] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState<string | null>(null);
 
     const updateForm = (
         update: (previous: EnterpriseSettings) => EnterpriseSettings,
@@ -87,16 +94,35 @@ function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
         setPassed(false);
     };
 
-    const save = () => {
+    const save = async () => {
         const nextErrors = validate(form);
         setErrors(nextErrors);
-        setPassed(Object.keys(nextErrors).length === 0);
+        setPassed(false);
+        setSaveError(null);
+        if (Object.keys(nextErrors).length > 0) {
+            return;
+        }
+
+        setSaving(true);
+        try {
+            const result = await saveEnterpriseSettings(form);
+            setForm(result);
+            setSavedSettings(result);
+            setPassed(true);
+        } catch (error: unknown) {
+            setSaveError(
+                error instanceof Error ? error.message : "Could not save settings.",
+            );
+        } finally {
+            setSaving(false);
+        }
     };
 
     const reset = () => {
-        setForm(initial);
+        setForm(savedSettings);
         setErrors({});
         setPassed(false);
+        setSaveError(null);
     };
 
     return (
@@ -282,10 +308,14 @@ function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
                 />
             </section>
 
+            {saveError ? (
+                <div className="ent-error-box" role="alert">
+                    Could not save settings: {saveError}
+                </div>
+            ) : null}
             {passed ? (
                 <p className="ent-banner" role="status">
-                    All settings are valid. Saving will be enabled in a later
-                    phase.
+                    Settings saved successfully.
                 </p>
             ) : null}
             <div className="ent-modal-actions">
@@ -296,8 +326,9 @@ function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
                     className="ent-btn ent-btn--primary"
                     type="button"
                     onClick={save}
+                    disabled={saving}
                 >
-                    Save changes
+                    {saving ? "Saving..." : "Save changes"}
                 </button>
             </div>
         </>

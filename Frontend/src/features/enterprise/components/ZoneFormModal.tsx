@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
 import Modal from "../../../shared/components/Modal/Modal";
 import type { EnterpriseUser, Zone } from "../types/enterprise.types";
@@ -9,12 +10,14 @@ interface ZoneFormModalProps {
     zone: Zone | null;
     admins: EnterpriseUser[];
     onClose: () => void;
+    onSubmit: (values: ZoneFormValues) => Promise<void>;
 }
 
 export function ZoneFormModal({
     zone,
     admins,
     onClose,
+    onSubmit,
 }: ZoneFormModalProps) {
     const [values, setValues] = useState<ZoneFormValues>({
         name: zone?.name ?? "",
@@ -24,25 +27,58 @@ export function ZoneFormModal({
         description: zone?.description ?? "",
     });
     const [errors, setErrors] = useState<ZoneErrors>({});
-    const [passed, setPassed] = useState(false);
+    const [saving, setSaving] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const setValue = (key: keyof ZoneFormValues) => (value: string) => {
         setValues((previous) => ({ ...previous, [key]: value }));
-        setPassed(false);
+        setSubmitError(null);
     };
 
-    const submit = () => {
+    const submit = async () => {
         const nextErrors = validateZone(values);
         setErrors(nextErrors);
-        setPassed(Object.keys(nextErrors).length === 0);
+        if (Object.keys(nextErrors).length > 0) {
+            return;
+        }
+
+        setSaving(true);
+        setSubmitError(null);
+        try {
+            await onSubmit(values);
+        } catch (error) {
+            if (isAxiosError<{ detail?: string; title?: string }>(error)) {
+                setSubmitError(
+                    error.response?.data?.detail ??
+                        error.response?.data?.title ??
+                        error.message,
+                );
+            } else {
+                setSubmitError(
+                    error instanceof Error
+                        ? error.message
+                        : "The zone could not be saved.",
+                );
+            }
+        } finally {
+            setSaving(false);
+        }
     };
 
     const adminOptions = [
         { value: "", label: "Select admin" },
-        ...admins.map((admin) => ({
+        ...admins
+            .filter(
+                (admin) =>
+                    admin.status === "Active" &&
+                    (admin.zoneId == null ||
+                        (zone != null &&
+                            String(admin.zoneId) === String(zone.id))),
+            )
+            .map((admin) => ({
             value: String(admin.id),
             label: admin.name,
-        })),
+            })),
     ];
 
     return (
@@ -90,17 +126,21 @@ export function ZoneFormModal({
                     full
                 />
             </div>
-            {passed ? (
-                <p className="ent-banner" role="status">
-                    All fields are valid. Saving will be enabled in a later phase.
+            {submitError ? (
+                <p className="ent-error-box" role="alert">
+                    {submitError}
                 </p>
             ) : null}
             <div className="ent-modal-actions">
-                <Button variant="secondary" onClick={onClose}>
-                    {passed ? "Close" : "Cancel"}
+                <Button variant="secondary" onClick={onClose} disabled={saving}>
+                    Cancel
                 </Button>
-                <Button variant="primary" onClick={submit}>
-                    {zone ? "Save changes" : "Create zone"}
+                <Button variant="primary" onClick={() => void submit()} disabled={saving}>
+                    {saving
+                        ? "Saving..."
+                        : zone
+                          ? "Save changes"
+                          : "Create zone"}
                 </Button>
             </div>
         </Modal>

@@ -1,0 +1,89 @@
+# Backend development database
+
+The Backend uses PostgreSQL through EF Core and Npgsql. The React application must call the Backend API; it must never connect to PostgreSQL directly.
+
+## Configure the shared Neon development database
+
+1. Request access to the team's Neon project and use its shared development branch/database (or an isolated development branch when requested).
+2. Copy the connection string from the authorized Neon project. Store it in local .NET User Secrets for the API project; do not put it in `appsettings*.json`, source control, frontend environment variables, or chat messages:
+
+   ```powershell
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<NEON_CONNECTION_STRING>" --project Backend\MDMS.API
+   ```
+
+3. Keep each developer's credentials private. Do not use production credentials or real customer data for development.
+
+## Apply migrations
+
+Coordinate schema changes with the team. Review and commit EF Core migration files with the code change, and make sure only one person applies a migration to the shared branch at a time:
+
+The existing Neon development database contains End-user tables and migration-history entries that are not all represented in this checkout. `EnterpriseDataModel` is designed for that existing schema and must not be applied to a clean database or any target until its metadata has been checked and the generated SQL explicitly reviewed. Do not run the update or seed commands until the team has approved the database change.
+
+```powershell
+dotnet ef database update --project Backend\MDMS.Infrastructure --startup-project Backend\MDMS.API
+```
+
+The seed command below applies pending migrations automatically, so it has the same preflight and approval requirements as the update command.
+
+## Seed development data
+
+Only run this against the authorized development database. The command requires the API environment to be `Development`, applies pending migrations, and inserts deterministic fixture data. It does not delete or overwrite existing rows. It creates passwordless demo users with reserved `.invalid` email addresses; no development passwords are seeded.
+
+```powershell
+dotnet run --project Backend\MDMS.API -- --seed-development-data
+```
+
+The seed is repeatable. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
+
+## Run the API
+
+```powershell
+dotnet run --project Backend\MDMS.API
+```
+
+The API reads `ConnectionStrings:DefaultConnection` from User Secrets or the `ConnectionStrings__DefaultConnection` environment variable. The repository contains no Neon credentials.
+
+## Enterprise zones API
+
+The Enterprise zone list and detail APIs are available at:
+
+```text
+GET /api/zones?page=1&pageSize=25&search=zone&status=Active&sortBy=ZoneCode&sortOrder=asc
+GET /api/zones/{zone-guid}
+POST /api/zones
+PUT /api/zones/{zone-guid}
+PATCH /api/zones/{zone-guid}/status
+GET /api/zones/{zone-guid}/summary
+GET /api/zones/{zone-guid}/meters?page=1&pageSize=25&status=Active&sortBy=MeterNo&sortOrder=asc
+GET /api/zones/{zone-guid}/users?page=1&pageSize=25&status=Active&sortBy=UserCode&sortOrder=asc
+GET /api/meters?page=1&pageSize=25&zoneId={zone-guid}&status=Active&sortBy=MeterNo&sortOrder=asc
+POST /api/meters
+PUT /api/meters/{meter-guid}
+PATCH /api/meters/{meter-guid}/status
+GET /api/users?page=1&pageSize=25&zoneId={zone-guid}&category=Admins&status=Active&sortBy=UserCode&sortOrder=asc
+PATCH /api/users/{user-guid}/status
+PATCH /api/users/{user-guid}/role
+GET /api/analytics/dashboard
+GET /api/analytics/zone-averages
+GET /api/analytics/zone-comparison?period=Month
+GET /api/analytics/user-status-by-year
+GET /api/alerts?page=1&pageSize=25&zoneId={zone-guid}&severity=Critical&status=Open&sortBy=CreatedAt&sortOrder=desc
+PATCH /api/alerts/{alert-guid}/status
+GET /api/audit-logs?page=1&pageSize=25&user=Zone%20Admin&status=Success&from=2025-12-01T00:00:00Z&to=2025-12-31T23:59:59Z&sortBy=Timestamp&sortOrder=desc
+GET /api/settings
+PUT /api/settings
+```
+
+Zone creation, edits, and status changes; meter creation/edits/status changes; user status and role changes; alert acknowledgement/resolution; and Settings updates require an authenticated `Enterprise Admin` session and the antiforgery request token from `GET /api/auth/csrf`. User role changes accept `Consumer` and `Zone Admin` only; Enterprise Admin accounts and users with other or multiple roles are protected. A Consumer who owns meters cannot be promoted, and a Zone Admin must be unassigned from their zone before becoming a Consumer. Successful role changes are recorded in the audit log. Zone writes validate that the selected user is an active, unassigned `Zone Admin`; status changes are recorded in the audit log. Meter creation requires a unique meter ID, an active zone, and an active Consumer assigned to that zone. Meter edits are limited to address and tariff; owner, zone, installation date, and readings are immutable through this workflow. New meters start Active. Meter status writes support `Active` and `Deactivated`; `Pending` meters cannot be activated or deactivated through this action. Alerts can transition from Open to Acknowledged or Resolved, and from Acknowledged to Resolved. Resolved alerts cannot be reopened through this endpoint; invalid transitions return 409.
+
+List responses use `{ "items": [...], "total": 4 }`. Page size is bounded to 100. The global meter and user endpoints accept an optional `zoneId`; the user endpoint accepts `category=All`, `Admins`, or `Consumers`. Zone list sorting supports `ZoneCode`, `Name`, `AdminName`, `TotalMeters`, and `Status`; meter sorting supports `MeterNo`, `OwnerName`, `Status`, and `LastReading`; user sorting supports `UserCode`, `Name`, `Email`, `Role`, `ZoneName`, `Status`, and `CreatedOn`. Invalid query values return a validation response, and an unknown zone returns 404.
+
+Analytics uses persisted consumption in `BillDays`; zone comparisons accept `Week`, `Month`, or `Year` and are anchored to the latest available consumption date. Zones without recorded consumption return zero values. User status history is grouped by account creation year using each account's current active status.
+
+The alerts endpoint supports zone, severity, status, search, pagination, and allow-listed sorting. Use `status=Unresolved` to include open and acknowledged alerts while excluding resolved alerts.
+
+The audit-log endpoint supports user, status, date-range, search, pagination, and allow-listed sorting. It returns the audit log's saved actor display name, so historical entries remain readable if the user account is later removed.
+
+Settings updates validate retention ranges and supported localisation values. `PUT /api/settings` requires an authenticated `Enterprise Admin` session and the antiforgery request token from `GET /api/auth/csrf`.
+
+To exercise this locally, configure an `Enterprise Admin` development identity in API User Secrets (`Auth:DevelopmentUser:Email`, `Password`, `DisplayName`, and `Role`). Keep those values private and set `Role` to `Enterprise Admin`; never commit credentials.
