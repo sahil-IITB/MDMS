@@ -27,13 +27,13 @@ The seed command below applies pending migrations automatically, so it has the s
 
 ## Seed development data
 
-Only run this against the authorized development database. The command requires the API environment to be `Development`, applies pending migrations, and inserts deterministic fixture data. It does not delete or overwrite existing rows. It creates passwordless demo users with reserved `.invalid` email addresses; no development passwords are seeded.
+Only run this against the authorized development database. The command requires the API environment to be `Development`, applies pending migrations, and inserts deterministic fixture data. It does not delete or overwrite existing rows. It creates 2 enterprise admins, 3 zone admins, and 6 end users with reserved `.invalid` email addresses, plus linked zone service areas, team members, alerts, meter readings, bills, payments, and end-user notifications. Each run generates new passwords for these fixture accounts and writes them to a CSV outside the repository; protect that file and do not commit it.
 
 ```powershell
-dotnet run --project Backend\MDMS.API -- --seed-development-data
+dotnet run --project Backend\MDMS.API -- --seed-development-data --credentials-csv <absolute-path-outside-repository>
 ```
 
-The seed is repeatable. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
+The data seed is repeatable. Re-running it rotates passwords for the deterministic fixture accounts, so use the CSV from the latest run. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
 
 ## Run the API
 

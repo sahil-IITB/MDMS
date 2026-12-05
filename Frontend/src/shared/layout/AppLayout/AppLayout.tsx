@@ -13,7 +13,7 @@ import { useTheme } from "../../context/useTheme";
  *
  * Features:
  * - Persistent sidebar navigation.
- * - Header with theme toggle and temporary role switcher.
+ * - Header with theme toggle and current application role.
  * - Outlet for rendering the active child route.
  *
  * Usage:

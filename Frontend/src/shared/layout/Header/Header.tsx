@@ -12,14 +12,12 @@ import './Header.css'
  * Features:
  * - Displays the current page title based on the route.
  * - Provides a light/dark theme toggle.
- * - Provides a temporary role switcher for development.
  * - Displays the current user information.
  *
  * Props:
  * - theme: Current application theme.
  * - onToggleTheme: Callback to switch between light and dark themes.
- * - role: Currently selected development role.
- * - onRoleChange: Callback when the development role changes.
+ * - role: Role associated with the current application area.
  *
  * Usage:
  * Render inside AppLayout above the main page content.
@@ -106,24 +104,6 @@ function Header({
 
             {/* Header Actions */}
             <div className="header__actions">
-                {/* Temporary Role Switcher */}
-                <div className="header__role">
-                    <label htmlFor="header-role">Role</label>
-
-                    <select
-                        id="header-role"
-                        value={role}
-                        onChange={(event) => {
-                            const nextRole = event.target.value;
-                            navigate(nextRole === "Zone Admin" ? "/zone/dashboard" : nextRole === "Enterprise Admin" ? "/enterprise/dashboard" : "/dashboard");
-                        }}
-                    >
-                        <option value="Consumer">Consumer</option>
-                        <option value="Zone Admin">Zone Admin</option>
-                        <option value="Enterprise Admin">Enterprise Admin</option>
-                    </select>
-                </div>
-
                 {/* Theme Toggle */}
                 <Button
                     variant="outline"

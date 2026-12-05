@@ -86,18 +86,36 @@ public sealed class AlertQueryService(ApplicationDbContext db) : IAlertQueryServ
             return new PagedResultDto<AlertDto>(items, total);
         }
 
-        var ordered = ApplySort(alerts, query.SortBy, query.SortDescending);
-        var page = await ordered
+        var ordered = ApplySort(filteredAlerts, query.SortBy, query.SortDescending);
+        var pagedAlerts = ordered
             .ThenBy(alert => alert.Id)
             .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
+            .Take(query.PageSize);
+        var page = await (
+            from alert in pagedAlerts
+            join zone in db.Zones.AsNoTracking()
+                on alert.ZoneId equals zone.Id
+            select new AlertDto(
+                alert.Id,
+                alert.AlertCode,
+                alert.ZoneId,
+                zone.Name,
+                alert.MeterId,
+                db.Meters.Where(meter => meter.Id == alert.MeterId)
+                    .Select(meter => meter.MeterNumber)
+                    .FirstOrDefault() ?? string.Empty,
+                alert.Type,
+                alert.Message,
+                alert.Severity.ToString(),
+                alert.Status.ToString(),
+                alert.CreatedAt))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<AlertDto>(page, total);
     }
 
-    private static IOrderedQueryable<AlertDto> ApplySort(
-        IQueryable<AlertDto> alerts,
+    private IOrderedQueryable<Alert> ApplySort(
+        IQueryable<Alert> alerts,
         AlertSortField sortBy,
         bool descending)
     {
@@ -109,10 +127,22 @@ public sealed class AlertQueryService(ApplicationDbContext db) : IAlertQueryServ
             (AlertSortField.Severity, true) => alerts.OrderByDescending(alert => alert.Severity),
             (AlertSortField.Type, false) => alerts.OrderBy(alert => alert.Type),
             (AlertSortField.Type, true) => alerts.OrderByDescending(alert => alert.Type),
-            (AlertSortField.MeterNo, false) => alerts.OrderBy(alert => alert.MeterNo),
-            (AlertSortField.MeterNo, true) => alerts.OrderByDescending(alert => alert.MeterNo),
-            (AlertSortField.ZoneName, false) => alerts.OrderBy(alert => alert.ZoneName),
-            (AlertSortField.ZoneName, true) => alerts.OrderByDescending(alert => alert.ZoneName),
+            (AlertSortField.MeterNo, false) => alerts.OrderBy(alert =>
+                db.Meters.Where(meter => meter.Id == alert.MeterId)
+                    .Select(meter => meter.MeterNumber)
+                    .FirstOrDefault() ?? string.Empty),
+            (AlertSortField.MeterNo, true) => alerts.OrderByDescending(alert =>
+                db.Meters.Where(meter => meter.Id == alert.MeterId)
+                    .Select(meter => meter.MeterNumber)
+                    .FirstOrDefault() ?? string.Empty),
+            (AlertSortField.ZoneName, false) => alerts.OrderBy(alert =>
+                db.Zones.Where(zone => zone.Id == alert.ZoneId)
+                    .Select(zone => zone.Name)
+                    .FirstOrDefault()),
+            (AlertSortField.ZoneName, true) => alerts.OrderByDescending(alert =>
+                db.Zones.Where(zone => zone.Id == alert.ZoneId)
+                    .Select(zone => zone.Name)
+                    .FirstOrDefault()),
             (AlertSortField.Status, false) => alerts.OrderBy(alert => alert.Status),
             (AlertSortField.Status, true) => alerts.OrderByDescending(alert => alert.Status),
             (AlertSortField.CreatedAt, false) => alerts.OrderBy(alert => alert.CreatedAt),

@@ -9,98 +9,142 @@ namespace MDMS.Infrastructure.Persistence.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "Zones",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ZoneCode = table.Column<string>(
-                        type: "character varying(32)",
-                        maxLength: 32,
-                        nullable: false),
-                    Name = table.Column<string>(
-                        type: "character varying(120)",
-                        maxLength: 120,
-                        nullable: false),
-                    Location = table.Column<string>(
-                        type: "character varying(160)",
-                        maxLength: 160,
-                        nullable: true),
-                    Pincode = table.Column<string>(
-                        type: "character varying(16)",
-                        maxLength: 16,
-                        nullable: true),
-                    Description = table.Column<string>(
-                        type: "character varying(500)",
-                        maxLength: 500,
-                        nullable: true),
-                    AssignedAdminId = table.Column<Guid>(
-                        type: "uuid",
-                        nullable: true),
-                    Status = table.Column<string>(
-                        type: "character varying(20)",
-                        maxLength: 20,
-                        nullable: false),
-                    CreatedAt = table.Column<DateTimeOffset>(
-                        type: "timestamp with time zone",
-                        nullable: false,
-                        defaultValueSql: "CURRENT_TIMESTAMP")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Zones", zone => zone.Id);
-                    table.ForeignKey(
-                        name: "FK_Zones_AspNetUsers_AssignedAdminId",
-                        column: zone => zone.AssignedAdminId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
+            migrationBuilder.Sql(
+                """
+                CREATE TABLE IF NOT EXISTS "Zones" (
+                    "Id" uuid NOT NULL,
+                    "ZoneCode" character varying(32) NOT NULL,
+                    "Name" character varying(120) NOT NULL,
+                    "Location" character varying(160),
+                    "Pincode" character varying(16),
+                    "Description" character varying(500),
+                    "AssignedAdminId" uuid,
+                    "Status" character varying(20) NOT NULL,
+                    "CreatedAt" timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    CONSTRAINT "PK_Zones" PRIMARY KEY ("Id")
+                );
 
-            migrationBuilder.AddColumn<DateTimeOffset>(
-                name: "CreatedAt",
-                table: "AspNetUsers",
-                type: "timestamp with time zone",
-                nullable: true);
+                ALTER TABLE "Zones"
+                    ADD COLUMN IF NOT EXISTS "ZoneCode" character varying(32),
+                    ADD COLUMN IF NOT EXISTS "Location" character varying(160),
+                    ADD COLUMN IF NOT EXISTS "Pincode" character varying(16),
+                    ADD COLUMN IF NOT EXISTS "Description" character varying(500),
+                    ADD COLUMN IF NOT EXISTS "AssignedAdminId" uuid,
+                    ADD COLUMN IF NOT EXISTS "Status" character varying(20),
+                    ADD COLUMN IF NOT EXISTS "CreatedAt" timestamp with time zone;
 
-            migrationBuilder.AddColumn<Guid>(
-                name: "ZoneId",
-                table: "AspNetUsers",
-                type: "uuid",
-                nullable: true);
+                UPDATE "Zones" AS zone
+                SET "ZoneCode" = COALESCE(
+                        NULLIF(zone."ZoneCode", ''),
+                        CASE
+                            WHEN length(COALESCE(to_jsonb(zone)->>'Code', '')) BETWEEN 1 AND 32
+                                THEN to_jsonb(zone)->>'Code'
+                            ELSE 'LEGACY-' || substring(
+                                replace(zone."Id"::text, '-', '') FROM 1 FOR 25)
+                        END),
+                    "Location" = COALESCE(
+                        zone."Location",
+                        NULLIF(to_jsonb(zone)->>'Region', '')),
+                    "AssignedAdminId" = COALESCE(
+                        zone."AssignedAdminId",
+                        NULLIF(to_jsonb(zone)->>'AdministratorUserId', '')::uuid),
+                    "Status" = COALESCE(NULLIF(zone."Status", ''), 'Active'),
+                    "CreatedAt" = COALESCE(zone."CreatedAt", CURRENT_TIMESTAMP)
+                WHERE zone."ZoneCode" IS NULL
+                   OR zone."ZoneCode" = ''
+                   OR zone."Status" IS NULL
+                   OR zone."Status" = ''
+                   OR zone."CreatedAt" IS NULL
+                   OR (zone."Location" IS NULL AND to_jsonb(zone)->>'Region' IS NOT NULL)
+                   OR (zone."AssignedAdminId" IS NULL
+                       AND to_jsonb(zone)->>'AdministratorUserId' IS NOT NULL);
 
-            migrationBuilder.AddColumn<Guid>(
-                name: "ZoneId",
-                table: "CustomerAccounts",
-                type: "uuid",
-                nullable: true);
+                ALTER TABLE "Zones"
+                    ALTER COLUMN "ZoneCode" SET NOT NULL,
+                    ALTER COLUMN "Status" SET NOT NULL,
+                    ALTER COLUMN "CreatedAt" SET DEFAULT CURRENT_TIMESTAMP,
+                    ALTER COLUMN "CreatedAt" SET NOT NULL;
+                """);
 
-            migrationBuilder.AddColumn<string>(
-                name: "Address",
-                table: "Meters",
-                type: "character varying(250)",
-                maxLength: 250,
-                nullable: true);
+            migrationBuilder.Sql(
+                """
+                ALTER TABLE "AspNetUsers"
+                    ADD COLUMN IF NOT EXISTS "CreatedAt" timestamp with time zone,
+                    ADD COLUMN IF NOT EXISTS "ZoneId" uuid;
 
-            migrationBuilder.AddColumn<DateOnly>(
-                name: "InstalledOn",
-                table: "Meters",
-                type: "date",
-                nullable: true);
+                ALTER TABLE "CustomerAccounts"
+                    ADD COLUMN IF NOT EXISTS "ZoneId" uuid;
 
-            migrationBuilder.AddColumn<string>(
-                name: "Status",
-                table: "Meters",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: true);
+                ALTER TABLE "Meters"
+                    ADD COLUMN IF NOT EXISTS "Address" character varying(250),
+                    ADD COLUMN IF NOT EXISTS "InstalledOn" date,
+                    ADD COLUMN IF NOT EXISTS "Status" character varying(20),
+                    ADD COLUMN IF NOT EXISTS "Tariff" character varying(60);
 
-            migrationBuilder.AddColumn<string>(
-                name: "Tariff",
-                table: "Meters",
-                type: "character varying(60)",
-                maxLength: 60,
-                nullable: true);
+                UPDATE "Meters"
+                SET "Status" = CASE
+                    WHEN "IsActive" THEN 'Active'
+                    ELSE 'Deactivated'
+                END
+                WHERE "Status" IS NULL;
+
+                ALTER TABLE "Meters"
+                    ALTER COLUMN "Status" TYPE character varying(20)
+                        USING "Status"::character varying(20),
+                    ALTER COLUMN "Status" SET NOT NULL;
+
+                WITH meter_zones AS (
+                    SELECT "CustomerAccountId",
+                           (array_agg(DISTINCT "ZoneId"))[1] AS "ZoneId"
+                    FROM "Meters"
+                    WHERE "CustomerAccountId" IS NOT NULL
+                      AND "ZoneId" IS NOT NULL
+                    GROUP BY "CustomerAccountId"
+                    HAVING count(DISTINCT "ZoneId") = 1
+                )
+                UPDATE "CustomerAccounts" AS account
+                SET "ZoneId" = meter_zones."ZoneId"
+                FROM meter_zones
+                WHERE account."Id" = meter_zones."CustomerAccountId"
+                  AND account."ZoneId" IS NULL;
+
+                UPDATE "CustomerAccounts" AS account
+                SET "ZoneId" = (
+                    SELECT zone."Id"
+                    FROM "Zones" AS zone
+                    WHERE lower(btrim(account."ZoneName")) IN (
+                        lower(btrim(zone."Name")),
+                        lower(btrim(zone."ZoneCode")),
+                        lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
+                        lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
+                        lower(btrim(COALESCE(zone."Location", ''))))
+                    ORDER BY zone."Id"
+                    LIMIT 1)
+                WHERE account."ZoneId" IS NULL
+                  AND (
+                    SELECT count(*)
+                    FROM "Zones" AS zone
+                    WHERE lower(btrim(account."ZoneName")) IN (
+                        lower(btrim(zone."Name")),
+                        lower(btrim(zone."ZoneCode")),
+                        lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
+                        lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
+                        lower(btrim(COALESCE(zone."Location", ''))))
+                  ) = 1;
+
+                UPDATE "AspNetUsers" AS app_user
+                SET "ZoneId" = zone."Id"
+                FROM "Zones" AS zone
+                WHERE app_user."ZoneId" IS NULL
+                  AND zone."AssignedAdminId" = app_user."Id";
+
+                UPDATE "AspNetUsers" AS app_user
+                SET "ZoneId" = account."ZoneId"
+                FROM "CustomerAccounts" AS account
+                WHERE app_user."ZoneId" IS NULL
+                  AND account."ApplicationUserId" = app_user."Id"
+                  AND account."ZoneId" IS NOT NULL;
+                """);
 
             migrationBuilder.Sql(
                 """
@@ -356,10 +400,11 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_AspNetUsers_ZoneId",
-                table: "AspNetUsers",
-                column: "ZoneId");
+            migrationBuilder.Sql(
+                """
+                CREATE INDEX IF NOT EXISTS "IX_AspNetUsers_ZoneId"
+                    ON "AspNetUsers" ("ZoneId");
+                """);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Alerts_AlertCode",
@@ -393,10 +438,11 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 table: "AuditLogs",
                 columns: new[] { "UserId", "Status", "Timestamp" });
 
-            migrationBuilder.CreateIndex(
-                name: "IX_CustomerAccounts_ZoneId",
-                table: "CustomerAccounts",
-                column: "ZoneId");
+            migrationBuilder.Sql(
+                """
+                CREATE INDEX IF NOT EXISTS "IX_CustomerAccounts_ZoneId"
+                    ON "CustomerAccounts" ("ZoneId");
+                """);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Notifications_UserId_IsRead_CreatedAt",
@@ -414,20 +460,51 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 column: "ZoneCode",
                 unique: true);
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_AspNetUsers_Zones_ZoneId",
-                table: "AspNetUsers",
-                column: "ZoneId",
-                principalTable: "Zones",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
-            migrationBuilder.AddForeignKey(
-                name: "FK_CustomerAccounts_Zones_ZoneId",
-                table: "CustomerAccounts",
-                column: "ZoneId",
-                principalTable: "Zones",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+            migrationBuilder.Sql(
+                """
+                DO $migration$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'FK_Zones_AspNetUsers_AssignedAdminId'
+                          AND conrelid = '"Zones"'::regclass
+                    ) THEN
+                        ALTER TABLE "Zones"
+                            ADD CONSTRAINT "FK_Zones_AspNetUsers_AssignedAdminId"
+                            FOREIGN KEY ("AssignedAdminId")
+                            REFERENCES "AspNetUsers" ("Id")
+                            ON DELETE RESTRICT;
+                    END IF;
+
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'FK_AspNetUsers_Zones_ZoneId'
+                          AND conrelid = '"AspNetUsers"'::regclass
+                    ) THEN
+                        ALTER TABLE "AspNetUsers"
+                            ADD CONSTRAINT "FK_AspNetUsers_Zones_ZoneId"
+                            FOREIGN KEY ("ZoneId")
+                            REFERENCES "Zones" ("Id")
+                            ON DELETE RESTRICT;
+                    END IF;
+
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'FK_CustomerAccounts_Zones_ZoneId'
+                          AND conrelid = '"CustomerAccounts"'::regclass
+                    ) THEN
+                        ALTER TABLE "CustomerAccounts"
+                            ADD CONSTRAINT "FK_CustomerAccounts_Zones_ZoneId"
+                            FOREIGN KEY ("ZoneId")
+                            REFERENCES "Zones" ("Id")
+                            ON DELETE RESTRICT;
+                    END IF;
+                END
+                $migration$;
+                """);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
