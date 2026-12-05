@@ -1,3 +1,4 @@
+using MDMS.API.Caching;
 using MDMS.API.Development;
 using MDMS.Application.Features.Auth;
 using MDMS.Infrastructure;
@@ -5,13 +6,20 @@ using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.API.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 using Resend;
 
 var builder = WebApplication.CreateBuilder(args);
+var isDevelopmentSeedCommand =
+    args.Contains("--seed-development-data", StringComparer.OrdinalIgnoreCase);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddOutputCache(options =>
+    options.AddBasePolicy(
+        policy => policy.AddPolicy<ApiOutputCachePolicy>(),
+        excludeDefaultPolicy: true));
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
     options.TokenLifespan = TimeSpan.FromHours(1));
@@ -76,7 +84,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
-if (args.Contains("--seed-development-data", StringComparer.OrdinalIgnoreCase))
+if (isDevelopmentSeedCommand)
 {
     if (!app.Environment.IsDevelopment())
     {
@@ -120,9 +128,12 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseRouting();
 app.UseCors("ReactFrontend");
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseOutputCache();
+app.UseMiddleware<ApiOutputCacheInvalidationMiddleware>();
 
 app.MapControllers();
 

@@ -122,7 +122,7 @@ The authenticated end-user API is under `/api/end-user` and requires the `End-us
 | `PUT` | `/api/end-user/notifications/{notificationId}/read` | Mark one owned notification as read |
 | `POST` | `/api/end-user/notifications/read-all` | Mark all current-account notifications as read |
 
-Dashboard, consumption, meter reading, bill, payment-history, notification, and profile responses are cached in API memory for five minutes. Cache keys include the signed-in user and query parameters; profile and notification caches are refreshed when their update endpoints succeed. This cache is local to each API instance and clears on restart.
+All successful API `GET` responses outside `/api/auth` are cached in process memory for 15 minutes. Cache entries vary by the full query string and, for authenticated requests, the signed-in Identity user ID and roles; anonymous responses use a separate cache partition. Authentication, current-user, and antiforgery endpoints are excluded. Successful API mutations evict the API cache tag for that process. This cache is not shared between API instances and is cleared when an instance restarts; Redis is not required.
 
 The profile routes remain under `/api/end-user/profile`. End-user data is linked through one active `CustomerAccount` per Identity account; each account stores its IANA time-zone ID (default `Asia/Kolkata`) so date filters and consumption buckets follow the customer’s local day. Apply migrations before starting the API:
 

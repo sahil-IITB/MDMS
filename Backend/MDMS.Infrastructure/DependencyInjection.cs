@@ -19,7 +19,6 @@ using MDMS.Infrastructure.Features.Zones;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
-using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -42,7 +41,6 @@ public static class DependencyInjection
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(NormalizeConnectionString(connectionString)));
 
-        services.AddMemoryCache();
         services.AddScoped<IAuthService, IdentityAuthService>();
         services.AddScoped<IZoneQueryService, ZoneQueryService>();
         services.AddScoped<IZoneCommandService, ZoneCommandService>();
@@ -58,9 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IEnterpriseStatusCommandService, EnterpriseStatusCommandService>();
         services.AddScoped<EndUserService>();
         services.AddScoped<IEndUserService>(serviceProvider =>
-            new CachedEndUserService(
-                serviceProvider.GetRequiredService<EndUserService>(),
-                serviceProvider.GetRequiredService<IMemoryCache>()));
+            serviceProvider.GetRequiredService<EndUserService>());
         services.AddScoped<IZoneAdminService, ZoneAdminService>();
 
         return services;
