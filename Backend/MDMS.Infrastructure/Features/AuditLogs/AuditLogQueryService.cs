@@ -75,11 +75,19 @@ public sealed class AuditLogQueryService(ApplicationDbContext db) : IAuditLogQue
         }
 
         var total = await filteredLogs.CountAsync(cancellationToken);
-        var ordered = ApplySort(logs, query.SortBy, query.SortDescending);
+        var ordered = ApplySort(filteredLogs, query.SortBy, query.SortDescending);
         var page = await ordered
             .ThenBy(log => log.Id)
             .Skip((query.Page - 1) * query.PageSize)
             .Take(query.PageSize)
+            .Select(log => new AuditLogDto(
+                log.Id,
+                log.LogCode,
+                log.Timestamp,
+                log.UserDisplayName,
+                log.Action,
+                log.Resource,
+                log.Status.ToString()))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<AuditLogDto>(page, total);
@@ -108,8 +116,8 @@ public sealed class AuditLogQueryService(ApplicationDbContext db) : IAuditLogQue
         };
     }
 
-    private static IOrderedQueryable<AuditLogDto> ApplySort(
-        IQueryable<AuditLogDto> logs,
+    private static IOrderedQueryable<AuditLog> ApplySort(
+        IQueryable<AuditLog> logs,
         AuditLogSortField sortBy,
         bool descending)
     {
@@ -119,8 +127,8 @@ public sealed class AuditLogQueryService(ApplicationDbContext db) : IAuditLogQue
             (AuditLogSortField.LogCode, true) => logs.OrderByDescending(log => log.LogCode),
             (AuditLogSortField.Timestamp, false) => logs.OrderBy(log => log.Timestamp),
             (AuditLogSortField.Timestamp, true) => logs.OrderByDescending(log => log.Timestamp),
-            (AuditLogSortField.User, false) => logs.OrderBy(log => log.User),
-            (AuditLogSortField.User, true) => logs.OrderByDescending(log => log.User),
+            (AuditLogSortField.User, false) => logs.OrderBy(log => log.UserDisplayName),
+            (AuditLogSortField.User, true) => logs.OrderByDescending(log => log.UserDisplayName),
             (AuditLogSortField.Action, false) => logs.OrderBy(log => log.Action),
             (AuditLogSortField.Action, true) => logs.OrderByDescending(log => log.Action),
             (AuditLogSortField.Resource, false) => logs.OrderBy(log => log.Resource),

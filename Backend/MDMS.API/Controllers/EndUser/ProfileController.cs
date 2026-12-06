@@ -3,7 +3,6 @@ using MDMS.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace MDMS.API.Controllers.EndUser;
 
@@ -11,23 +10,14 @@ namespace MDMS.API.Controllers.EndUser;
 [Authorize]
 [Route("api/end-user/profile")]
 public sealed class ProfileController(
-    UserManager<ApplicationUser> userManager,
-    IMemoryCache cache) : ControllerBase
+    UserManager<ApplicationUser> userManager) : ControllerBase
 {
-    private static readonly TimeSpan ProfileCacheDuration = TimeSpan.FromMinutes(5);
-
     [HttpGet]
     public async Task<ActionResult<EndUserProfile>> GetProfile()
     {
         if (!Guid.TryParse(userManager.GetUserId(User), out var userId))
         {
             return Unauthorized();
-        }
-
-        var cacheKey = ProfileCacheKey(userId);
-        if (cache.TryGetValue(cacheKey, out EndUserProfile? cachedProfile))
-        {
-            return Ok(cachedProfile);
         }
 
         var user = await userManager.GetUserAsync(User);
@@ -37,7 +27,6 @@ public sealed class ProfileController(
         }
 
         var profile = ToProfile(user);
-        cache.Set(cacheKey, profile, ProfileCacheDuration);
         return Ok(profile);
     }
 
@@ -82,12 +71,9 @@ public sealed class ProfileController(
     private async Task<ActionResult<EndUserProfile>> SaveProfileAsync(ApplicationUser user)
     {
         var result = await userManager.UpdateAsync(user);
-        cache.Remove(ProfileCacheKey(user.Id));
         if (result.Succeeded)
         {
-            var profile = ToProfile(user);
-            cache.Set(ProfileCacheKey(user.Id), profile, ProfileCacheDuration);
-            return profile;
+            return ToProfile(user);
         }
 
         if (result.Errors.Any(error => error.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure)))
@@ -109,6 +95,4 @@ public sealed class ProfileController(
         user.Email ?? string.Empty,
         user.PhoneNumber ?? string.Empty,
         new NotificationPreferences(user.EmailNotificationsEnabled, user.SmsNotificationsEnabled));
-
-    private static string ProfileCacheKey(Guid userId) => $"end-user:profile:{userId:N}";
 }

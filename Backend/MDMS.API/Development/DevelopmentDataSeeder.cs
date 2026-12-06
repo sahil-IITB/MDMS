@@ -17,14 +17,24 @@ public sealed record DevelopmentSeedUser(
     string Role,
     Guid? ZoneId);
 
+public sealed record DevelopmentSeedCredential(
+    string Email,
+    string Password,
+    string Role);
+
 public sealed record DevelopmentSeedPlan(
     IReadOnlyList<DevelopmentSeedUser> Users,
     IReadOnlyList<CustomerAccount> CustomerAccounts,
     IReadOnlyList<Zone> Zones,
+    IReadOnlyList<ZoneServiceArea> ZoneServiceAreas,
+    IReadOnlyList<ZoneTeamMember> ZoneTeamMembers,
+    IReadOnlyList<ZoneAlert> ZoneAlerts,
     IReadOnlyList<Meter> Meters,
     IReadOnlyList<MeterReading> MeterReadings,
     IReadOnlyList<Bill> Bills,
     IReadOnlyList<BillDailyReading> BillDays,
+    IReadOnlyList<Payment> Payments,
+    IReadOnlyList<EndUserNotification> EndUserNotifications,
     IReadOnlyList<Alert> Alerts,
     IReadOnlyList<Notification> Notifications,
     IReadOnlyList<AuditLog> AuditLogs,
@@ -37,11 +47,15 @@ public static class DevelopmentDataSeeder
     private const string EnterpriseAdminRole = "Enterprise Admin";
     private const string ZoneAdminRole = "Zone Admin";
     private const string ConsumerRole = "End-user";
-    private const int ZoneCount = 4;
-    private const int ConsumersPerZone = 12;
+    private const int EnterpriseAdminCount = 2;
+    private const int ZoneCount = 3;
+    private const int InitialConsumersPerZone = 2;
+    private const int ConsumerCount = 20;
     private const int BillingYear = 2025;
+    private const int MeterReadingHistoryDays = 365;
+    private const string SeededMeterReadingNotes = "Daily development meter reading.";
 
-    public static async Task SeedAsync(
+    public static async Task<IReadOnlyList<DevelopmentSeedCredential>> SeedAsync(
         IServiceProvider services,
         CancellationToken cancellationToken = default)
     {
@@ -67,9 +81,15 @@ public static class DevelopmentDataSeeder
             EnsureSucceeded(result, $"create the {role} role");
         }
 
+        var credentials = new List<DevelopmentSeedCredential>(plan.Users.Count);
         foreach (var seedUser in plan.Users)
         {
-            await EnsureUserAsync(userManager, seedUser);
+            var password = GeneratePassword();
+            await EnsureUserAsync(userManager, seedUser, password);
+            credentials.Add(new DevelopmentSeedCredential(
+                seedUser.Email,
+                password,
+                seedUser.Role));
         }
 
         var zoneIds = await db.Zones.Select(zone => zone.Id).ToHashSetAsync(cancellationToken);
@@ -88,8 +108,52 @@ public static class DevelopmentDataSeeder
             plan.CustomerAccounts.Where(account => !customerAccountIds.Contains(account.Id)));
         await db.SaveChangesAsync(cancellationToken);
 
-        var meterIds = await db.Meters.Select(meter => meter.Id).ToHashSetAsync(cancellationToken);
-        db.Meters.AddRange(plan.Meters.Where(meter => !meterIds.Contains(meter.Id)));
+        var seedMeterIds = plan.Meters.Select(meter => meter.Id).ToArray();
+        var existingSeedMeters = await db.Meters
+            .Where(meter => seedMeterIds.Contains(meter.Id))
+            .ToDictionaryAsync(meter => meter.Id, cancellationToken);
+        foreach (var seedMeter in plan.Meters)
+        {
+            if (!existingSeedMeters.TryGetValue(seedMeter.Id, out var existingMeter))
+            {
+                db.Meters.Add(seedMeter);
+                continue;
+            }
+
+            if (existingMeter.ZoneId is not null && existingMeter.ZoneId != seedMeter.ZoneId)
+            {
+                throw new InvalidOperationException(
+                    $"Development meter {seedMeter.MeterNumber} is assigned to a conflicting zone.");
+            }
+
+            existingMeter.ZoneId = seedMeter.ZoneId;
+            existingMeter.CustomerAccountId ??= seedMeter.CustomerAccountId;
+            existingMeter.CustomerName = string.IsNullOrWhiteSpace(existingMeter.CustomerName)
+                ? seedMeter.CustomerName
+                : existingMeter.CustomerName;
+            existingMeter.CustomerEmail = string.IsNullOrWhiteSpace(existingMeter.CustomerEmail)
+                ? seedMeter.CustomerEmail
+                : existingMeter.CustomerEmail;
+            existingMeter.ServiceAddress = string.IsNullOrWhiteSpace(existingMeter.ServiceAddress)
+                ? seedMeter.ServiceAddress
+                : existingMeter.ServiceAddress;
+            existingMeter.Address ??= seedMeter.Address;
+            existingMeter.MeterType = string.IsNullOrWhiteSpace(existingMeter.MeterType)
+                ? seedMeter.MeterType
+                : existingMeter.MeterType;
+            existingMeter.TariffPlan = string.IsNullOrWhiteSpace(existingMeter.TariffPlan)
+                ? seedMeter.TariffPlan
+                : existingMeter.TariffPlan;
+            existingMeter.MonthlyUsageKwh = seedMeter.MonthlyUsageKwh;
+            existingMeter.LastReadingKwh = seedMeter.LastReadingKwh;
+            existingMeter.LastSyncAt = seedMeter.LastSyncAt;
+        }
+
+        await RemoveObsoleteDevelopmentReadingsAsync(
+            db,
+            plan.Meters,
+            plan.MeterReadings,
+            cancellationToken);
 
         var readingIds = await db.MeterReadings
             .Select(reading => reading.Id)
@@ -106,8 +170,50 @@ public static class DevelopmentDataSeeder
         db.BillDailyReadings.AddRange(
             plan.BillDays.Where(day => !billDayIds.Contains(day.Id)));
 
-        var alertIds = await db.Alerts.Select(alert => alert.Id).ToHashSetAsync(cancellationToken);
-        db.Alerts.AddRange(plan.Alerts.Where(alert => !alertIds.Contains(alert.Id)));
+        var paymentIds = await db.Payments.Select(payment => payment.Id).ToHashSetAsync(cancellationToken);
+        db.Payments.AddRange(plan.Payments.Where(payment => !paymentIds.Contains(payment.Id)));
+
+        var endUserNotificationIds = await db.EndUserNotifications
+            .Select(notification => notification.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.EndUserNotifications.AddRange(
+            plan.EndUserNotifications.Where(notification => !endUserNotificationIds.Contains(notification.Id)));
+
+        var seedAlertIds = plan.Alerts.Select(alert => alert.Id).ToArray();
+        var existingSeedAlerts = await db.Alerts
+            .Where(alert => seedAlertIds.Contains(alert.Id))
+            .ToDictionaryAsync(alert => alert.Id, cancellationToken);
+        foreach (var seedAlert in plan.Alerts)
+        {
+            if (existingSeedAlerts.TryGetValue(seedAlert.Id, out var existingAlert))
+            {
+                existingAlert.ZoneId = seedAlert.ZoneId;
+                existingAlert.MeterId = seedAlert.MeterId;
+                existingAlert.Message = seedAlert.Message;
+            }
+            else
+            {
+                db.Alerts.Add(seedAlert);
+            }
+        }
+
+        var zoneServiceAreaIds = await db.ZoneServiceAreas
+            .Select(area => area.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.ZoneServiceAreas.AddRange(
+            plan.ZoneServiceAreas.Where(area => !zoneServiceAreaIds.Contains(area.Id)));
+
+        var zoneTeamMemberIds = await db.ZoneTeamMembers
+            .Select(member => member.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.ZoneTeamMembers.AddRange(
+            plan.ZoneTeamMembers.Where(member => !zoneTeamMemberIds.Contains(member.Id)));
+
+        var zoneAlertIds = await db.ZoneAlerts
+            .Select(alert => alert.Id)
+            .ToHashSetAsync(cancellationToken);
+        db.ZoneAlerts.AddRange(
+            plan.ZoneAlerts.Where(alert => !zoneAlertIds.Contains(alert.Id)));
 
         var notificationIds = await db.Notifications
             .Select(notification => notification.Id)
@@ -138,20 +244,25 @@ public static class DevelopmentDataSeeder
                 .Where(preference => !preferenceUserIds.Contains(preference.UserId)));
 
         await db.SaveChangesAsync(cancellationToken);
+        await RemoveLegacyDuplicateDevelopmentMetersAsync(db, cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
         logger.LogInformation(
-            "Development seed verified: {ZoneCount} zones, {ConsumerCount} consumers, {MeterCount} meters, {BillCount} bills, {AlertCount} alerts, {NotificationCount} notifications, and {AuditLogCount} audit logs.",
+            "Development seed verified: {ZoneCount} zones, {ConsumerCount} consumers, {EnterpriseAdminCount} enterprise admins, {ZoneAdminCount} zone admins, {MeterCount} meters, {BillCount} bills, {PaymentCount} payments, {ZoneAlertCount} zone alerts, {NotificationCount} end-user notifications, and {AuditLogCount} audit logs.",
             plan.Zones.Count,
             plan.Users.Count(user => user.Role == ConsumerRole),
+            plan.Users.Count(user => user.Role == EnterpriseAdminRole),
+            plan.Users.Count(user => user.Role == ZoneAdminRole),
             plan.Meters.Count,
             plan.Bills.Count,
-            plan.Alerts.Count,
-            plan.Notifications.Count,
+            plan.Payments.Count,
+            plan.ZoneAlerts.Count,
+            plan.EndUserNotifications.Count,
             plan.AuditLogs.Count);
+        return credentials;
     }
 
-    public static DevelopmentSeedPlan CreatePlan()
+    public static DevelopmentSeedPlan CreatePlan(DateOnly? readingsThroughDate = null)
     {
         var zones = Enumerable.Range(1, ZoneCount)
             .Select(index => new Zone
@@ -170,6 +281,17 @@ public static class DevelopmentDataSeeder
             })
             .ToArray();
 
+        var zoneServiceAreas = zones
+            .SelectMany((zone, zoneIndex) => new[] { "North", "South" }
+                .Select((direction, areaIndex) => new ZoneServiceArea
+                {
+                    Id = CreateId($"zone-service-area-{zoneIndex + 1}-{areaIndex + 1}"),
+                    ZoneId = zone.Id,
+                    Name = $"Zone {zoneIndex + 1} {direction}"
+                }))
+            .ToArray();
+        var consumerZoneAssignments = CreateConsumerZoneAssignments(zones);
+
         var users = new List<DevelopmentSeedUser>
         {
             new(
@@ -179,6 +301,16 @@ public static class DevelopmentDataSeeder
                 EnterpriseAdminRole,
                 null)
         };
+
+        for (var index = 2; index <= EnterpriseAdminCount; index++)
+        {
+            users.Add(new DevelopmentSeedUser(
+                CreateId($"enterprise-admin-{index}"),
+                $"enterprise.admin.{index:00}@mdms.invalid",
+                $"Development Enterprise Admin {index:00}",
+                EnterpriseAdminRole,
+                null));
+        }
 
         for (var zoneIndex = 1; zoneIndex <= ZoneCount; zoneIndex++)
         {
@@ -190,9 +322,9 @@ public static class DevelopmentDataSeeder
                 zones[zoneIndex - 1].Id));
         }
 
-        for (var customerIndex = 1; customerIndex <= ZoneCount * ConsumersPerZone; customerIndex++)
+        for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
         {
-            var zone = zones[(customerIndex - 1) / ConsumersPerZone];
+            var zone = consumerZoneAssignments[customerIndex - 1];
             users.Add(new DevelopmentSeedUser(
                 CreateId($"consumer-{customerIndex}"),
                 $"consumer.{customerIndex:000}@mdms.invalid",
@@ -200,6 +332,24 @@ public static class DevelopmentDataSeeder
                 ConsumerRole,
                 zone.Id));
         }
+
+        var zoneTeamMembers = users
+            .Where(user => user.Role == ZoneAdminRole)
+            .Select((user, index) => new ZoneTeamMember
+            {
+                Id = CreateId($"zone-team-member-{index + 1}"),
+                ZoneId = user.ZoneId!.Value,
+                ApplicationUserId = user.Id,
+                Name = user.DisplayName,
+                Email = user.Email,
+                Phone = $"+91 90000 000{index + 1:00}",
+                Role = ZoneAdminRole,
+                Status = "Active",
+                LastActiveAt = new DateTimeOffset(2025, 12, 1, 9, 0, 0, TimeSpan.Zero)
+                    .AddDays(index),
+                JoinedOn = new DateOnly(2024, 1, 1).AddDays(index)
+            })
+            .ToArray();
 
         var customerAccounts = users
             .Where(user => user.Role == ConsumerRole)
@@ -221,42 +371,56 @@ public static class DevelopmentDataSeeder
         var customerAccountByUser = customerAccounts.ToDictionary(
             account => account.ApplicationUserId);
 
+        var consumerUsers = users.Where(user => user.Role == ConsumerRole).ToArray();
         var meters = new List<Meter>();
-        for (var customerIndex = 1; customerIndex <= ZoneCount * ConsumersPerZone; customerIndex++)
+        var serviceAreaCountsByZone = new Dictionary<Guid, int>();
+        for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
         {
-            var customer = users[ZoneCount + customerIndex];
+            var customer = consumerUsers[customerIndex - 1];
             var customerAccountId = customerAccountByUser[customer.Id].Id;
-            var meterCount = customerIndex <= 8 ? 2 : 1;
+            var zone = consumerZoneAssignments[customerIndex - 1];
+            var serviceAreaIndex = serviceAreaCountsByZone.GetValueOrDefault(zone.Id);
+            var serviceArea = zoneServiceAreas
+                .Where(area => area.ZoneId == zone.Id)
+                .ElementAt(serviceAreaIndex % 2);
+            serviceAreaCountsByZone[zone.Id] = serviceAreaIndex + 1;
             var status = customerIndex % 11 == 0
                 ? MeterStatus.Pending
                 : MeterStatus.Active;
 
-            for (var meterIndex = 1; meterIndex <= meterCount; meterIndex++)
+            meters.Add(new Meter
             {
-                var meterId = CreateId($"meter-{customerIndex}-{meterIndex}");
-                meters.Add(new Meter
-                {
-                    Id = meterId,
-                    CustomerAccountId = customerAccountId,
-                    MeterNumber = $"MTR-{customerIndex:000}-{meterIndex:00}",
-                    Address = $"Development address {customerIndex}, {meterIndex}",
-                    IsActive = status == MeterStatus.Active,
-                    Status = status,
-                    InstalledOn = new DateOnly(2023, 1, 1).AddDays(customerIndex),
-                    Tariff = customerIndex % 2 == 0 ? "Residential" : "Commercial"
-                });
-            }
+                Id = CreateId($"meter-{customerIndex}-1"),
+                CustomerAccountId = customerAccountId,
+                ZoneId = zone.Id,
+                MeterNumber = $"MTR-{customerIndex:000}-01",
+                CustomerName = customer.DisplayName,
+                CustomerEmail = customer.Email,
+                ServiceAddress = $"{serviceArea.Name}, Development address {customerIndex}",
+                Address = $"Development address {customerIndex}",
+                MeterType = "Smart meter",
+                IsActive = status == MeterStatus.Active,
+                Status = status,
+                InstalledOn = new DateOnly(2023, 1, 1).AddDays(customerIndex),
+                Tariff = customerIndex % 2 == 0 ? "Residential" : "Commercial",
+                TariffPlan = "Residential · Standard",
+                MonthlyUsageKwh = 100m + customerIndex * 10m + 5m,
+                LastReadingKwh = 10000m + customerIndex * 100m + 10m,
+                LastSyncAt = new DateTimeOffset(2025, 12, 1, 8, 0, 0, TimeSpan.Zero)
+                    .AddDays(customerIndex)
+            });
         }
 
-        var firstMeterId = CreateId("meter-1-1");
         var bills = new List<Bill>();
         var billDays = new List<BillDailyReading>();
+        var payments = new List<Payment>();
+        var endUserNotifications = new List<EndUserNotification>();
         var meterReadings = new List<MeterReading>();
-        var cumulativeReading = 10000m;
+        var billCumulativeReading = 10000m;
 
-        for (var customerIndex = 1; customerIndex <= ZoneCount * ConsumersPerZone; customerIndex++)
+        for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
         {
-            var customer = users[ZoneCount + customerIndex];
+            var customer = consumerUsers[customerIndex - 1];
             var customerAccountId = customerAccountByUser[customer.Id].Id;
 
             for (var monthIndex = 0; monthIndex < 12; monthIndex++)
@@ -291,7 +455,7 @@ public static class DevelopmentDataSeeder
 
                     foreach (var dailyReading in dailyReadings)
                     {
-                        cumulativeReading += dailyReading.Consumption;
+                        billCumulativeReading += dailyReading.Consumption;
                         var cost = dailyReading.Day == monthDays
                             ? amount - allocatedCost
                             : decimal.Round(
@@ -308,50 +472,161 @@ public static class DevelopmentDataSeeder
                                 billingMonth.Year,
                                 billingMonth.Month,
                                 dailyReading.Day),
-                            ReadingKwh = cumulativeReading,
+                            ReadingKwh = billCumulativeReading,
                             ConsumptionKwh = dailyReading.Consumption,
                             Cost = cost
                         });
 
-                        if (dailyReading.Day == 15)
-                        {
-                            meterReadings.Add(new MeterReading
-                            {
-                                Id = CreateId($"monthly-reading-{billingMonth:yyyy-MM}"),
-                                MeterId = firstMeterId,
-                                ReadingKwh = cumulativeReading,
-                                ConsumptionKwh = dailyReading.Consumption,
-                                RecordedAt = new DateTimeOffset(
-                                    billingMonth.Year,
-                                    billingMonth.Month,
-                                    15,
-                                    8,
-                                    0,
-                                    0,
-                                    TimeSpan.Zero),
-                                Notes = "Monthly development sample."
-                            });
-                        }
                     }
                 }
+                else
+                {
+                    var monthDays = DateTime.DaysInMonth(billingMonth.Year, billingMonth.Month);
+                    var readingDays = new[] { 1, (monthDays + 1) / 2, monthDays }.Distinct().ToArray();
+                    var consumptionValues = new[] { 10m, 14m, 12m };
+                    var totalConsumption = consumptionValues.Take(readingDays.Length).Sum();
+                    var allocatedCost = 0m;
+                    var runningReading = 10000m + customerIndex * 1000m + monthIndex * 100m;
+
+                    for (var readingIndex = 0; readingIndex < readingDays.Length; readingIndex++)
+                    {
+                        var day = readingDays[readingIndex];
+                        var consumption = consumptionValues[readingIndex];
+                        runningReading += consumption;
+                        var cost = readingIndex == readingDays.Length - 1
+                            ? amount - allocatedCost
+                            : decimal.Round(amount * consumption / totalConsumption, 2);
+                        allocatedCost += cost;
+                        billDays.Add(new BillDailyReading
+                        {
+                            Id = CreateId(
+                                $"bill-day-{customerIndex}-{billingMonth:yyyy-MM}-{day:00}"),
+                            BillId = bill.Id,
+                            ReadingDate = new DateOnly(billingMonth.Year, billingMonth.Month, day),
+                            ReadingKwh = runningReading,
+                            ConsumptionKwh = consumption,
+                            Cost = cost
+                        });
+                    }
+                }
+
+                if (status == BillStatus.Paid)
+                {
+                    payments.Add(new Payment
+                    {
+                        Id = CreateId($"payment-{customerIndex}-{billingMonth:yyyy-MM}"),
+                        BillId = bill.Id,
+                        PaymentDate = new DateTimeOffset(
+                            billingMonth.Year,
+                            billingMonth.Month,
+                            DateTime.DaysInMonth(billingMonth.Year, billingMonth.Month),
+                            12,
+                            0,
+                            0,
+                            TimeSpan.Zero),
+                        Amount = amount,
+                        Method = customerIndex % 2 == 0 ? "UPI" : "Card",
+                        TransactionId = $"DEV-TXN-{customerIndex:000}-{monthIndex + 1:00}",
+                        Status = PaymentStatus.Successful
+                    });
+                }
+                }
+
+            endUserNotifications.AddRange(
+                [
+                    new EndUserNotification
+                    {
+                        Id = CreateId($"end-user-notification-{customerIndex}-payment"),
+                        CustomerAccountId = customerAccountId,
+                        Type = "Payment",
+                        Title = "Payment received",
+                        Message = "Your development sample payment was received.",
+                        CreatedAt = new DateTimeOffset(2025, 12, 1, 10, 0, 0, TimeSpan.Zero)
+                            .AddDays(customerIndex),
+                        IsRead = customerIndex % 2 == 0,
+                        ActionLabel = "View bills",
+                        ActionTo = "/user/bills"
+                    },
+                    new EndUserNotification
+                    {
+                        Id = CreateId($"end-user-notification-{customerIndex}-reading"),
+                        CustomerAccountId = customerAccountId,
+                        Type = "Reading",
+                        Title = "Meter reading updated",
+                        Message = "A new development sample meter reading is available.",
+                        CreatedAt = new DateTimeOffset(2025, 12, 2, 10, 0, 0, TimeSpan.Zero)
+                            .AddDays(customerIndex),
+                        IsRead = false,
+                        ActionLabel = "View readings",
+                        ActionTo = "/user/readings"
+                    }
+                ]);
             }
-        }
 
-        for (var hour = 0; hour < 24; hour++)
-        {
-            cumulativeReading += 0.5m;
-            meterReadings.Add(new MeterReading
+        var zoneAlerts = Enumerable.Range(1, ZoneCount * 2)
+            .Select(index =>
             {
-                Id = CreateId($"hourly-reading-2026-01-01-{hour:00}"),
-                MeterId = firstMeterId,
-                ReadingKwh = cumulativeReading,
-                ConsumptionKwh = 0.5m,
-                RecordedAt = new DateTimeOffset(2026, 1, 1, hour, 0, 0, TimeSpan.Zero),
-                Notes = "Hourly development sample."
-            });
+                var customerIndex = index;
+                var meter = meters[customerIndex - 1];
+                return new ZoneAlert
+                {
+                    Id = CreateId($"zone-alert-{index}"),
+                    ZoneId = meter.ZoneId!.Value,
+                    Title = index % 2 == 0 ? "Unusual consumption detected" : "Meter communication delayed",
+                    Detail = $"Development alert for meter {meter.MeterNumber}.",
+                    MeterNumber = meter.MeterNumber,
+                    Location = meter.ServiceAddress,
+                    Severity = index % 2 == 0 ? "High" : "Medium",
+                    Status = index % 2 == 0 ? "Open" : "Acknowledged",
+                    CreatedAt = new DateTimeOffset(2025, 12, 1, 9, 0, 0, TimeSpan.Zero)
+                        .AddHours(index)
+                };
+            })
+            .ToArray();
+
+        var readingTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+        var readingEndDate = readingsThroughDate ??
+            DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, readingTimeZone).DateTime);
+        var readingStartDate = readingEndDate.AddDays(-(MeterReadingHistoryDays - 1));
+        for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
+        {
+            var meter = meters[customerIndex - 1];
+            var cumulativeReading = 10000m + customerIndex * 1000m;
+            var currentMonthUsage = 0m;
+
+            for (var dayOffset = 0; dayOffset < MeterReadingHistoryDays; dayOffset++)
+            {
+                var readingDate = readingStartDate.AddDays(dayOffset);
+                var consumption = 4m + ((customerIndex * 11 + dayOffset * 7) % 51) / 10m;
+                cumulativeReading += consumption;
+                if (readingDate.Year == readingEndDate.Year &&
+                    readingDate.Month == readingEndDate.Month)
+                {
+                    currentMonthUsage += consumption;
+                }
+
+                var localReadingTime = readingDate.ToDateTime(
+                    new TimeOnly(8, 0),
+                    DateTimeKind.Unspecified);
+                var recordedAt = new DateTimeOffset(
+                    TimeZoneInfo.ConvertTimeToUtc(localReadingTime, readingTimeZone));
+                meterReadings.Add(new MeterReading
+                {
+                    Id = CreateId($"daily-reading-{customerIndex}-{readingDate:yyyy-MM-dd}"),
+                    MeterId = meter.Id,
+                    ReadingKwh = cumulativeReading,
+                    ConsumptionKwh = consumption,
+                    RecordedAt = recordedAt,
+                    Notes = SeededMeterReadingNotes
+                });
+                meter.LastSyncAt = recordedAt;
+            }
+
+            meter.LastReadingKwh = cumulativeReading;
+            meter.MonthlyUsageKwh = currentMonthUsage;
         }
 
-        var alerts = Enumerable.Range(1, 20)
+        var alerts = Enumerable.Range(1, ConsumerCount)
             .Select(index =>
             {
                 var meter = meters[(index - 1) % meters.Count];
@@ -373,11 +648,11 @@ public static class DevelopmentDataSeeder
             })
             .ToArray();
 
-        var notifications = Enumerable.Range(1, 15)
+        var notifications = Enumerable.Range(1, ConsumerCount)
             .Select(index => new Notification
             {
                 Id = CreateId($"notification-{index}"),
-                UserId = users[ZoneCount + index].Id,
+                UserId = consumerUsers[index - 1].Id,
                 Type = index % 2 == 0 ? "Bill due" : "Payment received",
                 Message = $"Development notification {index}.",
                 CreatedAt = new DateTimeOffset(2025, 12, 1, 10, 0, 0, TimeSpan.Zero)
@@ -389,7 +664,7 @@ public static class DevelopmentDataSeeder
         var auditLogs = Enumerable.Range(1, 30)
             .Select(index =>
             {
-                var actor = users[1 + (index - 1) % ZoneCount];
+                var actor = users[EnterpriseAdminCount + (index - 1) % ZoneCount];
                 return new AuditLog
                 {
                     Id = CreateId($"audit-log-{index}"),
@@ -452,10 +727,15 @@ public static class DevelopmentDataSeeder
             users,
             customerAccounts,
             zones,
+            zoneServiceAreas,
+            zoneTeamMembers,
+            zoneAlerts,
             meters,
             meterReadings,
             bills,
             billDays,
+            payments,
+            endUserNotifications,
             alerts,
             notifications,
             auditLogs,
@@ -466,9 +746,11 @@ public static class DevelopmentDataSeeder
 
     private static async Task EnsureUserAsync(
         UserManager<ApplicationUser> userManager,
-        DevelopmentSeedUser seedUser)
+        DevelopmentSeedUser seedUser,
+        string password)
     {
         var user = await userManager.FindByIdAsync(seedUser.Id.ToString());
+        var isNewUser = user is null;
         if (user is null)
         {
             var emailMatch = await userManager.FindByEmailAsync(seedUser.Email);
@@ -488,7 +770,7 @@ public static class DevelopmentDataSeeder
                 ZoneId = null
             };
 
-            var createResult = await userManager.CreateAsync(user);
+            var createResult = await userManager.CreateAsync(user, password);
             EnsureSucceeded(createResult, $"create development user {seedUser.Email}");
         }
         else if (!string.Equals(user.Email, seedUser.Email, StringComparison.OrdinalIgnoreCase) ||
@@ -511,6 +793,137 @@ public static class DevelopmentDataSeeder
             throw new InvalidOperationException(
                 $"Existing user {seedUser.Email} has roles that conflict with the development seed.");
         }
+
+        if (!isNewUser)
+        {
+            var passwordResult = await userManager.HasPasswordAsync(user)
+                ? await ResetPasswordAsync(userManager, user, password)
+                : await userManager.AddPasswordAsync(user, password);
+            EnsureSucceeded(passwordResult, $"set the development password for {seedUser.Email}");
+        }
+    }
+
+    private static async Task<IdentityResult> ResetPasswordAsync(
+        UserManager<ApplicationUser> userManager,
+        ApplicationUser user,
+        string password)
+    {
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        return await userManager.ResetPasswordAsync(user, token, password);
+    }
+
+    private static string GeneratePassword()
+    {
+        var randomPart = Convert.ToBase64String(RandomNumberGenerator.GetBytes(24))
+            .Replace('+', 'A')
+            .Replace('/', 'b');
+        return $"{randomPart}A7a!";
+    }
+
+    private static IReadOnlyList<Zone> CreateConsumerZoneAssignments(IReadOnlyList<Zone> zones)
+    {
+        var assignments = Enumerable.Range(0, ZoneCount * InitialConsumersPerZone)
+            .Select(index => zones[index / InitialConsumersPerZone])
+            .ToList();
+        var additionalAssignments = Enumerable.Range(0, ConsumerCount - assignments.Count)
+            .Select(index => zones[index % ZoneCount])
+            .ToArray();
+        var random = new Random(20_261_205);
+
+        for (var index = additionalAssignments.Length - 1; index > 0; index--)
+        {
+            var otherIndex = random.Next(index + 1);
+            (additionalAssignments[index], additionalAssignments[otherIndex]) =
+                (additionalAssignments[otherIndex], additionalAssignments[index]);
+        }
+
+        assignments.AddRange(additionalAssignments);
+        return assignments;
+    }
+
+    private static async Task RemoveLegacyDuplicateDevelopmentMetersAsync(
+        ApplicationDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var duplicateMeterIndexes = Enumerable.Range(1, ConsumerCount)
+            .ToDictionary(index => CreateId($"meter-{index}-2"), index => index);
+        var duplicateMeterIds = duplicateMeterIndexes.Keys.ToArray();
+        var duplicateMeters = await db.Meters
+            .Where(meter => duplicateMeterIds.Contains(meter.Id))
+            .ToListAsync(cancellationToken);
+
+        foreach (var duplicateMeter in duplicateMeters)
+        {
+            var customerIndex = duplicateMeterIndexes[duplicateMeter.Id];
+            var expectedAccountId = CreateId($"customer-account-{customerIndex:000}");
+            var expectedMeterNumber = $"MTR-{customerIndex:000}-02";
+            if (duplicateMeter.CustomerAccountId != expectedAccountId ||
+                !string.Equals(
+                    duplicateMeter.MeterNumber,
+                    expectedMeterNumber,
+                    StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    $"A development duplicate meter ID conflicts with existing meter data ({duplicateMeter.MeterNumber}).");
+            }
+        }
+
+        var foundDuplicateIds = duplicateMeters.Select(meter => meter.Id).ToArray();
+        if (foundDuplicateIds.Length == 0)
+        {
+            return;
+        }
+
+        if (await db.Alerts.AnyAsync(
+                alert => alert.MeterId.HasValue &&
+                    foundDuplicateIds.Contains(alert.MeterId.Value),
+                cancellationToken))
+        {
+            throw new InvalidOperationException(
+                "Development duplicate meters are still referenced by non-seed alerts and cannot be removed safely.");
+        }
+
+        db.Meters.RemoveRange(duplicateMeters);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static async Task RemoveObsoleteDevelopmentReadingsAsync(
+        ApplicationDbContext db,
+        IReadOnlyList<Meter> meters,
+        IReadOnlyList<MeterReading> plannedReadings,
+        CancellationToken cancellationToken)
+    {
+        var legacyReadingIds = Enumerable.Range(0, 12)
+            .SelectMany(monthIndex =>
+            {
+                var billingMonth = new DateOnly(BillingYear, monthIndex + 1, 1);
+                return Enumerable.Range(1, ConsumerCount)
+                    .Select(customerIndex => customerIndex == 1
+                        ? CreateId($"monthly-reading-{billingMonth:yyyy-MM}")
+                        : CreateId($"monthly-reading-{customerIndex}-{billingMonth:yyyy-MM}"));
+            })
+            .Concat(Enumerable.Range(0, 24)
+                .Select(hour => CreateId($"hourly-reading-2026-01-01-{hour:00}")))
+            .ToArray();
+        var legacyReadings = await db.MeterReadings
+            .Where(reading => legacyReadingIds.Contains(reading.Id))
+            .ToListAsync(cancellationToken);
+        db.MeterReadings.RemoveRange(legacyReadings);
+
+        var seededMeterIds = meters.Select(meter => meter.Id).ToArray();
+        var firstPlannedReadingAt = plannedReadings.Min(reading => reading.RecordedAt);
+        var lastPlannedReadingAt = plannedReadings.Max(reading => reading.RecordedAt);
+        var existingDailyReadings = await db.MeterReadings
+            .Where(reading =>
+                seededMeterIds.Contains(reading.MeterId) &&
+                reading.Notes == SeededMeterReadingNotes)
+            .ToListAsync(cancellationToken);
+        var staleDailyReadings = existingDailyReadings
+            .Where(reading =>
+                reading.RecordedAt < firstPlannedReadingAt ||
+                reading.RecordedAt > lastPlannedReadingAt)
+            .ToArray();
+        db.MeterReadings.RemoveRange(staleDailyReadings);
     }
 
     private static async Task EnsureUserZoneAsync(

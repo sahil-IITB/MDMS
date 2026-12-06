@@ -1,3 +1,4 @@
+import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
 import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
@@ -8,6 +9,7 @@ import { StatCard } from "../../../shared/components/StatCard/StatCard";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import {
     getEnterpriseDashboard,
+    generateMonthlyBills,
     getZoneAverages,
 } from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
@@ -17,6 +19,33 @@ import "./EnterpriseDashboardPage.css";
 export default function EnterpriseDashboardPage() {
     const stats = useAsync(getEnterpriseDashboard, []);
     const averages = useAsync(getZoneAverages, []);
+    const [billingMonth, setBillingMonth] = useState(() => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    });
+    const [billingState, setBillingState] = useState("");
+    const [billingError, setBillingError] = useState(false);
+    const [generatingBills, setGeneratingBills] = useState(false);
+
+    const submitBillGeneration = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setGeneratingBills(true);
+        setBillingState("");
+        setBillingError(false);
+        try {
+            const response = await generateMonthlyBills(billingMonth);
+            setBillingState(
+                `Generated ${response.data.generatedCount} bills. ${response.data.skippedExistingCount} existing bills were left unchanged.`,
+            );
+        } catch (error) {
+            setBillingError(true);
+            setBillingState(
+                error instanceof Error ? error.message : "Monthly bills could not be generated.",
+            );
+        } finally {
+            setGeneratingBills(false);
+        }
+    };
 
     return (
         <div className="ent-page">
@@ -62,6 +91,29 @@ export default function EnterpriseDashboardPage() {
                     linkTo="/enterprise/alerts"
                 />
             </div>
+
+            <section className="ent-card" aria-labelledby="bill-generation-title">
+                <h3 id="bill-generation-title">Generate monthly bills</h3>
+                <form className="ent-bill-generation" onSubmit={submitBillGeneration}>
+                    <label className="ent-field">
+                        Billing month
+                        <input
+                            type="month"
+                            value={billingMonth}
+                            onChange={(event) => setBillingMonth(event.target.value)}
+                            required
+                        />
+                    </label>
+                    <Button type="submit" disabled={generatingBills || !billingMonth}>
+                        {generatingBills ? "Generating…" : "Generate bills"}
+                    </Button>
+                </form>
+                {billingState ? (
+                    <p className={billingError ? "ent-error-box" : "ent-banner"} role={billingError ? "alert" : "status"}>
+                        {billingState}
+                    </p>
+                ) : null}
+            </section>
 
             <div className="ent-grid-chart">
                 <ChartCard

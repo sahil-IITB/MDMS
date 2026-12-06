@@ -27,13 +27,13 @@ The seed command below applies pending migrations automatically, so it has the s
 
 ## Seed development data
 
-Only run this against the authorized development database. The command requires the API environment to be `Development`, applies pending migrations, and inserts deterministic fixture data. It does not delete or overwrite existing rows. It creates passwordless demo users with reserved `.invalid` email addresses; no development passwords are seeded.
+Only run this against the authorized development database after the team has approved any pending migrations. The command requires the API environment to be `Development` and applies pending migrations. It creates 2 enterprise admins, 3 zone admins, and 20 end users with reserved `.invalid` email addresses, distributed across the 3 development zones in groups of 7, 7, and 6. Each consumer has exactly one seeded meter and 365 consecutive daily readings ending on the current local date. Re-running refreshes that rolling year of readings and the seeded meter's latest-reading values, removes only obsolete reading fixtures and legacy second meters for these deterministic development consumers, and refreshes the seeded alerts' meter references; it does not delete unrelated rows. Each run generates new passwords for all fixture accounts and writes them to a CSV outside the repository; protect that file and do not commit it.
 
 ```powershell
-dotnet run --project Backend\MDMS.API -- --seed-development-data
+dotnet run --project Backend\MDMS.API -- --seed-development-data --credentials-csv <absolute-path-outside-repository>
 ```
 
-The seed is repeatable. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
+The data seed is repeatable. Re-running it rotates passwords for the deterministic fixture accounts, so use the CSV from the latest run. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
 
 ## Run the API
 
@@ -117,12 +117,13 @@ The authenticated end-user API is under `/api/end-user` and requires the `End-us
 | `GET` | `/api/end-user/bills` | Paginated bills with optional `status` and `search` filters |
 | `GET` | `/api/end-user/bills/{billId}` | A bill owned by the current account |
 | `GET` | `/api/end-user/bills/{billId}/readings` | Daily readings and charges for a bill |
+| `POST` | `/api/end-user/bills/{billId}/payments` | Pay an owned unpaid bill using the mock gateway |
 | `GET` | `/api/end-user/payments` | Paginated payment history |
 | `GET` | `/api/end-user/notifications` | Paginated notifications; supports `unreadOnly=true` |
 | `PUT` | `/api/end-user/notifications/{notificationId}/read` | Mark one owned notification as read |
 | `POST` | `/api/end-user/notifications/read-all` | Mark all current-account notifications as read |
 
-Dashboard, consumption, meter reading, bill, payment-history, notification, and profile responses are cached in API memory for five minutes. Cache keys include the signed-in user and query parameters; profile and notification caches are refreshed when their update endpoints succeed. This cache is local to each API instance and clears on restart.
+All successful API `GET` responses outside `/api/auth` are cached in process memory for 15 minutes. Cache entries vary by the full query string and, for authenticated requests, the signed-in Identity user ID and roles; anonymous responses use a separate cache partition. Authentication, current-user, and antiforgery endpoints are excluded. Successful API mutations evict the API cache tag for that process. This cache is not shared between API instances and is cleared when an instance restarts; Redis is not required.
 
 The profile routes remain under `/api/end-user/profile`. End-user data is linked through one active `CustomerAccount` per Identity account; each account stores its IANA time-zone ID (default `Asia/Kolkata`) so date filters and consumption buckets follow the customer’s local day. Apply migrations before starting the API:
 
@@ -135,7 +136,13 @@ dotnet ef database update \
 
 In Development, configuring `Auth:DevelopmentUser` with the `End-user` role creates a demo account with a meter, readings, bills, a successful sample payment, and notifications. The seeder only creates this sample once for an account; it does not overwrite existing customer data.
 
-Payment history is read-only in this API. There is deliberately no endpoint that records a successful payment or changes bill status; that requires a real provider and verified payment result before implementation.
+The bill detail screen supports UPI, Card, and Net banking through a mock payment gateway; it does not charge real accounts. End-user bill reads reflect overdue status and the late fee after the due date, including bills generated before they became overdue. A failed gateway result is recorded as a failed attempt and can be retried. A successful result marks the bill paid, records a receipt/transaction ID, creates an in-app notification and audit entry, and prevents a second successful payment for that bill. Payment requests require the existing `X-XSRF-TOKEN` antiforgery header. The database enforces one successful payment per bill with the `BillPaymentProtection` migration.
+
+Enterprise Admins can generate bills for a chosen month with `POST /api/billing/monthly` and `{ "month": "yyyy-MM" }`. Generation uses each active account's meter readings in its local time zone, creates daily charge details, sends an in-app bill notification, and skips accounts that already have a bill for that month. The progressive tariff is Rs 3.50/unit for the first 100 units, Rs 4.80/unit for the next 100, and Rs 6.00/unit above 200; it adds a Rs 50 fixed monthly charge, 5% tax on energy plus fixed charges, and a Rs 25 late fee after the due date. Bills are due on the 12th of the following month. This endpoint requires an authenticated `Enterprise Admin` session and the antiforgery token.
+
+`BillPaymentProtection` adds a filtered unique index that prevents duplicate successful payments. Coordinate and review pending migration SQL before applying schema changes to the shared Neon development database; never apply it to production without approval.
+
+The payment gateway is intentionally a mock/test implementation. Replace it with a real provider adapter and verify its server-side payment result before enabling real-money payments.
 
 ## Zone admin API
 

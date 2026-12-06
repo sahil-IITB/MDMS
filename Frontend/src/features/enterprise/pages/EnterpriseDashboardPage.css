@@ -1,1 +1,17 @@
 @import "../components/enterprise.css";
+
+.ent-bill-generation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.ent-bill-generation .ent-field {
+    min-width: 190px;
+}
+
+.ent-bill-generation + .ent-banner,
+.ent-bill-generation + .ent-error-box {
+    margin-top: 12px;
+}

@@ -141,11 +141,40 @@
     gap: 8px;
 }
 
-.bill-payment-notice {
-    margin: 0;
+.bill-payment-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
     padding: 0 20px 14px;
+}
+
+.bill-payment-form label {
+    display: grid;
+    gap: 5px;
     color: var(--text-muted);
     font-size: 13px;
+}
+
+.bill-payment-form select {
+    min-width: 180px;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+}
+
+.bill-payment-message {
+    margin: 0;
+    padding: 0 20px 14px;
+    color: var(--success, #15803d);
+    font-size: 13px;
+}
+
+.bill-payment-message--error {
+    color: var(--danger, #dc2626);
 }
 
 .bill-details-actions .btn {

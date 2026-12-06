@@ -13,7 +13,7 @@ public sealed class EnterpriseSettingsService(ApplicationDbContext db)
         var settings = await db.EnterpriseSettings
             .AsNoTracking()
             .SingleOrDefaultAsync(cancellationToken);
-        return settings is null ? null : ToDto(settings);
+        return ToDto(settings ?? CreateDefaultSettings());
     }
 
     public async Task<EnterpriseSettingsDto?> UpdateAsync(
@@ -24,7 +24,8 @@ public sealed class EnterpriseSettingsService(ApplicationDbContext db)
             .SingleOrDefaultAsync(cancellationToken);
         if (settings is null)
         {
-            return null;
+            settings = CreateDefaultSettings();
+            db.EnterpriseSettings.Add(settings);
         }
 
         settings.MeterReadingsRetentionMonths = update.DataRetention.MeterReadingsMonths;
@@ -42,6 +43,23 @@ public sealed class EnterpriseSettingsService(ApplicationDbContext db)
         await db.SaveChangesAsync(cancellationToken);
         return ToDto(settings);
     }
+
+    private static MDMS.Domain.Entities.EnterpriseSettings CreateDefaultSettings() =>
+        new()
+        {
+            Id = Guid.NewGuid(),
+            MeterReadingsRetentionMonths = 24,
+            BillsRetentionYears = 7,
+            AutoLogoutMinutes = 30,
+            AuditLogRetentionDays = 365,
+            TimeZone = "Asia/Kolkata",
+            DefaultLanguage = "en-IN",
+            Currency = "INR",
+            EmailNotificationsEnabled = true,
+            SmsNotificationsEnabled = true,
+            PushNotificationsEnabled = false,
+            CriticalAlertsOnly = false
+        };
 
     private static EnterpriseSettingsDto ToDto(
         MDMS.Domain.Entities.EnterpriseSettings settings)

@@ -525,6 +525,10 @@ namespace MDMS.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BillId")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Successful'");
+
                     b.HasIndex("TransactionId")
                         .IsUnique();
 

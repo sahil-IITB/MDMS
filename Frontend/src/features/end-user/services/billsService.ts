@@ -1,7 +1,9 @@
 import backendApi from "../../../services/backendApi";
+import { getCsrfToken } from "../../auth/services/authService";
 import type {
     Bill,
     BillDay,
+    BillPaymentResult,
     BillsQuery,
     PaginatedBillsResponse,
     PaginatedPaymentsResponse,
@@ -33,4 +35,13 @@ export function getUserPayments() {
     return backendApi.get<PaginatedPaymentsResponse>("/end-user/payments", {
         params: { page: 1, pageSize: PAYMENTS_PER_PAGE },
     });
+}
+
+export async function payUserBill(billId: string, method: string) {
+    const requestToken = await getCsrfToken();
+    return backendApi.post<BillPaymentResult>(
+        `/end-user/bills/${encodeURIComponent(billId)}/payments`,
+        { method },
+        { headers: { "X-XSRF-TOKEN": requestToken } },
+    );
 }
