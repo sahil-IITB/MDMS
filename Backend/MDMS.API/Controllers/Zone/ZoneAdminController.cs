@@ -288,6 +288,24 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
         return users is null ? NotFound(ZoneNotConfigured()) : Ok(users);
     }
 
+    [HttpGet("consumers")]
+    [ProducesResponseType<IReadOnlyList<ZoneConsumerDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<ZoneConsumerDto>>> GetConsumers(
+        CancellationToken cancellationToken)
+    {
+        var administratorId = GetAdministratorId();
+        if (administratorId is null)
+        {
+            return Unauthorized();
+        }
+
+        var consumers = await zoneAdminService.GetConsumersAsync(
+            administratorId.Value,
+            cancellationToken);
+        return consumers is null ? NotFound(ZoneNotConfigured()) : Ok(consumers);
+    }
+
     [HttpPost("team")]
     [ValidateAntiForgeryToken]
     public async Task<ActionResult<ZoneUserDto>> InviteTeamMember(

@@ -58,6 +58,10 @@ public interface IZoneAdminService
         Guid administratorUserId,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<ZoneConsumerDto>?> GetConsumersAsync(
+        Guid administratorUserId,
+        CancellationToken cancellationToken);
+
     Task<ZoneUserDto?> InviteUserAsync(
         Guid administratorUserId,
         ZoneUserInviteRequest request,

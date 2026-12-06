@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import { ChevronDown, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { isUnauthenticatedError, logout } from "../../../features/auth/services/authService";
 import './Header.css'
 
 /**
@@ -53,6 +54,8 @@ function Header({
     const location = useLocation();
     const navigate = useNavigate();
     const [userMenuOpen, setUserMenuOpen] = useState(false);
+    const [logoutError, setLogoutError] = useState("");
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
     const userMenuRef = useRef<HTMLDivElement>(null);
     const userButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -88,6 +91,23 @@ function Header({
     const openUserPage = (path: string) => {
         setUserMenuOpen(false);
         navigate(path);
+    };
+
+    const handleLogout = async () => {
+        setLogoutError("");
+        setIsLoggingOut(true);
+        try {
+            await logout();
+        } catch (error) {
+            if (!isUnauthenticatedError(error)) {
+                setLogoutError("Could not log out. Please try again.");
+                setIsLoggingOut(false);
+                return;
+            }
+        }
+
+        setUserMenuOpen(false);
+        navigate("/login", { replace: true });
     };
 
     const pageTitle = pageTitles[location.pathname]
@@ -146,12 +166,16 @@ function Header({
                                 <Settings size={16} /> Settings
                             </button>
                             <div className="header__user-menu-divider" />
+                            {logoutError ? (
+                                <p className="header__user-menu-error" role="alert">{logoutError}</p>
+                            ) : null}
                             <button
                                 className="header__user-menu-logout"
                                 type="button"
-                                onClick={() => openUserPage("/login")}
+                                onClick={() => void handleLogout()}
+                                disabled={isLoggingOut}
                             >
-                                <LogOut size={16} /> Log out
+                                <LogOut size={16} /> {isLoggingOut ? "Logging out…" : "Log out"}
                             </button>
                         </div>
                     ) : null}

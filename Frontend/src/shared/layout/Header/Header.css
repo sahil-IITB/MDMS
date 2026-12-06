@@ -148,6 +148,12 @@
     background: var(--border);
 }
 
+.header__user-menu-error {
+    margin: 4px 8px;
+    color: var(--danger);
+    font-size: 12px;
+}
+
 .header__user-menu .header__user-menu-logout {
     color: var(--danger);
 }

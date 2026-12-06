@@ -46,6 +46,77 @@ public sealed class ZoneAdminServiceTests
     }
 
     [Fact]
+    public async Task ConsumerQueriesReturnOnlyAccountsFromTheSignedInAdministratorsZone()
+    {
+        await using var dbContext = CreateDbContext();
+        var administrator = CreateUser();
+        var otherAdministrator = CreateUser();
+        var activeConsumer = CreateUser();
+        activeConsumer.DisplayName = "Active consumer";
+        activeConsumer.Email = "active@example.test";
+        activeConsumer.PhoneNumber = "+1 555 0100";
+        var inactiveConsumer = CreateUser();
+        inactiveConsumer.DisplayName = "Inactive consumer";
+        inactiveConsumer.Email = "inactive@example.test";
+        inactiveConsumer.IsActive = false;
+        var foreignConsumer = CreateUser();
+        foreignConsumer.DisplayName = "Foreign consumer";
+        var zone = CreateZone(administrator.Id);
+        var otherZone = CreateZone(otherAdministrator.Id);
+        var activeAccount = new CustomerAccount
+        {
+            Id = Guid.NewGuid(),
+            ApplicationUserId = activeConsumer.Id,
+            ZoneId = zone.Id,
+            ZoneName = zone.Name,
+            IsActive = true
+        };
+        var inactiveAccount = new CustomerAccount
+        {
+            Id = Guid.NewGuid(),
+            ApplicationUserId = inactiveConsumer.Id,
+            ZoneId = zone.Id,
+            ZoneName = zone.Name,
+            IsActive = true
+        };
+        var foreignAccount = new CustomerAccount
+        {
+            Id = Guid.NewGuid(),
+            ApplicationUserId = foreignConsumer.Id,
+            ZoneId = otherZone.Id,
+            ZoneName = otherZone.Name,
+            IsActive = true
+        };
+        var activeMeter = CreateMeter(zone.Id, "ZONE-004");
+        activeMeter.CustomerAccountId = activeAccount.Id;
+        dbContext.Users.AddRange(
+            administrator,
+            otherAdministrator,
+            activeConsumer,
+            inactiveConsumer,
+            foreignConsumer);
+        dbContext.Zones.AddRange(zone, otherZone);
+        dbContext.CustomerAccounts.AddRange(activeAccount, inactiveAccount, foreignAccount);
+        dbContext.Meters.Add(activeMeter);
+        await dbContext.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(dbContext);
+        var service = CreateService(dbContext, provider);
+
+        var consumers = await service.GetConsumersAsync(administrator.Id, CancellationToken.None);
+
+        Assert.NotNull(consumers);
+        Assert.Equal(2, consumers.Count);
+        var activeResult = Assert.Single(consumers, consumer => consumer.Id == activeConsumer.Id.ToString());
+        Assert.Equal("Active", activeResult.Status);
+        Assert.Equal(1, activeResult.MeterCount);
+        Assert.Equal(activeConsumer.PhoneNumber, activeResult.Phone);
+        var inactiveResult = Assert.Single(consumers, consumer => consumer.Id == inactiveConsumer.Id.ToString());
+        Assert.Equal("Inactive", inactiveResult.Status);
+        Assert.Equal(0, inactiveResult.MeterCount);
+    }
+
+    [Fact]
     public async Task AlertStatusCannotBeChangedAcrossZoneBoundaries()
     {
         await using var dbContext = CreateDbContext();

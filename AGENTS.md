@@ -47,7 +47,8 @@ MDMS/
 ├── Backend/
 │   ├── MDMS.API/
 │   │   ├── Controllers/Auth/    Authentication endpoints
-│   │   ├── Identity/            Development seeder and Resend adapter
+│   │   ├── Development/         Development consumer and meter-history seeder
+│   │   ├── Identity/            Identity development seeder and Resend adapter
 │   │   └── Program.cs           Service registration and request pipeline
 │   ├── MDMS.Application/
 │   │   └── Features/            Auth contracts and other feature scaffolds
@@ -55,6 +56,7 @@ MDMS/
 │   ├── MDMS.Infrastructure/
 │   │   ├── Identity/            Identity user model and auth service
 │   │   └── Persistence/         DbContext, migrations, and persistence scaffolds
+│   ├── MDMS.Tests/              Backend service and feature tests
 │   ├── MDMS.sln
 │   └── neon.ts
 └── .agents/skills/              Installed Neon project guidance
@@ -68,6 +70,8 @@ MDMS/
 
 ### Backend baseline before the Profile Settings migration
 
+The bullets in this subsection are a historical snapshot from before profile settings and later feature integrations; use the current behavior sections below for present-day implementation guidance.
+
 - Implemented: .NET 10 solution, ASP.NET Core Identity, login and logout, current-user lookup, antiforgery tokens, Resend password recovery, development account seeding, and EF Core configuration for Neon PostgreSQL.
 - Pending: end-user, zone, and enterprise APIs and their business entities, persistence, and migrations. The current EF Core model contains only Identity tables. The solution has no automated backend test project.
 - Verification: all four projects built with zero warnings and zero errors using `dotnet build Backend/MDMS.sln --no-restore -m:1 -nr:false`. This review did not verify live Neon connectivity or Resend delivery.
@@ -77,8 +81,46 @@ MDMS/
 | Auth | `/login`, `/forgot-password`, `/reset-password/:token` | ASP.NET Core Identity through `/api/auth` |
 | End-user | `/profile` | ASP.NET Core via `/api/end-user/profile` for personal details and notification preferences |
 | End-user | `/dashboard`, `/user/*` | JSON Server |
-| Zone | `/zone/*` | JSON Server |
+| Zone | `/zone/*` | ASP.NET Core zone APIs through `/api/zone/*` |
 | Enterprise | `/enterprise/*` | JSON Server |
+
+### Authentication, role access, and logout
+
+- Public routes are `/login`, `/forgot-password`, and `/reset-password/:token`. Password recovery must remain reachable without a signed-in session.
+- The application root `/` and unknown paths redirect to `/login`. All end-user, Zone Admin, and Enterprise Admin application routes are placed behind `Frontend/src/app/RequireAuth.tsx`.
+- Route groups require the corresponding Identity role: end-user routes require `End-user`, `/zone/*` requires `Zone Admin`, and `/enterprise/*` requires `Enterprise Admin`. Do not rely on the client-side guard as an API security boundary; backend controllers must continue to enforce authorization independently.
+- `RequireAuth` checks the cookie-backed session by calling `GET /api/auth/me` through the credentialed Axios client. It renders no page while checking. A 401 redirects to login, preserving the requested local path so successful sign-in can return the user to that destination. A signed-in user with the wrong role is also redirected to login.
+- If session verification fails because the API cannot be reached or returns a server error, redirect to login with a notice to check the backend. Do not render protected page content or a separate retry screen while the backend is unavailable.
+- Login selects the initial dashboard from the roles returned by the API. If login was initiated by a protected-route redirect, return to that requested path instead; accept only local paths and do not allow external redirect targets.
+- The Header's **Log out** action must call `POST /api/auth/logout`; navigating to `/login` alone does not end the Identity session. The API's `SignInManager.SignOutAsync()` expires the `MDMS.Auth` cookie. Treat an already-unauthenticated 401 as signed out, but display logout failures instead of silently navigating away.
+- State-changing authentication calls must retain credentialed requests and the `X-XSRF-TOKEN` header. Fetch a fresh token with `GET /api/auth/csrf` for logout because the cached pre-login token may no longer match the authenticated principal. Clear the cached request token after logout.
+- Login uses the API's `rememberMe` setting to determine whether the cookie persists beyond the browser session. Explicit logout must expire the cookie regardless of that setting.
+
+### Zone Admin user management
+
+- The Zone Admin **User management** screen at `/zone/users` lists consumer accounts assigned to the signed-in administrator's zone; it is not the staff/team directory. Its data comes from `GET /api/zone/consumers`, exposed to the frontend as the `zoneConsumers` resource in `Frontend/src/features/zone/services/zoneAdminService.ts`.
+- The endpoint is authenticated and zone-scoped. `ZoneAdminService.GetConsumersAsync` resolves the administrator's zone, selects customer accounts with the matching `CustomerAccounts.ZoneId`, and joins each account to its Identity user. Do not build this screen by displaying `GET /api/zone/team` results or by listing meters directly.
+- The consumer DTO contains the account user's ID, name, email, phone, active/inactive status, and meter count. The account is returned once even if it has multiple associated meters; the count is reported separately. Inactive customer accounts remain visible with an `Inactive` status.
+- The screen provides name/email/phone search, active/inactive filtering, paging, counts for total users and active/inactive accounts, and a per-user meter count. Staff invitation controls, team roles, and staff access-suspension actions do not belong on this consumer list.
+- Keep the existing `/api/zone/team` endpoints available for staff/team operations; they are separate from consumer-account listing. When changing the response shape, update `ZoneConsumerDto`, `IZoneAdminService`, `ZoneAdminService`, the controller, and the frontend `ZoneConsumer` type/service together.
+- The zone-consumer query has a backend service test that verifies zone isolation, active/inactive status, phone data, and meter counts. Run the backend test project after changes to this behavior.
+
+- The login page defines its own light/dark palette in `Frontend/src/features/auth/pages/Login.css`. The shared primary button uses `--accent` and `--accent-hover`; keep these values aligned with the page's palette. In dark mode the primary action uses the yellow accent (`#facc15`) and darker hover (`#eab308`).
+
+### Development consumer seed and meter history
+
+- `DevelopmentDataSeeder` generates 20 consumer fixture accounts across the development zones and assigns exactly one deterministic meter to each seeded consumer. Each seeded meter receives 365 consecutive daily readings ending on the current Asia/Kolkata date; the seed also updates the meter's latest-reading and usage fields.
+- Reading IDs are deterministic by consumer and date, so reruns do not duplicate the year of readings. The seeder removes only its deterministic legacy sample readings and stale marked daily readings for the seeded meters; it must preserve unrelated production or user-created records.
+- Run the command only in the Development environment, from the repository root. It applies all pending EF Core migrations before seeding and writes credentials only to a new absolute CSV path outside the repository:
+
+  ```bash
+  dotnet run --project Backend/MDMS.API --launch-profile https -- \
+    --seed-development-data \
+    --credentials-csv /absolute/path/outside/repository/credentials.csv
+  ```
+
+- This command resets passwords for all 25 development fixture accounts (2 enterprise admins, 3 zone admins, and 20 consumers). It refuses to overwrite an existing credentials file. The CSV is sensitive: keep it private, do not inspect or print its contents, do not place it in the repository, and do not share it in logs or source control.
+- The configured Development database was seeded on 2026-12-06. A read-only aggregate verification confirmed 20 seeded meters and exactly 365 daily readings for each. The CSV was generated outside the repository with owner-only file permissions.
 
 - Inspect the feature's existing services and types before changing an endpoint. Verify filters, sorting, pagination, and error handling wherever the feature relies on them.
 - Reuse shared layouts, components, and theme tokens where they fit. Check both light and dark themes when changing shared styles.
@@ -96,6 +138,7 @@ The profile API reads the current account from the Identity cookie. Name and pho
 | `Frontend/` | Serve mock dashboard data in a separate terminal | `npm run server` |
 | `Frontend/` | Lint and build | `npm run lint`, then `npm run build` |
 | `Backend/` | Build the solution | `dotnet build MDMS.sln` |
+| `Backend/` | Run backend tests | `dotnet test MDMS.Tests/MDMS.Tests.csproj` |
 | `Backend/` | Start the HTTPS API with a configured database | `dotnet run --project MDMS.API --launch-profile https` |
 | `Backend/` | Start the API with Neon environment loading | `npm ci`, then `npm run backend` |
 

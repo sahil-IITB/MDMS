@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import FormField from "../../../shared/components/FormField/FormField";
 import Button from "../../../shared/components/Button/Button";
 import './Login.css';
@@ -9,6 +9,11 @@ import { getLoginErrorMessage, login } from "../services/authService";
 
 function Login(){
     const navigate = useNavigate();
+    const location = useLocation();
+    const navigationState = location.state as {
+        from?: { pathname?: string; search?: string; hash?: string };
+        authNotice?: string;
+    } | null;
 
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -21,7 +26,7 @@ function Login(){
         password : "",
     });
 
-    const [loginMessage, setLoginMessage] = useState("");
+    const [loginMessage, setLoginMessage] = useState(navigationState?.authNotice ?? "");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -51,8 +56,12 @@ function Login(){
                 : roles.includes("zone admin")
                     ? "/zone/dashboard"
                     : "/user/dashboard";
+            const requestedPath = navigationState?.from?.pathname;
+            const returnPath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
+                ? `${requestedPath}${navigationState?.from?.search ?? ""}${navigationState?.from?.hash ?? ""}`
+                : null;
 
-            navigate(destination, { replace: true });
+            navigate(returnPath ?? destination, { replace: true });
         } catch (error) {
             setLoginMessage(getLoginErrorMessage(error));
         } finally {
