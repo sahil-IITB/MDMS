@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using MDMS.Application.Features.Billing;
 using MDMS.Application.Features.EndUser;
 using MDMS.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +12,9 @@ namespace MDMS.API.Controllers.EndUser;
 [ApiController]
 [Authorize(Roles = "End-user")]
 [Route("api/end-user")]
-public sealed class EndUserController(IEndUserService endUserService) : ControllerBase
+public sealed class EndUserController(
+    IEndUserService endUserService,
+    IBillPaymentService billPaymentService) : ControllerBase
 {
     [HttpGet("dashboard")]
     public async Task<ActionResult<DashboardSummaryDto>> GetDashboard(CancellationToken cancellationToken)
@@ -168,6 +172,51 @@ public sealed class EndUserController(IEndUserService endUserService) : Controll
         return result is null ? NotFound(AccountNotConfigured()) : Ok(result);
     }
 
+    [HttpPost("bills/{billId:guid}/payments")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<BillPaymentDto>> PayBill(
+        Guid billId,
+        [FromBody] BillPaymentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var applicationUserId = GetApplicationUserId();
+        if (!applicationUserId.HasValue)
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            var result = await billPaymentService.PayAsync(
+                applicationUserId.Value,
+                billId,
+                request.Method,
+                cancellationToken);
+            return result.Error switch
+            {
+                BillPaymentError.None => Ok(result.Payment),
+                BillPaymentError.BillNotFound => NotFound(),
+                BillPaymentError.AlreadyPaid => Conflict(BillAlreadyPaid()),
+                BillPaymentError.InvalidMethod => BadRequest(new ProblemDetails
+                {
+                    Status = StatusCodes.Status400BadRequest,
+                    Title = "Payment method not supported",
+                    Detail = "Choose UPI, Card, or Net banking."
+                }),
+                _ => throw new ArgumentOutOfRangeException(nameof(result.Error))
+            };
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is Npgsql.PostgresException
+            {
+                SqlState: Npgsql.PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "IX_Payments_BillId"
+            })
+        {
+            return Conflict(BillAlreadyPaid());
+        }
+    }
+
     [HttpGet("notifications")]
     public async Task<ActionResult<PagedResult<EndUserNotificationDto>>> GetNotifications(
         [FromQuery] bool unreadOnly = false,
@@ -239,5 +288,12 @@ public sealed class EndUserController(IEndUserService endUserService) : Controll
         Status = StatusCodes.Status404NotFound,
         Title = "End-user account not configured",
         Detail = "No active customer account is linked to this signed-in user."
+    };
+
+    private static ProblemDetails BillAlreadyPaid() => new()
+    {
+        Status = StatusCodes.Status409Conflict,
+        Title = "Bill already paid",
+        Detail = "This bill already has a successful payment."
     };
 }

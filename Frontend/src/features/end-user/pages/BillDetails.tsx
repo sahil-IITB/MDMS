@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import axios from "axios";
 import { ArrowLeft, Download, Printer, ReceiptText } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
@@ -7,7 +8,7 @@ import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
 import Loader from "../../../shared/components/Loader/Loader";
-import { getBillById, getBillDays } from "../services/billsService";
+import { getBillById, getBillDays, payUserBill } from "../services/billsService";
 import type { Bill, BillDay } from "../types/bill";
 import "./BillDetails.css";
 
@@ -100,10 +101,19 @@ type BillDetailsState =
     | { billId: string; status: "error"; message: string }
     | null;
 
+interface ApiProblem {
+    title?: string;
+    detail?: string;
+}
+
 function BillDetails() {
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
+    const [paymentMethod, setPaymentMethod] = useState("UPI");
+    const [paymentLoading, setPaymentLoading] = useState(false);
+    const [paymentMessage, setPaymentMessage] = useState("");
+    const [paymentError, setPaymentError] = useState(false);
 
     useEffect(() => {
         if (!billId) return;
@@ -140,6 +150,42 @@ function BillDetails() {
     const bill = currentDetails?.status === "success" ? currentDetails.bill : null;
     const days = currentDetails?.status === "success" ? currentDetails.days : [];
     const error = currentDetails?.status === "error" ? currentDetails.message : "";
+
+    const submitPayment = async (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (!bill) return;
+
+        setPaymentLoading(true);
+        setPaymentMessage("");
+        setPaymentError(false);
+        try {
+            const response = await payUserBill(bill.id, paymentMethod);
+            if (response.data.status === "Successful") {
+                setDetailsState((current) =>
+                    current?.status === "success"
+                        ? { ...current, bill: { ...current.bill, status: "Paid" } }
+                        : current,
+                );
+                setPaymentMessage(`Payment received. Receipt: ${response.data.transactionId}`);
+            } else {
+                setPaymentError(true);
+                setPaymentMessage(response.data.failureReason ?? "Payment failed. You can try again.");
+            }
+        } catch (requestError) {
+            setPaymentError(true);
+            setPaymentMessage(
+                axios.isAxiosError<ApiProblem>(requestError)
+                    ? requestError.response?.data?.detail ??
+                        requestError.response?.data?.title ??
+                        "Payment could not be completed. Please try again."
+                    : requestError instanceof Error
+                        ? requestError.message
+                        : "Payment could not be completed. Please try again.",
+            );
+        } finally {
+            setPaymentLoading(false);
+        }
+    };
 
     const columns: DataTableColumn<BillDay>[] = [
         {
@@ -240,11 +286,30 @@ function BillDetails() {
                             </div>
                         </div>
 
-                        {bill.status !== "Paid" && (
-                            <p className="bill-payment-notice">
-                                Online payment is not available here yet. This page displays bill details and recorded payment history only.
+                        {bill.status !== "Paid" ? (
+                            <form className="bill-payment-form" onSubmit={submitPayment}>
+                                <label>
+                                    Payment method
+                                    <select
+                                        value={paymentMethod}
+                                        onChange={(event) => setPaymentMethod(event.target.value)}
+                                        disabled={paymentLoading}
+                                    >
+                                        <option value="UPI">UPI</option>
+                                        <option value="Card">Card</option>
+                                        <option value="Net banking">Net banking</option>
+                                    </select>
+                                </label>
+                                <Button type="submit" disabled={paymentLoading}>
+                                    {paymentLoading ? "Processing…" : `Pay ${CURRENCY_FORMATTER.format(bill.amount)}`}
+                                </Button>
+                            </form>
+                        ) : null}
+                        {paymentMessage ? (
+                            <p className={`bill-payment-message${paymentError ? " bill-payment-message--error" : ""}`} role={paymentError ? "alert" : "status"}>
+                                {paymentMessage}
                             </p>
-                        )}
+                        ) : null}
 
                         {days.length > 0 ? (
                             <DataTable

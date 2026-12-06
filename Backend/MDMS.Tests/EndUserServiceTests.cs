@@ -46,6 +46,32 @@ public sealed class EndUserServiceTests
     }
 
     [Fact]
+    public async Task GetBillsTreatsPastDuePendingBillsAsOverdueAndIncludesTheLateFee()
+    {
+        using var dbContext = CreateDbContext();
+        var userId = Guid.NewGuid();
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = userId };
+        var bill = CreateBill(account.Id, new DateOnly(2026, 11, 1), BillStatus.Pending, "November 2026");
+        bill.DueDate = new DateOnly(2026, 11, 12);
+        account.Bills.Add(bill);
+        dbContext.CustomerAccounts.Add(account);
+        await dbContext.SaveChangesAsync();
+
+        var result = await CreateService(dbContext).GetBillsAsync(
+            userId,
+            BillStatus.Overdue,
+            null,
+            page: 1,
+            pageSize: 10,
+            CancellationToken.None);
+
+        Assert.NotNull(result);
+        var returnedBill = Assert.Single(result.Data);
+        Assert.Equal("Overdue", returnedBill.Status);
+        Assert.Equal(148.45m, returnedBill.Amount);
+    }
+
+    [Fact]
     public async Task GetBill_DoesNotRevealBillsOwnedByAnotherCustomer()
     {
         using var dbContext = CreateDbContext();

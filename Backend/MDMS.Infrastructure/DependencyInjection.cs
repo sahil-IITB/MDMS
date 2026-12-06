@@ -1,5 +1,6 @@
 using MDMS.Application.Features.EndUser;
 using MDMS.Application.Features.Auth;
+using MDMS.Application.Features.Billing;
 using MDMS.Application.Features.Enterprise;
 using MDMS.Application.Features.Analytics;
 using MDMS.Application.Features.Alerts;
@@ -9,6 +10,7 @@ using MDMS.Application.Features.Meters;
 using MDMS.Application.Features.Users;
 using MDMS.Application.Features.Zones;
 using MDMS.Infrastructure.Features.Meters;
+using MDMS.Infrastructure.Features.Billing;
 using MDMS.Infrastructure.Features.Enterprise;
 using MDMS.Infrastructure.Features.Analytics;
 using MDMS.Infrastructure.Features.Alerts;
@@ -57,6 +59,9 @@ public static class DependencyInjection
         services.AddScoped<EndUserService>();
         services.AddScoped<IEndUserService>(serviceProvider =>
             serviceProvider.GetRequiredService<EndUserService>());
+        services.AddScoped<IBillingService, BillingService>();
+        services.AddScoped<IBillPaymentService, BillPaymentService>();
+        services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
         services.AddScoped<IZoneAdminService, ZoneAdminService>();
 
         return services;

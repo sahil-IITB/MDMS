@@ -28,6 +28,17 @@ export interface Payment {
     status: "Successful" | "Failed";
 }
 
+export interface BillPaymentResult {
+    id: string;
+    billId: string;
+    paymentDate: string;
+    amount: number;
+    method: string;
+    transactionId: string;
+    status: "Successful" | "Failed";
+    failureReason: string | null;
+}
+
 export interface PaginatedBillsResponse {
     first: number;
     prev: number | null;

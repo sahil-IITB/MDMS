@@ -1,5 +1,6 @@
 using System.Globalization;
 using MDMS.Application.Features.EndUser;
+using MDMS.Domain.Billing;
 using MDMS.Domain.Entities;
 using MDMS.Domain.Enums;
 using MDMS.Infrastructure.Persistence;
@@ -55,7 +56,7 @@ public sealed class EndUserService(
                 bill.CustomerAccountId == account.Id &&
                 bill.BillingMonth >= monthStart &&
                 bill.BillingMonth < nextMonthStart)
-            .Select(bill => new { bill.Amount, bill.DueDate })
+            .Select(bill => new { bill.Amount, bill.DueDate, bill.Status })
             .FirstOrDefaultAsync(cancellationToken);
 
         var outstandingBalance = await dbContext.Bills
@@ -63,7 +64,15 @@ public sealed class EndUserService(
             .Where(bill =>
                 bill.CustomerAccountId == account.Id &&
                 bill.Status != BillStatus.Paid)
-            .SumAsync(bill => (decimal?)bill.Amount, cancellationToken) ?? 0m;
+            .SumAsync(
+                bill => (decimal?)(bill.Amount +
+                    (bill.Status == BillStatus.Pending && bill.DueDate < today
+                        ? TariffCalculator.LateFee
+                        : 0m)),
+                cancellationToken) ?? 0m;
+        var currentBillAmount = currentBill is null
+            ? 0m
+            : GetEffectiveBillAmount(currentBill.Amount, currentBill.DueDate, currentBill.Status, today);
 
         var lastPayment = await dbContext.Payments
             .AsNoTracking()
@@ -89,7 +98,7 @@ public sealed class EndUserService(
             meter?.MeterNumber ?? string.Empty,
             lastSynced,
             currentConsumption,
-            currentBill?.Amount ?? 0m,
+            currentBillAmount,
             currentBill?.DueDate,
             outstandingBalance,
             lastPayment?.Amount ?? 0m,
@@ -231,7 +240,20 @@ public sealed class EndUserService(
             .AsNoTracking()
             .Where(bill => bill.CustomerAccountId == account.Id);
 
-        if (status.HasValue)
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(account.TimeZoneId);
+        var today = ToLocalDate(timeProvider.GetUtcNow(), timeZone);
+        if (status == BillStatus.Overdue)
+        {
+            query = query.Where(bill =>
+                bill.Status == BillStatus.Overdue ||
+                (bill.Status == BillStatus.Pending && bill.DueDate < today));
+        }
+        else if (status == BillStatus.Pending)
+        {
+            query = query.Where(bill =>
+                bill.Status == BillStatus.Pending && bill.DueDate >= today);
+        }
+        else if (status.HasValue)
         {
             query = query.Where(bill => bill.Status == status.Value);
         }
@@ -255,7 +277,7 @@ public sealed class EndUserService(
                 bill.DueDate,
                 bill.Status))
             .ToListAsync(cancellationToken);
-        var data = bills.Select(ToBillDto).ToArray();
+        var data = bills.Select(bill => ToBillDto(bill, today)).ToArray();
 
         return CreatePage(page, pageSize, totalItems, data);
     }
@@ -265,15 +287,17 @@ public sealed class EndUserService(
         Guid billId,
         CancellationToken cancellationToken)
     {
-        var accountId = await GetAccountIdAsync(applicationUserId, cancellationToken);
-        if (!accountId.HasValue)
+        var account = await GetAccountAsync(applicationUserId, cancellationToken);
+        if (account is null)
         {
             return null;
         }
 
+        var timeZone = TimeZoneInfo.FindSystemTimeZoneById(account.TimeZoneId);
+        var today = ToLocalDate(timeProvider.GetUtcNow(), timeZone);
         var bill = await dbContext.Bills
             .AsNoTracking()
-            .Where(bill => bill.CustomerAccountId == accountId.Value && bill.Id == billId)
+            .Where(bill => bill.CustomerAccountId == account.Id && bill.Id == billId)
             .Select(bill => new BillProjection(
                 bill.Id,
                 bill.BillingMonth,
@@ -282,7 +306,7 @@ public sealed class EndUserService(
                 bill.DueDate,
                 bill.Status))
             .SingleOrDefaultAsync(cancellationToken);
-        return bill is null ? null : ToBillDto(bill);
+        return bill is null ? null : ToBillDto(bill, today);
     }
 
     public async Task<IReadOnlyList<BillDailyReadingDto>?> GetBillReadingsAsync(
@@ -496,14 +520,27 @@ public sealed class EndUserService(
             data);
     }
 
-    private static BillDto ToBillDto(BillProjection bill) =>
-        new(
+    private static BillDto ToBillDto(BillProjection bill, DateOnly today)
+    {
+        var isOverdue = bill.Status == BillStatus.Overdue ||
+            (bill.Status == BillStatus.Pending && today > bill.DueDate);
+        return new BillDto(
             bill.Id,
             bill.BillingMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             bill.BillingMonthLabel,
-            bill.Amount,
+            GetEffectiveBillAmount(bill.Amount, bill.DueDate, bill.Status, today),
             bill.DueDate,
-            bill.Status.ToString());
+            isOverdue ? BillStatus.Overdue.ToString() : bill.Status.ToString());
+    }
+
+    private static decimal GetEffectiveBillAmount(
+        decimal amount,
+        DateOnly dueDate,
+        BillStatus status,
+        DateOnly today) =>
+        status == BillStatus.Pending && today > dueDate
+            ? amount + TariffCalculator.LateFee
+            : amount;
 
     private sealed record BillProjection(
         Guid Id,

@@ -15,6 +15,9 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(payment => payment.Status).HasConversion<string>().HasMaxLength(20);
         builder.HasIndex(payment => payment.TransactionId).IsUnique();
         builder.HasIndex(payment => new { payment.BillId, payment.PaymentDate });
+        builder.HasIndex(payment => payment.BillId)
+            .IsUnique()
+            .HasFilter("\"Status\" = 'Successful'");
         builder.HasOne(payment => payment.Bill)
             .WithMany(bill => bill.Payments)
             .HasForeignKey(payment => payment.BillId)

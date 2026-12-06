@@ -1,4 +1,5 @@
 import BackendAPI from "../../../services/backendApi";
+import { getCsrfToken } from "../../auth/services/authService";
 import type {
     EnterpriseDashboard,
     ReportPeriod,
@@ -32,3 +33,18 @@ export const getUserStatusByYear = (): Promise<UserStatusYear[]> =>
     BackendAPI.get<UserStatusYear[]>("/analytics/user-status-by-year").then(
         (response) => response.data,
     );
+
+export interface MonthlyBillGenerationResult {
+    billingMonth: string;
+    generatedCount: number;
+    skippedExistingCount: number;
+}
+
+export async function generateMonthlyBills(month: string) {
+    const requestToken = await getCsrfToken();
+    return BackendAPI.post<MonthlyBillGenerationResult>(
+        "/billing/monthly",
+        { month },
+        { headers: { "X-XSRF-TOKEN": requestToken } },
+    );
+}
