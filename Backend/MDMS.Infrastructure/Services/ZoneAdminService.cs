@@ -413,6 +413,32 @@ public sealed class ZoneAdminService(
         return members.Select(ToUserDto).ToArray();
     }
 
+    public async Task<IReadOnlyList<ZoneConsumerDto>?> GetConsumersAsync(
+        Guid administratorUserId,
+        CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (zoneId is null)
+        {
+            return null;
+        }
+
+        return await (
+            from account in dbContext.CustomerAccounts.AsNoTracking()
+            join user in dbContext.Users.AsNoTracking()
+                on account.ApplicationUserId equals user.Id
+            where account.ZoneId == zoneId
+            orderby user.DisplayName
+            select new ZoneConsumerDto(
+                user.Id.ToString(),
+                user.DisplayName,
+                user.Email ?? string.Empty,
+                user.PhoneNumber ?? string.Empty,
+                account.IsActive && user.IsActive ? "Active" : "Inactive",
+                dbContext.Meters.Count(meter => meter.CustomerAccountId == account.Id)))
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<ZoneUserDto?> InviteUserAsync(
         Guid administratorUserId,
         ZoneUserInviteRequest request,

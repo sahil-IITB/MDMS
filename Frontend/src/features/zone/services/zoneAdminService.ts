@@ -5,6 +5,7 @@ const collectionRoutes: Record<string, string> = {
     zoneDashboardStats: "/zone/dashboard",
     zoneMeters: "/zone/meters",
     zoneUsers: "/zone/team",
+    zoneConsumers: "/zone/consumers",
     zoneAlerts: "/zone/alerts",
     zoneReports: "/zone/reports/library",
     zoneAreaUsage: "/zone/reports/area-usage",

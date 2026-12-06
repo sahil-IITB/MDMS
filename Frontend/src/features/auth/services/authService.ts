@@ -31,6 +31,23 @@ export async function login(
     return response.data;
 }
 
+export async function getCurrentUser(): Promise<AuthUser> {
+    const response = await authApi.get<AuthUser>("/auth/me");
+    return response.data;
+}
+
+export async function logout(): Promise<void> {
+    const token = await getCsrfToken();
+    await authApi.post("/auth/logout", {}, {
+        headers: { "X-XSRF-TOKEN": token },
+    });
+    csrfToken = null;
+}
+
+export function isUnauthenticatedError(error: unknown): boolean {
+    return axios.isAxiosError(error) && error.response?.status === 401;
+}
+
 export async function requestPasswordReset(email: string): Promise<void> {
     const token = csrfToken ?? await getCsrfToken();
     await authApi.post("/auth/forgot-password", { email }, {

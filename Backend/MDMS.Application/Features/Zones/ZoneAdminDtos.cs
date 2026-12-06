@@ -106,6 +106,15 @@ public sealed record ZoneUserDto(
     string LastActive,
     string JoinedOn);
 
+/// <summary>Represents a consumer account assigned to a zone.</summary>
+public sealed record ZoneConsumerDto(
+    string Id,
+    string Name,
+    string Email,
+    string Phone,
+    string Status,
+    int MeterCount);
+
 public sealed record ZoneUserInviteRequest(
     string Name,
     string Email,

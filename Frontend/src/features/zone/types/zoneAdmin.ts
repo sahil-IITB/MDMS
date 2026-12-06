@@ -29,6 +29,15 @@ export interface ZoneUser {
     joinedOn: string;
 }
 
+export interface ZoneConsumer {
+    id: string;
+    name: string;
+    email: string;
+    phone: string;
+    status: "Active" | "Inactive";
+    meterCount: number;
+}
+
 export interface ZoneAlert {
     id: string;
     title: string;

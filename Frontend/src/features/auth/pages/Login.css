@@ -16,6 +16,8 @@
     --text-secondary: #a3a3a3;
     --border: #333333;
     --primary: #facc15;
+    --accent: #facc15;
+    --accent-hover: #eab308;
 }
 
 .login-page--dark .login-brand__logo {
