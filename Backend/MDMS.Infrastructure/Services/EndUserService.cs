@@ -22,6 +22,7 @@ public sealed class EndUserService(
             return null;
         }
 
+        // Dashboard date boundaries follow the customer's local calendar day, then convert to UTC for querying readings.
         var timeZone = TimeZoneInfo.FindSystemTimeZoneById(account.TimeZoneId);
         var today = ToLocalDate(timeProvider.GetUtcNow(), timeZone);
         var todayStart = ToUtcStart(today, timeZone);
