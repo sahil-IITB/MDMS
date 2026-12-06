@@ -104,6 +104,7 @@ public sealed class CachedEndUserService(
         int pageSize,
         CancellationToken cancellationToken)
     {
+        // Changing the version gives future reads a new cache key and makes older notification entries unreachable.
         var version = GetNotificationCacheVersion(applicationUserId);
         return GetCachedAsync(
             CacheKey(applicationUserId, $"notifications:{version}:{unreadOnly}:{page}:{pageSize}"),
