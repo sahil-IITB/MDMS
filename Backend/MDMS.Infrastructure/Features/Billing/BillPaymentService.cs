@@ -30,6 +30,7 @@ public sealed class BillPaymentService(
 
         await using var transaction =
             await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        // Keep the paid-status check and payment record atomic when requests for the same bill overlap.
         var bill = await db.Bills
             .Include(item => item.CustomerAccount)
             .SingleOrDefaultAsync(

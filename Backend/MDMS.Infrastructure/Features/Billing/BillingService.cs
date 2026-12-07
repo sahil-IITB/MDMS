@@ -26,6 +26,7 @@ public sealed class BillingService(
         await using var transaction =
             await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
+        // Serialize the existing-bill check with inserts so concurrent runs cannot bill an account twice.
         var existingAccountIds = await db.Bills
             .Where(bill => bill.BillingMonth == billingMonth)
             .Select(bill => bill.CustomerAccountId)

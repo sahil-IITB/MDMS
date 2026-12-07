@@ -14,7 +14,7 @@ public static class TariffCalculator
     public const decimal LateFee = 25m;
 
 
-// Each rate applies only to the units in its band: 0–100, 101–200, and above 200.
+    // Apply each rate only to the units in its band; higher usage does not reprice earlier units.
     public static TariffBreakdown Calculate(decimal units, DateOnly dueDate, DateOnly today)
     {
         if (units < 0)
