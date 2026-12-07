@@ -1,0 +1,15 @@
+**
+!MDMS.API/
+!MDMS.API/**
+!MDMS.Application/
+!MDMS.Application/**
+!MDMS.Domain/
+!MDMS.Domain/**
+!MDMS.Infrastructure/
+!MDMS.Infrastructure/**
+
+**/bin
+**/obj
+**/.env*
+**/secrets.json
+**/appsettings.*.local.json
