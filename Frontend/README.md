@@ -16,7 +16,7 @@ Configure and start the API by following the [Backend setup guide](../Backend/RE
 npm run dev
 ```
 
-Vite proxies `/api` requests to `https://localhost:7001` by default. To use a different API origin, set `VITE_API_BASE_URL` in an ignored local file such as `.env.local`; include the `/api` path. Never put database credentials, email-provider keys, or other server secrets in frontend environment variables.
+Vite loads the Git-ignored `Frontend/.env`. Set `VITE_API_BASE_URL=/api` to use the local Vite proxy to `https://localhost:7001`. For a different API origin, set its full URL including `/api`. Keep database credentials and email-provider keys in backend configuration.
 
 ## Routes and access
 

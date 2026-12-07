@@ -143,7 +143,7 @@ The profile API reads the current account from the Identity cookie. Name and pho
 | `Backend/` | Build the solution | `dotnet build MDMS.sln` |
 | `Backend/` | Run backend tests | `dotnet test MDMS.Tests/MDMS.Tests.csproj` |
 | `Backend/` | Start the HTTPS API with a configured database | `dotnet run --project MDMS.API --launch-profile https` |
-| `Backend/` | Start the API with Neon environment loading | `npm ci`, then `npm run backend` |
+| `Backend/` | Start the API using `Backend/.env` | `npm run backend` (Node.js 22 or later) |
 
 Use `npm run seed:enterprise` and `npm run seed:end-user` from `Frontend/` when you need to regenerate demo fixtures. Review any resulting changes to the tracked `db.json` before committing.
 
