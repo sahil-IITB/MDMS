@@ -6,6 +6,7 @@ using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.API.Identity;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.EntityFrameworkCore;
 using Resend;
@@ -125,6 +126,18 @@ if (app.Environment.IsDevelopment())
         app.Services,
         app.Configuration,
         app.Logger);
+}
+
+if (builder.Configuration["RENDER"] == "true")
+{
+    // Render terminates TLS at its edge and forwards the original scheme.
+    var forwardedHeaders = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedProto
+    };
+    forwardedHeaders.KnownIPNetworks.Clear();
+    forwardedHeaders.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwardedHeaders);
 }
 
 app.UseHttpsRedirection();
