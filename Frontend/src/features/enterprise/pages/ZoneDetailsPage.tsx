@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import Loader from "../../../shared/components/Loader/Loader";
@@ -19,7 +18,15 @@ export default function ZoneDetailsPage() {
     const { zoneId = "" } = useParams<{ zoneId: string }>();
     const zone = useAsync(() => getZoneById(zoneId), [zoneId]);
     const summary = useAsync(() => getZoneSummary(zoneId), [zoneId]);
-    const [view, setView] = useState<ZoneView>("meters");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const view: ZoneView = searchParams.get("view") === "users" ? "users" : "meters";
+    const setView = (nextView: ZoneView) => {
+        setSearchParams((previous) => {
+            const next = new URLSearchParams(previous);
+            next.set("view", nextView);
+            return next;
+        }, { replace: true });
+    };
 
     if (zone.loading && !zone.data) return <Loader />;
     if (zone.error || !zone.data) {

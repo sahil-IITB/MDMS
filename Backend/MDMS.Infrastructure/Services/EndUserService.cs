@@ -172,7 +172,9 @@ public sealed class EndUserService(
         DateOnly? endDate,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true)
     {
         var account = await GetAccountAsync(applicationUserId, cancellationToken);
         if (account is null)
@@ -197,9 +199,16 @@ public sealed class EndUserService(
         }
 
         var totalItems = await query.CountAsync(cancellationToken);
-        var readings = await query
-            .OrderByDescending(reading => reading.RecordedAt)
-            .ThenByDescending(reading => reading.Id)
+        var ordered = (sort, descending) switch
+        {
+            ("reading", true) => query.OrderByDescending(reading => reading.ReadingKwh),
+            ("reading", false) => query.OrderBy(reading => reading.ReadingKwh),
+            ("difference", true) => query.OrderByDescending(reading => reading.ConsumptionKwh),
+            ("difference", false) => query.OrderBy(reading => reading.ConsumptionKwh),
+            (_, false) => query.OrderBy(reading => reading.RecordedAt),
+            _ => query.OrderByDescending(reading => reading.RecordedAt)
+        };
+        var readings = await ordered.ThenByDescending(reading => reading.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(reading => new ReadingDetailsProjection(
@@ -229,7 +238,9 @@ public sealed class EndUserService(
         string? search,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true)
     {
         var account = await GetAccountAsync(applicationUserId, cancellationToken);
         if (account is null)
@@ -266,8 +277,20 @@ public sealed class EndUserService(
         }
 
         var totalItems = await query.CountAsync(cancellationToken);
-        var bills = await query
-            .OrderByDescending(bill => bill.BillingMonth)
+        var ordered = (sort, descending) switch
+        {
+            ("amount", true) => query.OrderByDescending(bill => bill.Amount),
+            ("amount", false) => query.OrderBy(bill => bill.Amount),
+            ("dueDate", true) => query.OrderByDescending(bill => bill.DueDate),
+            ("dueDate", false) => query.OrderBy(bill => bill.DueDate),
+            ("status", true) => query.OrderByDescending(bill => bill.Status == BillStatus.Pending && bill.DueDate < today
+                ? BillStatus.Overdue : bill.Status),
+            ("status", false) => query.OrderBy(bill => bill.Status == BillStatus.Pending && bill.DueDate < today
+                ? BillStatus.Overdue : bill.Status),
+            (_, false) => query.OrderBy(bill => bill.BillingMonth),
+            _ => query.OrderByDescending(bill => bill.BillingMonth)
+        };
+        var bills = await ordered.ThenBy(bill => bill.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(bill => new BillProjection(
@@ -385,7 +408,9 @@ public sealed class EndUserService(
         bool unreadOnly,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? search = null,
+        bool descending = true)
     {
         var account = await GetAccountAsync(applicationUserId, cancellationToken);
         if (account is null)
@@ -401,10 +426,17 @@ public sealed class EndUserService(
             query = query.Where(notification => !notification.IsRead);
         }
 
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+            query = query.Where(notification => notification.Title.ToLower().Contains(term) ||
+                notification.Message.ToLower().Contains(term));
+        }
+
         var totalItems = await query.CountAsync(cancellationToken);
-        var data = await query
-            .OrderByDescending(notification => notification.CreatedAt)
-            .ThenByDescending(notification => notification.Id)
+        var ordered = descending ? query.OrderByDescending(notification => notification.CreatedAt)
+            : query.OrderBy(notification => notification.CreatedAt);
+        var data = await ordered.ThenByDescending(notification => notification.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(notification => new EndUserNotificationDto(

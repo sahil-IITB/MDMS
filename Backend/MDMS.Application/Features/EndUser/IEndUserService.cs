@@ -17,7 +17,9 @@ public interface IEndUserService
         DateOnly? endDate,
         int page,
         int pageSize,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true);
 
     Task<PagedResult<BillDto>?> GetBillsAsync(
         Guid applicationUserId,
@@ -25,7 +27,9 @@ public interface IEndUserService
         string? search,
         int page,
         int pageSize,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true);
 
     Task<BillDto?> GetBillAsync(Guid applicationUserId, Guid billId, CancellationToken cancellationToken);
 
@@ -45,7 +49,9 @@ public interface IEndUserService
         bool unreadOnly,
         int page,
         int pageSize,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? search = null,
+        bool descending = true);
 
     Task<bool?> MarkNotificationReadAsync(
         Guid applicationUserId,

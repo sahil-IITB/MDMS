@@ -92,7 +92,7 @@ The bullets in this subsection are a historical snapshot from before profile set
 - Public routes are `/login`, `/forgot-password`, and `/reset-password/:token`. Password recovery must remain reachable without a signed-in session.
 - The application root `/` and unknown paths redirect to `/login`. All end-user, Zone Admin, and Enterprise Admin application routes are placed behind `Frontend/src/app/RequireAuth.tsx`.
 - Route groups require the corresponding Identity role: end-user routes require `End-user`, `/zone/*` requires `Zone Admin`, and `/enterprise/*` requires `Enterprise Admin`. Do not rely on the client-side guard as an API security boundary; backend controllers must continue to enforce authorization independently.
-- `RequireAuth` checks the cookie-backed session by calling `GET /api/auth/me` through the credentialed Axios client. It renders no page while checking. A 401 redirects to login, preserving the requested local path so successful sign-in can return the user to that destination. A signed-in user with the wrong role is also redirected to login.
+- `RequireAuth` checks the cookie-backed session by calling `GET /api/auth/me` through the credentialed Axios client. It renders no page while checking. A 401 redirects to login, preserving the requested local path so successful sign-in can return the user to that destination. A signed-in user with the wrong role sees Access denied and a link to their own dashboard.
 - If session verification fails because the API cannot be reached or returns a server error, redirect to login with a notice to check the backend. Do not render protected page content or a separate retry screen while the backend is unavailable.
 - Login selects the initial dashboard from the roles returned by the API. If login was initiated by a protected-route redirect, return to that requested path instead; accept only local paths and do not allow external redirect targets.
 - The Header's **Log out** action must call `POST /api/auth/logout`; navigating to `/login` alone does not end the Identity session. The API's `SignInManager.SignOutAsync()` expires the `MDMS.Auth` cookie. Treat an already-unauthenticated 401 as signed out, but display logout failures instead of silently navigating away.
@@ -113,7 +113,8 @@ The bullets in this subsection are a historical snapshot from before profile set
 ### Development consumer seed and meter history
 
 - `DevelopmentDataSeeder` generates 20 consumer fixture accounts across the development zones and assigns exactly one deterministic meter to each seeded consumer. Each seeded meter receives 365 consecutive daily readings ending on the current Asia/Kolkata date; the seed also updates the meter's latest-reading and usage fields.
-- Reading IDs are deterministic by consumer and date, so reruns do not duplicate the year of readings. The seeder removes only its deterministic legacy sample readings and stale marked daily readings for the seeded meters; it must preserve unrelated production or user-created records.
+- For hourly chart demos, add `--hourly-readings` to the Development seed command. This keeps the 365-day range and replaces daily samples for the latest 90 days with 24 hourly readings per day on three fixture meters.
+- Reading IDs are deterministic by consumer and timestamp, so reruns do not duplicate the year of readings. The seeder removes only its deterministic legacy sample readings and stale marked daily readings for the seeded meters; it must preserve unrelated production or user-created records.
 - Run the command only in the Development environment, from the repository root. It applies all pending EF Core migrations before seeding and writes credentials only to a new absolute CSV path outside the repository:
 
   ```bash
@@ -133,6 +134,8 @@ The bullets in this subsection are a historical snapshot from before profile set
 The profile API reads the current account from the Identity cookie. Name and phone edits use the existing Identity user record. The email is displayed from the sign-in account. Apply the `EndUserProfilePreferences` migration before using the screen with an existing database.
 
 ## Local development and checks
+
+- The production frontend is hosted on Vercel. `Frontend/vercel.json` rewrites `/api/*` to the ASP.NET Core backend on Render and serves the React entry point for client routes. Keep the Vercel frontend on the relative `/api` base URL for this setup.
 
 | Directory | Task | Command |
 | --- | --- | --- |

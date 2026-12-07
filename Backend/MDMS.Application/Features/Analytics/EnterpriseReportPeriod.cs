@@ -4,5 +4,6 @@ public enum EnterpriseReportPeriod
 {
     Week,
     Month,
-    Year
+    Year,
+    Day
 }

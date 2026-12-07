@@ -1,11 +1,13 @@
 using MDMS.Application.Features.AuditLogs;
 using MDMS.Application.Features.Zones;
 using MDMS.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/audit-logs")]
 public sealed class EnterpriseAuditLogsController(
     IAuditLogQueryService auditLogQueryService) : ControllerBase

@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { lazy, Suspense, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../shared/layout/AppLayout/AppLayout";
@@ -60,6 +61,11 @@ function AppRoutes() {
         <Routes>
             {/*================= AUTHENTICATION =================*/}
             <Route path="/login" element={<Login />} />
+            <Route path="/session-expired" element={<main style={{ padding: "2rem" }}>
+                <h1>Session expired</h1>
+                <p>You were signed out after a period of inactivity.</p>
+                <Link to="/login">Sign in again</Link>
+            </main>} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password/:token" element={<ResetPassword />} />
 
@@ -87,12 +93,14 @@ function AppRoutes() {
                     <Route path="reports" element={<ZoneReports />} />
                     <Route path="alerts" element={<ZoneAlerts />} />
                     <Route path="settings" element={<ZoneSettings />} />
+                    <Route path="profile" element={<ProfileSettings />} />
                 </Route>
             </Route>
 
             <Route element={<RequireAuth allowedRoles={["Enterprise Admin"]} />}>
                 <Route element={<AppLayout />}>
                     {/* ================= ENTERPRISE MODULE ================= */}
+                    <Route path="/enterprise/profile" element={<ProfileSettings />} />
                     <Route
                         path="/enterprise"
                         element={<Navigate to="/enterprise/dashboard" replace />}

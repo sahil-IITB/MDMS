@@ -1,3 +1,4 @@
+import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarClock, CircleCheck, Clock3, ReceiptText, Wrench, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -56,19 +57,22 @@ type NotificationsState =
 
 function Alerts() {
     const navigate = useNavigate();
-    const [filter, setFilter] = useState<"all" | "unread">("all");
-    const [page, setPage] = useState(1);
+    const table = useEndUserTableUrl("date");
+    const filter = table.params.get("filter") === "unread" ? "unread" : "all";
+    const { page, setPage } = table;
     const [refreshVersion, setRefreshVersion] = useState(0);
     const [requestState, setRequestState] = useState<NotificationsState>(null);
     const [mutationPending, setMutationPending] = useState(false);
     const [mutationError, setMutationError] = useState("");
     const unreadOnly = filter === "unread";
-    const queryKey = `${filter}:${page}:${refreshVersion}`;
+    const search = table.params.get("search") ?? "";
+    const descending = table.descending;
+    const queryKey = JSON.stringify([filter, page, refreshVersion, search, descending]);
 
     useEffect(() => {
         let isCurrent = true;
 
-        getEndUserNotifications(page, unreadOnly)
+        getEndUserNotifications(page, unreadOnly, search, descending)
             .then((response) => {
                 if (isCurrent) {
                     setRequestState({
@@ -93,7 +97,7 @@ function Alerts() {
         return () => {
             isCurrent = false;
         };
-    }, [page, queryKey, unreadOnly]);
+    }, [page, queryKey, unreadOnly, search, descending]);
 
     const currentRequest = requestState?.queryKey === queryKey ? requestState : null;
     const loading = currentRequest === null;
@@ -103,8 +107,7 @@ function Alerts() {
     const error = currentRequest?.status === "error" ? currentRequest.message : "";
 
     const chooseFilter = (nextFilter: "all" | "unread") => {
-        setFilter(nextFilter);
-        setPage(1);
+        table.filter("filter", nextFilter === "unread" ? nextFilter : "");
     };
 
     const refreshAfterRead = () => {
@@ -177,6 +180,16 @@ function Alerts() {
                         >
                             Unread
                         </Button>
+                    </div>
+                    <div className="alerts-filter">
+                        <input className="alerts-query-control" type="search" aria-label="Search notifications"
+                            value={search} maxLength={120} placeholder="Search notifications"
+                            onChange={(event) => table.filter("search", event.target.value)} />
+                        <select className="alerts-query-control" aria-label="Notification order" value={descending ? "desc" : "asc"}
+                            onChange={(event) => table.filter("order", event.target.value)}>
+                            <option value="desc">Newest first</option>
+                            <option value="asc">Oldest first</option>
+                        </select>
                     </div>
                     {hasUnreadNotifications && (
                         <Button

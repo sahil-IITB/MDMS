@@ -13,25 +13,46 @@ internal sealed class ResendPasswordResetEmailSender(
         string resetLink,
         CancellationToken cancellationToken = default)
     {
+        var safeEmail = HtmlEncoder.Default.Encode(email);
+        var safeLink = HtmlEncoder.Default.Encode(resetLink);
+        var message = CreateMessage(email);
+        message.Subject = "Reset your MDMS password";
+        message.HtmlBody = $"<p>We received a request to reset the password for {safeEmail}.</p><p><a href=\"{safeLink}\">Reset your password</a></p><p>This link expires in one hour. If you did not request a reset, you can ignore this email.</p>";
+        message.TextBody = $"We received a request to reset the password for {email}.\n\nReset your password: {resetLink}\n\nThis link expires in one hour. If you did not request a reset, you can ignore this email.";
+        await SendAsync(message, cancellationToken);
+    }
+    public async Task SendCredentialsAsync(string email, string password)
+    {
+        var message = CreateMessage(email);
+        message.Subject = "Your MDMS account";
+        var safeEmail = HtmlEncoder.Default.Encode(email);
+        var safePassword = HtmlEncoder.Default.Encode(password);
+        message.HtmlBody = $"<p>Your MDMS account is ready.</p><p>Email: {safeEmail}<br>Password: {safePassword}</p><p>Change your password from your profile after signing in.</p>";
+        message.TextBody = $"Your MDMS account is ready.\nEmail: {email}\nPassword: {password}\nChange your password from your profile after signing in.";
+        await SendAsync(message, CancellationToken.None);
+    }
+
+    private async Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
+    {
+        var result = await resend.EmailSendAsync(message, cancellationToken);
+        if (!result.Success)
+        {
+            throw new InvalidOperationException("Resend rejected the MDMS email.");
+        }
+    }
+
+    private EmailMessage CreateMessage(string email)
+    {
         var from = configuration["Email:Resend:From"];
         if (string.IsNullOrWhiteSpace(configuration["Email:Resend:ApiKey"])
             || string.IsNullOrWhiteSpace(from))
         {
             throw new InvalidOperationException(
-                "Configure Email:Resend:ApiKey and Email:Resend:From before sending password reset emails.");
+                "Configure Email:Resend:ApiKey and Email:Resend:From before sending MDMS emails.");
         }
 
-        _ = cancellationToken; // The Resend SDK currently exposes this operation without a token parameter.
-
-        var safeEmail = HtmlEncoder.Default.Encode(email);
-        var safeLink = HtmlEncoder.Default.Encode(resetLink);
-        var message = new EmailMessage();
-        message.From = from;
-        message.Subject = "Reset your MDMS password";
-        message.HtmlBody = $"<p>We received a request to reset the password for {safeEmail}.</p><p><a href=\"{safeLink}\">Reset your password</a></p><p>This link expires in one hour. If you did not request a reset, you can ignore this email.</p>";
-        message.TextBody = $"We received a request to reset the password for {email}.\n\nReset your password: {resetLink}\n\nThis link expires in one hour. If you did not request a reset, you can ignore this email.";
+        var message = new EmailMessage { From = from };
         message.To.Add(email);
-
-        await resend.EmailSendAsync(message);
+        return message;
     }
 }

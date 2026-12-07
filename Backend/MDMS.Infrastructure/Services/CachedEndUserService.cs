@@ -34,11 +34,13 @@ public sealed class CachedEndUserService(
         DateOnly? endDate,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true)
     {
         var start = startDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "all";
         var end = endDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? "all";
-        var key = CacheKey(applicationUserId, $"meter-readings:{start}:{end}:{page}:{pageSize}");
+        var key = CacheKey(applicationUserId, $"meter-readings:{start}:{end}:{page}:{pageSize}:{sort}:{descending}");
         return GetCachedAsync(
             key,
             () => inner.GetMeterReadingsAsync(
@@ -47,7 +49,7 @@ public sealed class CachedEndUserService(
                 endDate,
                 page,
                 pageSize,
-                cancellationToken),
+                cancellationToken, sort, descending),
             cancellationToken);
     }
 
@@ -57,15 +59,17 @@ public sealed class CachedEndUserService(
         string? search,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? sort = null,
+        bool descending = true)
     {
         var normalizedSearch = search?.Trim().ToUpperInvariant() ?? string.Empty;
         var key = CacheKey(
             applicationUserId,
-            $"bills:{status?.ToString() ?? "all"}:{normalizedSearch}:{page}:{pageSize}");
+            $"bills:{status?.ToString() ?? "all"}:{normalizedSearch}:{page}:{pageSize}:{sort}:{descending}");
         return GetCachedAsync(
             key,
-            () => inner.GetBillsAsync(applicationUserId, status, search, page, pageSize, cancellationToken),
+            () => inner.GetBillsAsync(applicationUserId, status, search, page, pageSize, cancellationToken, sort, descending),
             cancellationToken);
     }
 
@@ -102,13 +106,15 @@ public sealed class CachedEndUserService(
         bool unreadOnly,
         int page,
         int pageSize,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        string? search = null,
+        bool descending = true)
     {
         // Changing the version gives future reads a new cache key and makes older notification entries unreachable.
         var version = GetNotificationCacheVersion(applicationUserId);
         return GetCachedAsync(
-            CacheKey(applicationUserId, $"notifications:{version}:{unreadOnly}:{page}:{pageSize}"),
-            () => inner.GetNotificationsAsync(applicationUserId, unreadOnly, page, pageSize, cancellationToken),
+            CacheKey(applicationUserId, $"notifications:{version}:{unreadOnly}:{page}:{pageSize}:{search?.Trim().ToLowerInvariant()}:{descending}"),
+            () => inner.GetNotificationsAsync(applicationUserId, unreadOnly, page, pageSize, cancellationToken, search, descending),
             cancellationToken);
     }
 

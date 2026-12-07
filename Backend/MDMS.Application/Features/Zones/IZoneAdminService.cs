@@ -19,6 +19,24 @@ public interface IZoneAdminService
 
     Task<ZoneMeterDto?> GetMeterAsync(Guid administratorUserId, Guid meterId, CancellationToken cancellationToken);
 
+    Task<ZoneTablePage<ZoneMeterDto>?> GetMeterPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken);
+
+    Task<ZoneTablePage<ZoneAlertDto>?> GetAlertPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken);
+
+    Task<ZoneTablePage<ZoneConsumerDto>?> GetConsumerPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<string>?> GetUnavailableMeterNumbersAsync(
+        Guid administratorUserId, IReadOnlyList<string> meterNumbers, CancellationToken cancellationToken);
+
+    Task<ZoneMeterDto?> UpdateMeterAsync(
+        Guid administratorUserId, Guid meterId, ZoneMeterCreateRequest request, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ZoneMeterDto>?> SetMeterStatusAsync(
+        Guid administratorUserId, IReadOnlyList<Guid> meterIds, bool active, CancellationToken cancellationToken);
+
     Task<ZoneMeterDto?> CreateMeterAsync(
         Guid administratorUserId,
         ZoneMeterCreateRequest request,
@@ -39,6 +57,9 @@ public interface IZoneAdminService
         Guid meterId,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<ZoneMeterConsumptionReportRow>?> GetMeterConsumptionReportAsync(
+        Guid administratorUserId, DateOnly start, DateOnly end, IReadOnlyList<Guid> meterIds, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ZoneConsumptionPointDto>?> GetConsumptionAsync(
         Guid administratorUserId,
         string period,
@@ -57,6 +78,12 @@ public interface IZoneAdminService
     Task<IReadOnlyList<ZoneUserDto>?> GetUsersAsync(
         Guid administratorUserId,
         CancellationToken cancellationToken);
+
+    Task<ZoneConsumerCreateResult?> CreateConsumerAsync(
+        Guid administratorUserId, string name, string email, string phone, CancellationToken cancellationToken);
+
+    Task<ZoneConsumerDto?> UpdateConsumerAsync(
+        Guid administratorUserId, Guid consumerId, string? name, string? phone, bool? active, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ZoneConsumerDto>?> GetConsumersAsync(
         Guid administratorUserId,

@@ -29,9 +29,14 @@ public sealed class IdentityAuthService(
                 candidate => candidate.NormalizedEmail == normalizedEmailKey,
                 cancellationToken);
 
-        if (user is null || !user.IsActive)
+        if (user is null)
         {
-            return new AuthLoginResult(AuthLoginStatus.InvalidCredentials);
+            return new AuthLoginResult(AuthLoginStatus.UnknownEmail);
+        }
+
+        if (!user.IsActive)
+        {
+            return new AuthLoginResult(AuthLoginStatus.Inactive);
         }
 
         var passwordResult = await signInManager.CheckPasswordSignInAsync(

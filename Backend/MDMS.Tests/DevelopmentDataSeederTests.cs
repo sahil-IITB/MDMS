@@ -35,7 +35,7 @@ public sealed class DevelopmentDataSeederTests
         Assert.Equal(ConsumerCount * MeterReadingHistoryDays, plan.MeterReadings.Count);
         Assert.Equal(240, plan.Bills.Count);
         Assert.Equal(200, plan.Payments.Count);
-        Assert.Equal(20, plan.Notifications.Count);
+        Assert.Equal(25, plan.Notifications.Count);
         Assert.Equal(40, plan.EndUserNotifications.Count);
         Assert.Equal(20, plan.Alerts.Count);
         Assert.Equal(
@@ -208,6 +208,20 @@ public sealed class DevelopmentDataSeederTests
                 MeterReadingHistoryDays,
                 await verifyDb.MeterReadings.CountAsync(reading => reading.MeterId == meterId));
         }
+    }
+
+    [Fact]
+    public void OptionalHourlyFixturesPreserveTheDailyUsageTotals()
+    {
+        var date = new DateOnly(2026, 12, 7);
+        var daily = DevelopmentDataSeeder.CreatePlan(date);
+        var hourly = DevelopmentDataSeeder.CreatePlan(date, hourlyReadings: true);
+        var meter = hourly.Meters[0];
+        var hourlyRows = hourly.MeterReadings.Where(row => row.MeterId == meter.Id).ToArray();
+        var dailyRows = daily.MeterReadings.Where(row => row.MeterId == meter.Id).ToArray();
+        Assert.Equal(275 + 90 * 24, hourlyRows.Length);
+        Assert.Equal(dailyRows.Sum(row => row.ConsumptionKwh), hourlyRows.Sum(row => row.ConsumptionKwh));
+        Assert.Equal(hourlyRows.Length, hourlyRows.Select(row => row.Id).Distinct().Count());
     }
 
     private const int ConsumerCount = 20;

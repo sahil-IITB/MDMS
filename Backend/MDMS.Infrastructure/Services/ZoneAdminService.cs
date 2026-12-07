@@ -94,33 +94,33 @@ public sealed class ZoneAdminService(
             .AsNoTracking()
             .Where(meter => meter.ZoneId == zone.Id)
             .ToListAsync(cancellationToken);
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(ZoneOffset).DateTime);
         var monthStart = new DateOnly(today.Year, today.Month, 1);
         var weekStart = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
         var readingSamples = await dbContext.MeterReadings
             .AsNoTracking()
             .Where(reading =>
                 reading.Meter.ZoneId == zone.Id &&
-                reading.RecordedAt >= ToUtcStart(new DateOnly(today.Year, 1, 1)) &&
-                reading.RecordedAt < ToUtcStart(today.AddDays(1)))
+                reading.RecordedAt >= ToZoneDayStart(new DateOnly(today.Year, 1, 1)) &&
+                reading.RecordedAt < ToZoneDayStart(today.AddDays(1)))
             .Select(reading => new { reading.RecordedAt, reading.ConsumptionKwh })
             .ToListAsync(cancellationToken);
         var readings = readingSamples
             .Select(reading => new
             {
-                Day = DateOnly.FromDateTime(reading.RecordedAt.UtcDateTime),
+                Day = DateOnly.FromDateTime(reading.RecordedAt.ToOffset(ZoneOffset).DateTime),
                 Consumption = reading.ConsumptionKwh
             })
             .ToArray();
 
         var billingAccounts = dbContext.CustomerAccounts
-            .Where(account => account.IsActive && account.ZoneName == zone.Name);
+            .Where(account => account.IsActive && account.ZoneId == zone.Id);
         var accountCount = await billingAccounts.CountAsync(cancellationToken);
         var totalBills = await dbContext.Bills
-            .CountAsync(bill => bill.CustomerAccount.ZoneName == zone.Name, cancellationToken);
+            .CountAsync(bill => bill.CustomerAccount.ZoneId == zone.Id, cancellationToken);
         var paidBills = await dbContext.Bills
             .CountAsync(
-                bill => bill.CustomerAccount.ZoneName == zone.Name && bill.Status == Domain.Enums.BillStatus.Paid,
+                bill => bill.CustomerAccount.ZoneId == zone.Id && bill.Status == Domain.Enums.BillStatus.Paid,
                 cancellationToken);
         var totalMeters = meters.Count;
         var onlineMeters = meters.Count(meter => meter.Status == MeterStatus.Active);
@@ -146,8 +146,8 @@ public sealed class ZoneAdminService(
         var previousMonthUsage = await dbContext.MeterReadings
             .Where(reading =>
                 reading.Meter.ZoneId == zone.Id &&
-                reading.RecordedAt >= ToUtcStart(previousMonthStart) &&
-                reading.RecordedAt < ToUtcStart(monthStart))
+                reading.RecordedAt >= ToZoneDayStart(previousMonthStart) &&
+                reading.RecordedAt < ToZoneDayStart(monthStart))
             .SumAsync(reading => (decimal?)reading.ConsumptionKwh, cancellationToken) ?? 0m;
         var lastSync = meters
             .Where(meter => meter.LastSyncAt.HasValue)
@@ -196,6 +196,93 @@ public sealed class ZoneAdminService(
         return meters.Select(ToMeterDto).ToArray();
     }
 
+    public async Task<ZoneTablePage<ZoneMeterDto>?> GetMeterPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (!zoneId.HasValue) return null;
+
+        var meters = dbContext.Meters.AsNoTracking().Where(meter => meter.ZoneId == zoneId);
+        var states = await meters.GroupBy(meter => meter.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() }).ToArrayAsync(cancellationToken);
+        var counts = states.ToDictionary(state => state.Status.ToString(), state => state.Count);
+        if (query.Search?.Trim().ToLowerInvariant() is { Length: > 0 } term)
+        {
+            meters = meters.Where(meter => meter.MeterNumber.ToLower().Contains(term) ||
+                meter.CustomerName.ToLower().Contains(term) || meter.CustomerEmail.ToLower().Contains(term) ||
+                meter.ServiceAddress.ToLower().Contains(term));
+        }
+        if (Enum.TryParse<MeterStatus>(query.Status, true, out var status) && Enum.IsDefined(status))
+        {
+            meters = meters.Where(meter => meter.Status == status);
+        }
+        if (!string.IsNullOrWhiteSpace(query.Type))
+        {
+            meters = meters.Where(meter => meter.MeterType == query.Type);
+        }
+
+        var ordered = (query.Sort, query.Descending) switch
+        {
+            ("customer", false) => meters.OrderBy(meter => meter.CustomerName),
+            ("customer", true) => meters.OrderByDescending(meter => meter.CustomerName),
+            ("lastReading", false) => meters.OrderBy(meter => meter.LastReadingKwh),
+            ("lastReading", true) => meters.OrderByDescending(meter => meter.LastReadingKwh),
+            (_, true) => meters.OrderByDescending(meter => meter.MeterNumber),
+            _ => meters.OrderBy(meter => meter.MeterNumber)
+        };
+        var total = await meters.CountAsync(cancellationToken);
+        var page = Math.Min(query.Page, Math.Max(1, (int)Math.Ceiling((double)total / query.PageSize)));
+        var rows = await ordered.ThenBy(meter => meter.Id)
+            .Skip((page - 1) * query.PageSize).Take(query.PageSize).ToArrayAsync(cancellationToken);
+        return new ZoneTablePage<ZoneMeterDto>(rows.Select(ToMeterDto).ToArray(), total, page, counts);
+    }
+
+    public async Task<ZoneTablePage<ZoneConsumerDto>?> GetConsumerPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (!zoneId.HasValue) return null;
+
+        var consumers =
+            from account in dbContext.CustomerAccounts.AsNoTracking()
+            join user in dbContext.Users.AsNoTracking() on account.ApplicationUserId equals user.Id
+            where account.ZoneId == zoneId
+            select new
+            {
+                user.Id, user.DisplayName, Email = user.Email ?? "", Phone = user.PhoneNumber ?? "",
+                Active = account.IsActive && user.IsActive,
+                MeterCount = dbContext.Meters.Count(meter => meter.CustomerAccountId == account.Id)
+            };
+        var states = await consumers.GroupBy(consumer => consumer.Active)
+            .Select(group => new { Active = group.Key, Count = group.Count() }).ToArrayAsync(cancellationToken);
+        var counts = states.ToDictionary(state => state.Active ? "Active" : "Inactive", state => state.Count);
+        if (query.Search?.Trim().ToLowerInvariant() is { Length: > 0 } term)
+        {
+            consumers = consumers.Where(consumer => consumer.DisplayName.ToLower().Contains(term) ||
+                consumer.Email.ToLower().Contains(term) || consumer.Phone.ToLower().Contains(term));
+        }
+        if (query.Status is "Active" or "Inactive")
+        {
+            var active = query.Status == "Active";
+            consumers = consumers.Where(consumer => consumer.Active == active);
+        }
+        var ordered = (query.Sort, query.Descending) switch
+        {
+            ("meterCount", false) => consumers.OrderBy(consumer => consumer.MeterCount),
+            ("meterCount", true) => consumers.OrderByDescending(consumer => consumer.MeterCount),
+            (_, true) => consumers.OrderByDescending(consumer => consumer.DisplayName),
+            _ => consumers.OrderBy(consumer => consumer.DisplayName)
+        };
+        var total = await consumers.CountAsync(cancellationToken);
+        var page = Math.Min(query.Page, Math.Max(1, (int)Math.Ceiling((double)total / query.PageSize)));
+        var rows = await ordered.ThenBy(consumer => consumer.Id)
+            .Skip((page - 1) * query.PageSize).Take(query.PageSize)
+            .Select(consumer => new ZoneConsumerDto(
+                consumer.Id.ToString(), consumer.DisplayName, consumer.Email, consumer.Phone,
+                consumer.Active ? "Active" : "Inactive", consumer.MeterCount)).ToArrayAsync(cancellationToken);
+        return new ZoneTablePage<ZoneConsumerDto>(rows, total, page, counts);
+    }
+
     public async Task<ZoneMeterDto?> GetMeterAsync(
         Guid administratorUserId,
         Guid meterId,
@@ -213,32 +300,104 @@ public sealed class ZoneAdminService(
         ZoneMeterCreateRequest request,
         CancellationToken cancellationToken)
     {
+        return await SaveMeterAsync(administratorUserId, null, request, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<string>?> GetUnavailableMeterNumbersAsync(
+        Guid administratorUserId, IReadOnlyList<string> meterNumbers, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (!zoneId.HasValue)
+        {
+            return null;
+        }
+
+        var numbers = meterNumbers.Select(number => number.Trim().ToLowerInvariant()).Distinct().ToArray();
+        return await dbContext.Meters.AsNoTracking().Where(meter => meter.ZoneId == zoneId && numbers.Contains(meter.MeterNumber.ToLower()))
+            .Select(meter => meter.MeterNumber.ToLower()).Distinct().ToArrayAsync(cancellationToken);
+    }
+
+    public Task<ZoneMeterDto?> UpdateMeterAsync(
+        Guid administratorUserId, Guid meterId, ZoneMeterCreateRequest request, CancellationToken cancellationToken) =>
+        SaveMeterAsync(administratorUserId, meterId, request, cancellationToken);
+
+    private async Task<ZoneMeterDto?> SaveMeterAsync(
+        Guid administratorUserId, Guid? meterId, ZoneMeterCreateRequest request, CancellationToken cancellationToken)
+    {
         var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
         if (zoneId is null)
         {
             return null;
         }
 
-        var meter = new Meter
+        var meter = meterId is Guid id
+            ? await dbContext.Meters.SingleOrDefaultAsync(item => item.Id == id && item.ZoneId == zoneId, cancellationToken)
+            : new Meter
+            {
+                Id = Guid.NewGuid(),
+                ZoneId = zoneId.Value,
+                InstalledOn = DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(ZoneOffset).DateTime)
+            };
+        if (meter is null)
         {
-            Id = Guid.NewGuid(),
-            CustomerAccountId = null,
-            ZoneId = zoneId.Value,
-            MeterNumber = request.MeterNumber.Trim(),
-            CustomerName = request.Customer.Trim(),
-            CustomerEmail = request.Email.Trim(),
-            ServiceAddress = request.Address.Trim(),
-            MeterType = request.MeterType,
-            Status = MeterStatus.Active,
-            IsActive = true,
-            InstalledOn = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime),
-            TariffPlan = request.TariffPlan.Trim(),
-            MonthlyUsageKwh = 0,
-            LastReadingKwh = 0
-        };
-        dbContext.Meters.Add(meter);
+            return null;
+        }
+
+        var normalizedEmail = userManager.NormalizeEmail(request.Email.Trim());
+        var owner = await (
+            from account in dbContext.CustomerAccounts
+            join user in dbContext.Users on account.ApplicationUserId equals user.Id
+            where account.ZoneId == zoneId && user.NormalizedEmail == normalizedEmail &&
+                ((account.IsActive && user.IsActive) || account.Id == meter.CustomerAccountId)
+            select new { account.Id, user.DisplayName, user.Email })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (owner is null)
+        {
+            throw new System.ComponentModel.DataAnnotations.ValidationException("Select an active customer from your zone.");
+        }
+
+        meter.CustomerAccountId = owner.Id;
+        meter.CustomerName = owner.DisplayName;
+        meter.CustomerEmail = owner.Email ?? request.Email.Trim();
+        meter.MeterNumber = request.MeterNumber.Trim();
+        meter.ServiceAddress = request.Address.Trim();
+        meter.Address = meter.ServiceAddress;
+        meter.MeterType = request.MeterType;
+        meter.TariffPlan = request.TariffPlan.Trim();
+        meter.Tariff = meter.TariffPlan;
+
+        if (meterId is null)
+        {
+            dbContext.Meters.Add(meter);
+        }
         await dbContext.SaveChangesAsync(cancellationToken);
         return ToMeterDto(meter);
+    }
+
+    public async Task<IReadOnlyList<ZoneMeterDto>?> SetMeterStatusAsync(
+        Guid administratorUserId, IReadOnlyList<Guid> meterIds, bool active, CancellationToken cancellationToken)
+    {
+        var ids = meterIds.Distinct().ToArray();
+        var meters = await GetZoneQuery(administratorUserId).SelectMany(zone => zone.Meters)
+            .Where(meter => ids.Contains(meter.Id)).ToListAsync(cancellationToken);
+        if (meters.Count != ids.Length)
+        {
+            return null;
+        }
+
+        if (active && meters.Any(meter => !meter.CustomerAccountId.HasValue))
+        {
+            throw new System.ComponentModel.DataAnnotations.ValidationException("Assign a customer before activating the meter.");
+        }
+
+        foreach (var meter in meters)
+        {
+            meter.Status = active ? MeterStatus.Active : MeterStatus.Deactivated;
+            meter.IsActive = active;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return meters.Select(ToMeterDto).ToArray();
     }
 
     public async Task<IReadOnlyList<ZoneMeterReadingDto>?> GetMeterReadingsAsync(
@@ -276,7 +435,7 @@ public sealed class ZoneAdminService(
         return readings.Select(reading => new ZoneMeterReadingDto(
             reading.Id.ToString(),
             reading.MeterId.ToString(),
-            DateOnly.FromDateTime(reading.RecordedAt.UtcDateTime).ToString("yyyy-MM-dd"),
+            DateOnly.FromDateTime(reading.RecordedAt.ToOffset(ZoneOffset).DateTime).ToString("yyyy-MM-dd"),
             reading.ReadingKwh,
             reading.ConsumptionKwh,
             reading.Signal)).ToArray();
@@ -294,6 +453,30 @@ public sealed class ZoneAdminService(
         CancellationToken cancellationToken) =>
         CreateMeterOperationAsync(administratorUserId, meterId, "ServiceRequest", "Open", cancellationToken);
 
+    public async Task<IReadOnlyList<ZoneMeterConsumptionReportRow>?> GetMeterConsumptionReportAsync(
+        Guid administratorUserId, DateOnly start, DateOnly end, IReadOnlyList<Guid> meterIds, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (zoneId is null)
+        {
+            return null;
+        }
+
+        var startUtc = ToZoneDayStart(start);
+        var endUtc = ToZoneDayStart(end.AddDays(1));
+        var ids = meterIds.Distinct().ToArray();
+        var result = await dbContext.Meters.AsNoTracking()
+            .Where(meter => meter.ZoneId == zoneId && (ids.Length == 0 || ids.Contains(meter.Id)))
+            .OrderBy(meter => meter.MeterNumber)
+            .Select(meter => new ZoneMeterConsumptionReportRow(
+                meter.MeterNumber,
+                meter.Readings.Count(reading => reading.RecordedAt >= startUtc && reading.RecordedAt < endUtc),
+                meter.Readings.Where(reading => reading.RecordedAt >= startUtc && reading.RecordedAt < endUtc)
+                    .Sum(reading => reading.ConsumptionKwh)))
+            .ToArrayAsync(cancellationToken);
+        return ids.Length > 0 && result.Length != ids.Length ? null : result;
+    }
+
     public async Task<IReadOnlyList<ZoneConsumptionPointDto>?> GetConsumptionAsync(
         Guid administratorUserId,
         string period,
@@ -305,30 +488,35 @@ public sealed class ZoneAdminService(
             return null;
         }
 
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var now = timeProvider.GetUtcNow().ToOffset(ZoneOffset);
+        var today = DateOnly.FromDateTime(now.DateTime);
+        var hourly = period.Equals("Day", StringComparison.OrdinalIgnoreCase);
         var (start, end, previousStart, previousEnd, labels, bucket) = period.ToLowerInvariant() switch
         {
+            "day" => (today, today.AddDays(1), today.AddDays(-1), today,
+                Enumerable.Range(0, 24).Select(hour => $"{hour:D2}:00").ToArray(), (Func<DateOnly, int>)(_ => 0)),
             "week" => CreateWeeklyBuckets(today),
             "year" => CreateYearlyBuckets(today),
             "month" => CreateMonthlyBuckets(today),
-            _ => throw new ArgumentOutOfRangeException(nameof(period), "Period must be Week, Month, or Year.")
+            _ => throw new ArgumentOutOfRangeException(nameof(period), "Period must be Day, Week, Month, or Year.")
         };
 
         var readings = await dbContext.MeterReadings
             .AsNoTracking()
             .Where(reading =>
                 reading.Meter.ZoneId == zoneId &&
-                reading.RecordedAt >= ToUtcStart(previousStart) &&
-                reading.RecordedAt < ToUtcStart(end))
+                reading.RecordedAt >= ToZoneDayStart(previousStart) &&
+                reading.RecordedAt < ToZoneDayStart(end))
             .Select(reading => new { reading.RecordedAt, reading.ConsumptionKwh })
             .ToListAsync(cancellationToken);
         var current = new decimal[labels.Length];
         var previous = new decimal[labels.Length];
         foreach (var reading in readings)
         {
-            var day = DateOnly.FromDateTime(reading.RecordedAt.UtcDateTime);
+            var local = reading.RecordedAt.ToOffset(ZoneOffset);
+            var day = DateOnly.FromDateTime(local.DateTime);
             var isCurrent = day >= start && day < end;
-            var index = bucket(day);
+            var index = hourly ? local.Hour : bucket(day);
             if (index >= 0 && index < labels.Length)
             {
                 if (isCurrent)
@@ -343,8 +531,8 @@ public sealed class ZoneAdminService(
         }
         return labels.Select((label, index) => new ZoneConsumptionPointDto(
             label,
-            decimal.Round(current[index] / 1000m, 2),
-            decimal.Round(previous[index] / 1000m, 2))).ToArray();
+            decimal.Round(current[index] / 1000m, 4),
+            decimal.Round(previous[index] / 1000m, 4))).ToArray();
     }
 
     public async Task<IReadOnlyList<ZoneAreaUsageDto>?> GetAreaUsageAsync(
@@ -439,6 +627,149 @@ public sealed class ZoneAdminService(
             .ToArrayAsync(cancellationToken);
     }
 
+    public async Task<ZoneConsumerCreateResult?> CreateConsumerAsync(
+        Guid administratorUserId, string name, string email, string phone, CancellationToken cancellationToken)
+    {
+        var zone = await GetZoneQuery(administratorUserId).Select(item => new { item.Id, item.Name })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (zone is null)
+        {
+            return null;
+        }
+
+        email = email.Trim();
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            throw new ZoneUserAlreadyExistsException();
+        }
+
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            DisplayName = name.Trim(),
+            PhoneNumber = phone.Trim(),
+            ZoneId = zone.Id
+        };
+        var password = $"Aa1!{Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))}";
+
+        await using (var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken))
+        {
+            var result = await userManager.CreateAsync(user, password);
+            if (result.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
+            {
+                throw new ZoneUserAlreadyExistsException();
+            }
+            EnsureIdentitySucceeded(result, "create the consumer account");
+            if (!await roleManager.RoleExistsAsync("End-user"))
+            {
+                EnsureIdentitySucceeded(await roleManager.CreateAsync(new IdentityRole<Guid>("End-user")), "create the consumer role");
+            }
+            EnsureIdentitySucceeded(await userManager.AddToRoleAsync(user, "End-user"), "assign the consumer role");
+
+            dbContext.CustomerAccounts.Add(new CustomerAccount
+            {
+                Id = Guid.NewGuid(),
+                ApplicationUserId = user.Id,
+                ZoneId = zone.Id,
+                ZoneName = zone.Name
+            });
+            await AddConsumerAuditAsync(administratorUserId, "Created consumer", user, cancellationToken);
+            await dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        var sent = true;
+        try
+        {
+            await emailSender.SendCredentialsAsync(email, password);
+        }
+        catch (Exception)
+        {
+            sent = false;
+        }
+
+        return new ZoneConsumerCreateResult(
+            new ZoneConsumerDto(user.Id.ToString(), user.DisplayName, email, user.PhoneNumber ?? "", "Active", 0), sent);
+    }
+
+    public async Task<ZoneConsumerDto?> UpdateConsumerAsync(
+        Guid administratorUserId, Guid consumerId, string? name, string? phone, bool? active, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (!zoneId.HasValue)
+        {
+            return null;
+        }
+
+        var record = await (
+            from account in dbContext.CustomerAccounts
+            join user in dbContext.Users on account.ApplicationUserId equals user.Id
+            where account.ZoneId == zoneId && user.Id == consumerId
+            select new { Account = account, User = user }).SingleOrDefaultAsync(cancellationToken);
+        if (record is null)
+        {
+            return null;
+        }
+
+        var meterCount = await dbContext.Meters.CountAsync(meter => meter.CustomerAccountId == record.Account.Id, cancellationToken);
+        if (active is bool requested && requested == record.Account.IsActive && requested == record.User.IsActive)
+        {
+            return new ZoneConsumerDto(consumerId.ToString(), record.User.DisplayName, record.User.Email ?? "",
+                record.User.PhoneNumber ?? "", requested ? "Active" : "Inactive", meterCount);
+        }
+
+        var action = "Edited consumer";
+        if (active is bool isActive)
+        {
+            action = isActive ? "Activated consumer" : "Deactivated consumer";
+            record.Account.IsActive = isActive;
+            record.User.IsActive = isActive;
+            record.User.DeactivatedAt = isActive ? null : timeProvider.GetUtcNow();
+            record.User.SecurityStamp = Guid.NewGuid().ToString();
+        }
+        else
+        {
+            record.User.DisplayName = name!.Trim();
+            if (record.User.PhoneNumber != phone!.Trim())
+            {
+                record.User.PhoneNumber = phone.Trim();
+                record.User.PhoneNumberConfirmed = false;
+            }
+
+            var meters = await dbContext.Meters.Where(meter => meter.CustomerAccountId == record.Account.Id)
+                .ToListAsync(cancellationToken);
+            foreach (var meter in meters)
+            {
+                meter.CustomerName = record.User.DisplayName;
+            }
+        }
+
+        await AddConsumerAuditAsync(administratorUserId, action, record.User, cancellationToken);
+        EnsureIdentitySucceeded(await userManager.UpdateAsync(record.User), "update the consumer account");
+        return new ZoneConsumerDto(consumerId.ToString(), record.User.DisplayName, record.User.Email ?? "",
+            record.User.PhoneNumber ?? "", record.Account.IsActive && record.User.IsActive ? "Active" : "Inactive", meterCount);
+    }
+
+    private async Task AddConsumerAuditAsync(Guid actorId, string action, ApplicationUser consumer, CancellationToken cancellationToken)
+    {
+        var actorName = await dbContext.Users.Where(user => user.Id == actorId)
+            .Select(user => user.DisplayName).SingleAsync(cancellationToken);
+        var id = Guid.NewGuid();
+        dbContext.AuditLogs.Add(new AuditLog
+        {
+            Id = id,
+            LogCode = $"LOG-{id:N}"[..20],
+            Timestamp = timeProvider.GetUtcNow(),
+            UserId = actorId,
+            UserDisplayName = actorName,
+            Action = action,
+            Resource = consumer.DisplayName,
+            Status = AuditLogStatus.Success
+        });
+    }
+
     public async Task<ZoneUserDto?> InviteUserAsync(
         Guid administratorUserId,
         ZoneUserInviteRequest request,
@@ -507,7 +838,7 @@ public sealed class ZoneAdminService(
                 Phone = request.Phone.Trim(),
                 Role = role,
                 Status = "Invited",
-                JoinedOn = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime)
+                JoinedOn = DateOnly.FromDateTime(timeProvider.GetUtcNow().ToOffset(ZoneOffset).DateTime)
             };
             dbContext.ZoneTeamMembers.Add(member);
             await dbContext.SaveChangesAsync(cancellationToken);
@@ -557,6 +888,7 @@ public sealed class ZoneAdminService(
             if (applicationUser is not null)
             {
                 applicationUser.IsActive = status != "Suspended";
+                applicationUser.DeactivatedAt = applicationUser.IsActive ? null : timeProvider.GetUtcNow();
                 var updateResult = await userManager.UpdateAsync(applicationUser);
                 EnsureIdentitySucceeded(updateResult, "update the team member account");
             }
@@ -582,6 +914,46 @@ public sealed class ZoneAdminService(
             .OrderByDescending(alert => alert.CreatedAt)
             .ToArrayAsync(cancellationToken);
         return alerts.Select(ToAlertDto).ToArray();
+    }
+
+    public async Task<ZoneTablePage<ZoneAlertDto>?> GetAlertPageAsync(
+        Guid administratorUserId, ZoneTableQuery query, CancellationToken cancellationToken)
+    {
+        var zoneId = await GetZoneIdAsync(administratorUserId, cancellationToken);
+        if (!zoneId.HasValue) return null;
+
+        var alerts = dbContext.ZoneAlerts.AsNoTracking().Where(alert => alert.ZoneId == zoneId);
+        var states = await alerts.GroupBy(alert => alert.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() }).ToArrayAsync(cancellationToken);
+        if (query.Search?.Trim().ToLowerInvariant() is { Length: > 0 } term)
+        {
+            alerts = alerts.Where(alert => alert.Title.ToLower().Contains(term) ||
+                alert.Detail.ToLower().Contains(term) || alert.MeterNumber.ToLower().Contains(term) ||
+                alert.Location.ToLower().Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Status))
+        {
+            alerts = alerts.Where(alert => alert.Status == query.Status);
+        }
+        if (!string.IsNullOrWhiteSpace(query.Type))
+        {
+            alerts = alerts.Where(alert => alert.Severity == query.Type);
+        }
+
+        var ordered = (query.Sort, query.Descending) switch
+        {
+            ("title", false) => alerts.OrderBy(alert => alert.Title),
+            ("title", true) => alerts.OrderByDescending(alert => alert.Title),
+            (_, true) => alerts.OrderByDescending(alert => alert.CreatedAt),
+            _ => alerts.OrderBy(alert => alert.CreatedAt)
+        };
+        var total = await alerts.CountAsync(cancellationToken);
+        var page = Math.Min(query.Page, Math.Max(1, (int)Math.Ceiling((double)total / query.PageSize)));
+        var rows = await ordered.ThenBy(alert => alert.Id)
+            .Skip((page - 1) * query.PageSize).Take(query.PageSize).ToArrayAsync(cancellationToken);
+        return new ZoneTablePage<ZoneAlertDto>(rows.Select(ToAlertDto).ToArray(), total, page,
+            states.ToDictionary(state => state.Status, state => state.Count));
     }
 
     public async Task<ZoneAlertDto?> UpdateAlertStatusAsync(
@@ -758,18 +1130,14 @@ public sealed class ZoneAdminService(
         string[] Labels,
         Func<DateOnly, int> Bucket) CreateMonthlyBuckets(DateOnly today)
     {
-            var start = new DateOnly(today.Year, today.Month, 1).AddMonths(-11);
-            var previousStart = start.AddMonths(-12);
-        var labels = Enumerable.Range(0, 12)
-                .Select(offset => start.AddMonths(offset).ToString("MMM", CultureInfo.InvariantCulture))
-            .ToArray();
+        var start = new DateOnly(today.Year, today.Month, 1);
         return (
-                start,
-            today.AddDays(1),
-                previousStart,
-                start,
-            labels,
-                date => ((date.Year - start.Year) * 12 + date.Month - start.Month + 12) % 12);
+            start,
+            start.AddMonths(1),
+            start.AddMonths(-1),
+            start,
+            ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
+            date => (date.Day - 1) / 7);
     }
 
     private static (
@@ -804,6 +1172,9 @@ public sealed class ZoneAdminService(
         throw new InvalidOperationException($"Could not {operation}: {errors}");
     }
 
-    private static DateTimeOffset ToUtcStart(DateOnly date) =>
-        new(date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc));
+    private static readonly TimeSpan ZoneOffset = TimeSpan.FromMinutes(330);
+
+    private static DateTimeOffset ToZoneDayStart(DateOnly date) =>
+        new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue), ZoneOffset).ToUniversalTime();
+
 }

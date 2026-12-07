@@ -71,6 +71,8 @@ public sealed class EnterpriseStatusCommandService(ApplicationDbContext db)
         await using var transaction =
             await db.Database.BeginTransactionAsync(cancellationToken);
         user.IsActive = isActive;
+        user.DeactivatedAt = isActive ? null : DateTimeOffset.UtcNow;
+        user.SecurityStamp = Guid.NewGuid().ToString();
         var statusLabel = isActive ? "Active" : "Deactivated";
         db.AuditLogs.Add(await CreateAuditLogAsync(
             actorId,

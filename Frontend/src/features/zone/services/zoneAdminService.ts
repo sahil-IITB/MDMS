@@ -1,3 +1,4 @@
+import type { ZoneConsumer, ZoneMeter } from "../types/zoneAdmin";
 import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
 
 const collectionRoutes: Record<string, string> = {
@@ -15,6 +16,7 @@ const collectionRoutes: Record<string, string> = {
 };
 
 const consumptionPeriods: Record<string, string> = {
+    zoneDailyConsumption: "Day",
     zoneMonthlyConsumption: "Month",
     zoneWeeklyConsumption: "Week",
     zoneYearlyConsumption: "Year",
@@ -124,5 +126,79 @@ export async function updateZoneRecord<T extends { id: string }>(
     } else {
         throw new Error(`Updating zone records is not supported for ${resource}.`);
     }
+    return response.data;
+}
+
+
+export type ZoneMeterInput = Pick<ZoneMeter, "meterNumber" | "customer" | "email" | "address" | "meterType" | "tariffPlan">;
+
+export async function saveZoneMeter(input: ZoneMeterInput, meterId?: string) {
+    const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
+    const response = meterId
+        ? await backendApi.put<ZoneMeter>(`/zone/meters/${encodeURIComponent(meterId)}`, input, { headers })
+        : await backendApi.post<ZoneMeter>("/zone/meters", input, { headers });
+    return response.data;
+}
+
+export async function setZoneMeterStatus(meterIds: string[], active: boolean) {
+    const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
+    const response = await backendApi.patch<ZoneMeter[]>("/zone/meters/status", { meterIds, active }, { headers });
+    return response.data;
+}
+
+
+export type ZoneConsumerInput = Pick<ZoneConsumer, "name" | "email" | "phone">;
+
+export async function saveZoneConsumer(input: ZoneConsumerInput, id?: string) {
+    const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
+    if (id) {
+        const response = await backendApi.put<ZoneConsumer>(`/zone/consumers/${encodeURIComponent(id)}`, input, { headers });
+        return { consumer: response.data, credentialsSent: true };
+    }
+
+    const response = await backendApi.post<{ consumer: ZoneConsumer; credentialsSent: boolean }>("/zone/consumers", input, { headers });
+    return response.data;
+}
+
+export async function setZoneConsumerStatus(id: string, active: boolean) {
+    const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
+    const response = await backendApi.patch<ZoneConsumer>(`/zone/consumers/${encodeURIComponent(id)}/status`, { active }, { headers });
+    return response.data;
+}
+
+export async function getZoneMeterConsumptionReport(start: string, end: string, meterIds: string[]) {
+    const params = new URLSearchParams({ start, end });
+    for (const id of meterIds) params.append("meterIds", id);
+    const response = await backendApi.get<Array<{ meterNumber: string; readings: number; consumptionKwh: number }>>(
+        "/zone/reports/meter-consumption", { params },
+    );
+    return response.data;
+}
+
+export interface ZoneListQuery {
+    page: number;
+    pageSize: number;
+    search: string;
+    status: string;
+    type: string;
+    sort: string;
+    descending: boolean;
+}
+
+export interface ZoneListPage<T> {
+    items: T[];
+    total: number;
+    page: number;
+    counts: Record<string, number>;
+}
+
+export async function getZoneListPage<T>(resource: "meters" | "consumers" | "alerts", query: ZoneListQuery, signal?: AbortSignal) {
+    const response = await backendApi.get<ZoneListPage<T>>(`/zone/${resource}/page`, { params: query, signal });
+    return response.data;
+}
+
+export async function getUnavailableMeterNumbers(meterNumbers: string[]) {
+    const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
+    const response = await backendApi.post<string[]>("/zone/meters/import-preview", { meterNumbers }, { headers });
     return response.data;
 }

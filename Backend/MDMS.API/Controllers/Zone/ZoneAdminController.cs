@@ -92,6 +92,37 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
         return meters is null ? NotFound(ZoneNotConfigured()) : Ok(meters);
     }
 
+    [HttpGet("meters/page")]
+    public async Task<ActionResult<ZoneTablePage<ZoneMeterDto>>> GetMeterPage(
+        [FromQuery] ZoneTableRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.GetMeterPageAsync(actorId, request.ToQuery(), cancellationToken);
+        return result is null ? NotFound(ZoneNotConfigured()) : Ok(result);
+    }
+
+    [HttpGet("consumers/page")]
+    public async Task<ActionResult<ZoneTablePage<ZoneConsumerDto>>> GetConsumerPage(
+        [FromQuery] ZoneTableRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.GetConsumerPageAsync(actorId, request.ToQuery(), cancellationToken);
+        return result is null ? NotFound(ZoneNotConfigured()) : Ok(result);
+    }
+
+    public sealed class ZoneTableRequest
+    {
+        [Range(1, int.MaxValue)] public int Page { get; init; } = 1;
+        [Range(1, 100)] public int PageSize { get; init; } = 8;
+        [MaxLength(200)] public string? Search { get; init; }
+        [MaxLength(30)] public string? Status { get; init; }
+        [MaxLength(30)] public string? Type { get; init; }
+        [MaxLength(30)] public string? Sort { get; init; }
+        public bool Descending { get; init; }
+
+        public ZoneTableQuery ToQuery() => new(Page, PageSize, Search, Status, Type, Sort, Descending);
+    }
+
     [HttpGet("meters/{meterId:guid}")]
     public async Task<ActionResult<ZoneMeterDto>> GetMeter(Guid meterId, CancellationToken cancellationToken)
     {
@@ -110,6 +141,62 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
     public async Task<ActionResult<ZoneMeterDto>> CreateMeter(
         ZoneMeterCreateRequest request,
         CancellationToken cancellationToken)
+        => await SaveMeter(null, request, cancellationToken);
+
+    [HttpPut("meters/{meterId:guid}")]
+    [ValidateAntiForgeryToken]
+    public Task<ActionResult<ZoneMeterDto>> UpdateMeter(
+        Guid meterId, ZoneMeterCreateRequest request, CancellationToken cancellationToken) =>
+        SaveMeter(meterId, request, cancellationToken);
+
+    [HttpPost("meters/import-preview")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<IReadOnlyList<string>>> PreviewMeterImport(
+        MeterImportPreviewRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        if (request.MeterNumbers.Any(number => string.IsNullOrWhiteSpace(number) || number.Length > 80))
+        {
+            ModelState.AddModelError(nameof(request.MeterNumbers), "Enter meter numbers up to 80 characters.");
+            return ValidationProblem(ModelState);
+        }
+
+        var unavailable = await zoneAdminService.GetUnavailableMeterNumbersAsync(actorId, request.MeterNumbers, cancellationToken);
+        return unavailable is null ? NotFound(ZoneNotConfigured()) : Ok(unavailable);
+    }
+
+    public sealed record MeterImportPreviewRequest([Required, MinLength(1), MaxLength(100)] string[] MeterNumbers);
+
+    [HttpPatch("meters/status")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<IReadOnlyList<ZoneMeterDto>>> SetMeterStatus(
+        ZoneMeterStatusRequest request, CancellationToken cancellationToken)
+    {
+        var administratorId = GetAdministratorId();
+        if (administratorId is null)
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            var meters = await zoneAdminService.SetMeterStatusAsync(
+                administratorId.Value, request.MeterIds, request.Active!.Value, cancellationToken);
+            return meters is null ? NotFound() : Ok(meters);
+        }
+        catch (ValidationException exception)
+        {
+            ModelState.AddModelError(nameof(request), exception.Message);
+            return ValidationProblem(ModelState);
+        }
+    }
+
+    public sealed record ZoneMeterStatusRequest(
+        [Required, MinLength(1), MaxLength(100)] Guid[] MeterIds,
+        [Required] bool? Active);
+
+    private async Task<ActionResult<ZoneMeterDto>> SaveMeter(
+        Guid? meterId, ZoneMeterCreateRequest request, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(request.MeterNumber) ||
             request.MeterNumber.Length > 80 ||
@@ -136,13 +223,20 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
 
         try
         {
-            var meter = await zoneAdminService.CreateMeterAsync(
-                administratorId.Value,
-                request,
-                cancellationToken);
-            return meter is null
-                ? NotFound(ZoneNotConfigured())
-                : CreatedAtAction(nameof(GetMeter), new { meterId = Guid.Parse(meter.Id) }, meter);
+            var meter = meterId is Guid id
+                ? await zoneAdminService.UpdateMeterAsync(administratorId.Value, id, request, cancellationToken)
+                : await zoneAdminService.CreateMeterAsync(administratorId.Value, request, cancellationToken);
+            if (meter is null)
+            {
+                return NotFound();
+            }
+
+            return meterId.HasValue ? Ok(meter) : CreatedAtAction(nameof(GetMeter), new { meterId = meter.Id }, meter);
+        }
+        catch (ValidationException exception)
+        {
+            ModelState.AddModelError(nameof(request), exception.Message);
+            return ValidationProblem(ModelState);
         }
         catch (Microsoft.EntityFrameworkCore.DbUpdateException exception)
             when (exception.InnerException is Npgsql.PostgresException
@@ -216,14 +310,30 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
         return operation is null ? NotFound() : Ok(operation);
     }
 
+    [HttpGet("reports/meter-consumption")]
+    public async Task<ActionResult<IReadOnlyList<ZoneMeterConsumptionReportRow>>> GetMeterConsumptionReport(
+        [FromQuery] DateOnly start, [FromQuery] DateOnly end, [FromQuery, MaxLength(100)] Guid[] meterIds,
+        CancellationToken cancellationToken)
+    {
+        if (start == default || end < start || end == DateOnly.MaxValue || end.DayNumber - start.DayNumber > 365)
+        {
+            ModelState.AddModelError(nameof(end), "Choose a valid date range of up to 366 days.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.GetMeterConsumptionReportAsync(actorId, start, end, meterIds, cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
     [HttpGet("reports/consumption")]
     public async Task<ActionResult<IReadOnlyList<ZoneConsumptionPointDto>>> GetConsumption(
         [FromQuery] string period = "Month",
         CancellationToken cancellationToken = default)
     {
-        if (period is not ("Week" or "Month" or "Year"))
+        if (period is not ("Day" or "Week" or "Month" or "Year"))
         {
-            ModelState.AddModelError(nameof(period), "Period must be Week, Month, or Year.");
+            ModelState.AddModelError(nameof(period), "Period must be Day, Week, Month, or Year.");
             return ValidationProblem(ModelState);
         }
 
@@ -306,6 +416,67 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
         return consumers is null ? NotFound(ZoneNotConfigured()) : Ok(consumers);
     }
 
+    [HttpPost("consumers")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<ZoneConsumerCreateResult>> CreateConsumer(
+        CreateConsumerRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId)
+        {
+            return Unauthorized();
+        }
+
+        try
+        {
+            var result = await zoneAdminService.CreateConsumerAsync(actorId, request.Name, request.Email, request.Phone, cancellationToken);
+            return result is null ? NotFound(ZoneNotConfigured()) : StatusCode(StatusCodes.Status201Created, result);
+        }
+        catch (ZoneUserAlreadyExistsException)
+        {
+            return Conflict(new ProblemDetails { Title = "An account already exists for this email." });
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException exception)
+            when (exception.InnerException is Npgsql.PostgresException
+            {
+                SqlState: Npgsql.PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "UserNameIndex" or "EmailIndex"
+            })
+        {
+            return Conflict(new ProblemDetails { Title = "An account already exists for this email." });
+        }
+    }
+
+    [HttpPut("consumers/{consumerId:guid}")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<ZoneConsumerDto>> UpdateConsumer(
+        Guid consumerId, EditConsumerRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.UpdateConsumerAsync(actorId, consumerId, request.Name, request.Phone, null, cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    [HttpPatch("consumers/{consumerId:guid}/status")]
+    [ValidateAntiForgeryToken]
+    public async Task<ActionResult<ZoneConsumerDto>> SetConsumerStatus(
+        Guid consumerId, ConsumerStatusRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.UpdateConsumerAsync(actorId, consumerId, null, null, request.Active!.Value, cancellationToken);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    public sealed record CreateConsumerRequest(
+        [Required, StringLength(140)] string Name,
+        [Required, EmailAddress, StringLength(256)] string Email,
+        [Required, Phone, StringLength(40)] string Phone);
+
+    public sealed record EditConsumerRequest(
+        [Required, StringLength(140)] string Name,
+        [Required, Phone, StringLength(40)] string Phone);
+
+    public sealed record ConsumerStatusRequest([Required] bool? Active);
+
     [HttpPost("team")]
     [ValidateAntiForgeryToken]
     public async Task<ActionResult<ZoneUserDto>> InviteTeamMember(
@@ -385,6 +556,15 @@ public sealed class ZoneAdminController(IZoneAdminService zoneAdminService) : Co
                 Detail = exception.Message
             });
         }
+    }
+
+    [HttpGet("alerts/page")]
+    public async Task<ActionResult<ZoneTablePage<ZoneAlertDto>>> GetAlertPage(
+        [FromQuery] ZoneTableRequest request, CancellationToken cancellationToken)
+    {
+        if (GetAdministratorId() is not Guid actorId) return Unauthorized();
+        var result = await zoneAdminService.GetAlertPageAsync(actorId, request.ToQuery(), cancellationToken);
+        return result is null ? NotFound(ZoneNotConfigured()) : Ok(result);
     }
 
     [HttpGet("alerts")]

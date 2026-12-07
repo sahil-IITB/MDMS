@@ -16,6 +16,48 @@ public sealed class UserCommandService(
     private const string ZoneAdminRole = "Zone Admin";
     private const string ConsumerRole = "End-user";
 
+    public async Task<bool> UpdateDetailsAsync(
+        Guid userId, string name, string? phone, Guid actorId, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.SingleOrDefaultAsync(item => item.Id == userId, cancellationToken);
+        if (user is null)
+        {
+            return false;
+        }
+
+        user.DisplayName = name.Trim();
+        phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        if (user.PhoneNumber != phone)
+        {
+            user.PhoneNumber = phone;
+            user.PhoneNumberConfirmed = false;
+        }
+
+        var meters = await db.Meters.Where(meter => db.CustomerAccounts.Any(account =>
+            account.Id == meter.CustomerAccountId && account.ApplicationUserId == userId)).ToListAsync(cancellationToken);
+        foreach (var meter in meters)
+        {
+            meter.CustomerName = user.DisplayName;
+        }
+
+        var actorName = await db.Users.Where(item => item.Id == actorId)
+            .Select(item => item.DisplayName).SingleAsync(cancellationToken);
+        db.AuditLogs.Add(new AuditLog
+        {
+            Id = Guid.NewGuid(),
+            LogCode = $"LOG-{Guid.NewGuid():N}",
+            Timestamp = DateTimeOffset.UtcNow,
+            UserId = actorId,
+            UserDisplayName = actorName[..Math.Min(actorName.Length, 150)],
+            Action = "Edited user",
+            Resource = LimitResource($"USR-{user.Id.ToString("N")[..8].ToUpperInvariant()} - {user.DisplayName}"),
+            Status = AuditLogStatus.Success
+        });
+
+        EnsureSucceeded(await userManager.UpdateAsync(user), "update user details");
+        return true;
+    }
+
     public async Task<UserRoleChangeError?> UpdateRoleAsync(
         Guid userId,
         AssignableUserRole role,

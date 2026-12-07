@@ -62,3 +62,7 @@ npm run build
 ```
 
 For browser verification, keep the backend running for API-backed routes and start JSON Server only when testing a feature that still uses fixtures.
+
+### Enterprise zone map on Vercel
+
+The Enterprise dashboard uses Leaflet with OpenStreetMap tiles. Add latitude and longitude to zones in Enterprise Zone management. The map reads zone data through the existing Vercel `/api` proxy and needs no map environment variables. Public tiles are subject to the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).

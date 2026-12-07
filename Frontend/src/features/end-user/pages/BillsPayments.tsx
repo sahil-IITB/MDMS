@@ -1,3 +1,4 @@
+import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, ReceiptText } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -36,9 +37,11 @@ function formatDate(date: string) {
 
 function BillsPayments() {
     const navigate = useNavigate();
-    const [page, setPage] = useState(1);
-    const [status, setStatus] = useState<BillStatus | "">("");
-    const [search, setSearch] = useState("");
+    const table = useEndUserTableUrl("month");
+    const { page, setPage, sort, descending } = table;
+    const statusParam = table.params.get("status");
+    const status: BillStatus | "" = statusParam === "Paid" || statusParam === "Pending" || statusParam === "Overdue" ? statusParam : "";
+    const search = table.params.get("search") ?? "";
     const [requestState, setRequestState] = useState<
         | { queryKey: string; state: "success"; bills: Bill[]; totalPages: number; totalItems: number }
         | { queryKey: string; state: "error"; message: string }
@@ -48,7 +51,7 @@ function BillsPayments() {
     const [paymentsLoading, setPaymentsLoading] = useState(true);
     const [paymentsError, setPaymentsError] = useState("");
 
-    const queryKey = JSON.stringify({ page, status, search });
+    const queryKey = JSON.stringify({ page, status, search, sort, descending });
 
     useEffect(() => {
         let isCurrent = true;
@@ -169,13 +172,11 @@ function BillsPayments() {
     ];
 
     const updateSearch = (value: string) => {
-        setSearch(value);
-        setPage(1);
+        table.filter("search", value);
     };
 
     const updateStatus = (value: string) => {
-        setStatus(value as BillStatus | "");
-        setPage(1);
+        table.filter("status", value);
     };
 
     return (
@@ -231,6 +232,7 @@ function BillsPayments() {
                 ) : (
                     <DataTable
                         columns={columns}
+                        serverSort={table.serverSort}
                         data={bills}
                         rowKey="id"
                         caption="Monthly bill history"

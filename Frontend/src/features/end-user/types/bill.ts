@@ -60,6 +60,8 @@ export interface PaginatedPaymentsResponse {
 }
 
 export interface BillsQuery {
+    sort?: string;
+    descending?: boolean;
     page: number;
     status: BillStatus | "";
     search: string;

@@ -1,3 +1,4 @@
+import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState } from "react";
 import { Activity, CalendarDays, Gauge } from "lucide-react";
 import PageHeader from "../../../shared/components/PageHeader";
@@ -46,9 +47,10 @@ type ChartState =
 
 function MeterData() {
     const today = toLocalDateInput(new Date());
-    const [startDate, setStartDate] = useState(getMonthStart);
-    const [endDate, setEndDate] = useState(today);
-    const [page, setPage] = useState(1);
+    const table = useEndUserTableUrl("date");
+    const { page, setPage, sort, descending } = table;
+    const startDate = table.params.get("start") ?? getMonthStart();
+    const endDate = table.params.get("end") ?? today;
     const [range, setRange] = useState<TimeRange>("Month");
     const [readingsState, setReadingsState] = useState<ReadingsState>(null);
     const [chartState, setChartState] = useState<ChartState>(null);
@@ -56,7 +58,7 @@ function MeterData() {
     const dateRangeError = startDate && endDate && startDate > endDate
         ? "Start date must be before or the same as end date."
         : "";
-    const readingsQueryKey = JSON.stringify({ page, startDate, endDate });
+    const readingsQueryKey = JSON.stringify({ page, startDate, endDate, sort, descending });
 
     useEffect(() => {
         if (dateRangeError) return;
@@ -153,13 +155,11 @@ function MeterData() {
     ];
 
     const updateStartDate = (value: string) => {
-        setStartDate(value);
-        setPage(1);
+        table.filter("start", value);
     };
 
     const updateEndDate = (value: string) => {
-        setEndDate(value);
-        setPage(1);
+        table.filter("end", value);
     };
 
     return (
@@ -246,6 +246,7 @@ function MeterData() {
                 ) : (
                     <DataTable
                         columns={columns}
+                        serverSort={table.serverSort}
                         data={readings}
                         rowKey="id"
                         caption="Daily electricity meter readings"

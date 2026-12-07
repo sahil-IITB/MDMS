@@ -136,3 +136,14 @@ public sealed record ZoneAlertDto(
 public sealed record ZoneAlertStatusRequest(string Status);
 
 public sealed record ZoneTariffPlanDto(string Id, string Name);
+
+
+public sealed record ZoneConsumerCreateResult(ZoneConsumerDto Consumer, bool CredentialsSent);
+
+public sealed record ZoneMeterConsumptionReportRow(string MeterNumber, int Readings, decimal ConsumptionKwh);
+
+public sealed record ZoneTableQuery(
+    int Page, int PageSize, string? Search, string? Status, string? Type, string? Sort, bool Descending);
+
+public sealed record ZoneTablePage<T>(
+    IReadOnlyList<T> Items, int Total, int Page, IReadOnlyDictionary<string, int> Counts);

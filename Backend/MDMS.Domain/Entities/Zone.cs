@@ -20,6 +20,10 @@ public sealed class Zone
 
     public string? Location { get; set; }
 
+    public double? Latitude { get; set; }
+
+    public double? Longitude { get; set; }
+
     public string? Pincode { get; set; }
 
     public string? Description { get; set; }

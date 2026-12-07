@@ -58,7 +58,9 @@ public sealed class ZoneQueryService(ApplicationDbContext db) : IZoneQueryServic
                 db.Meters.Count(meter =>
                     db.CustomerAccounts.Any(account =>
                         account.Id == meter.CustomerAccountId &&
-                        account.ZoneId == zone.Id))))
+                        account.ZoneId == zone.Id)),
+                zone.Latitude,
+                zone.Longitude))
             .ToListAsync(cancellationToken);
 
         return new PagedResultDto<ZoneDto>(items, total);
@@ -86,7 +88,9 @@ public sealed class ZoneQueryService(ApplicationDbContext db) : IZoneQueryServic
                 db.Meters.Count(meter =>
                     db.CustomerAccounts.Any(account =>
                         account.Id == meter.CustomerAccountId &&
-                        account.ZoneId == zone.Id))))
+                        account.ZoneId == zone.Id)),
+                zone.Latitude,
+                zone.Longitude))
             .SingleOrDefaultAsync(cancellationToken);
     }
 

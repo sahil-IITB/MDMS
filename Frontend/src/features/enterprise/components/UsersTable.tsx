@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { isAxiosError } from "axios";
+import Button from "../../../shared/components/Button/Button";
+import Modal from "../../../shared/components/Modal/Modal";
 import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
@@ -10,6 +12,7 @@ import type {
 } from "../types/enterprise.types";
 import {
     getUsers,
+    updateUserDetails,
     updateUserRole,
     updateUserStatus,
 } from "../services/userService";
@@ -17,7 +20,7 @@ import { useAsync } from "../services/useEnterpriseData";
 import { useServerTable } from "../services/useServerTable";
 import { DetailsModal } from "./DetailsModal";
 import { EntityTable, type EntityRowAction } from "./EntityTable";
-import { SelectField } from "./formFields";
+import { SelectField, TextField } from "./formFields";
 import { formatDate } from "./format";
 
 interface UsersTableProps {
@@ -32,11 +35,14 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
     if (zoneId) fixedFilters.zoneId = zoneId;
 
     const table = useServerTable({
+        urlPrefix: zoneId ? "users." : undefined,
         sortBy: "userCode",
         searchFields: ["userCode", "name", "email"],
         fixedFilters,
     });
     const users = useAsync(() => getUsers(table.params), [table.params]);
+    const [editing, setEditing] = useState<EnterpriseUser | null>(null);
+    const [notice, setNotice] = useState("");
     const [selected, setSelected] = useState<EnterpriseUser | null>(null);
     const [pendingStatusChange, setPendingStatusChange] =
         useState<EnterpriseUser | null>(null);
@@ -141,6 +147,7 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
     const rowActions = (user: EnterpriseUser) => {
         const actions: EntityRowAction<EnterpriseUser>[] = [
             { label: "View", onClick: () => setSelected(user) },
+            { label: "Edit details", onClick: () => setEditing(user) },
             {
                 label: user.status === "Active" ? "Deactivate" : "Activate",
                 danger: user.status === "Active",
@@ -225,6 +232,12 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
                     ]}
                 />
             ) : null}
+            {notice && <p role="status">{notice}</p>}
+            {editing && <UserDetailsForm user={editing} close={() => setEditing(null)} onSaved={() => {
+                setEditing(null);
+                setNotice("User details saved.");
+                users.reload();
+            }} />}
             {pendingStatusChange ? (
                 <ConfirmDialog
                     isOpen
@@ -266,4 +279,38 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
             ) : null}
         </>
     );
+}
+
+function UserDetailsForm({ user, close, onSaved }: { user: EnterpriseUser; close: () => void; onSaved: () => void }) {
+    const [name, setName] = useState(user.name);
+    const [phone, setPhone] = useState(user.phone);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const submit = async () => {
+        setSaving(true);
+        setError("");
+        try {
+            await updateUserDetails(user.id, name.trim(), phone.trim());
+            onSaved();
+        } catch (failure) {
+            const data = isAxiosError<{ errors?: Record<string, string[]> }>(failure) ? failure.response?.data : undefined;
+            setError(data?.errors ? Object.values(data.errors).flat().join(" ") : "Could not save user details.");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return <Modal isOpen title="Edit user details" onClose={() => { if (!saving) close(); }}>
+        <form onSubmit={(event) => { event.preventDefault(); void submit(); }}>
+            <div className="ent-form-grid">
+                <TextField label="Name" value={name} onChange={setName} maxLength={140} />
+                <TextField label="Phone" value={phone} onChange={setPhone} maxLength={40} />
+            </div>
+            {error && <p role="alert">{error}</p>}
+            <div className="ent-modal-actions">
+                <Button type="button" variant="secondary" onClick={close} disabled={saving}>Cancel</Button>
+                <Button type="submit" disabled={saving || !name.trim()}>{saving ? "Saving…" : "Save details"}</Button>
+            </div>
+        </form>
+    </Modal>;
 }

@@ -1,3 +1,4 @@
+using MDMS.Application.Features.Zones;
 using MDMS.Application.Features.Auth;
 using MDMS.Domain.Entities;
 using MDMS.Domain.Enums;
@@ -43,6 +44,44 @@ public sealed class ZoneAdminServiceTests
         Assert.Single(meters);
         Assert.Equal(zoneMeter.Id.ToString(), meters[0].Id);
         Assert.Null(foreignMeter);
+    }
+
+    [Fact]
+    public async Task MeterCreationAssignsTheCustomerAndBulkStatusChangesStayWithinTheZone()
+    {
+        await using var db = CreateDbContext();
+        var admin = CreateUser();
+        var otherAdmin = CreateUser();
+        var customer = CreateUser();
+        customer.Email = "consumer@example.test";
+        customer.NormalizedEmail = "CONSUMER@EXAMPLE.TEST";
+        var zone = CreateZone(admin.Id);
+        var otherZone = CreateZone(otherAdmin.Id);
+        var account = new CustomerAccount { Id = Guid.NewGuid(), ApplicationUserId = customer.Id, ZoneId = zone.Id };
+        var foreignMeter = CreateMeter(otherZone.Id, "FOREIGN");
+        db.Users.AddRange(admin, otherAdmin, customer);
+        db.Zones.AddRange(zone, otherZone);
+        db.CustomerAccounts.Add(account);
+        db.Meters.Add(foreignMeter);
+        await db.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(db);
+        var service = CreateService(db, provider);
+        var request = new ZoneMeterCreateRequest("LOCAL", "Ignored name", customer.Email, "Test address",
+            "Smart meter", "Residential · Standard");
+        var result = await service.CreateMeterAsync(admin.Id, request, CancellationToken.None);
+        Assert.NotNull(result);
+        var id = Guid.Parse(result.Id);
+        Assert.Equal(account.Id, (await db.Meters.FindAsync(id))!.CustomerAccountId);
+        Assert.Null(await service.SetMeterStatusAsync(admin.Id, [id, foreignMeter.Id], false, CancellationToken.None));
+
+        var active = await service.GetMeterPageAsync(admin.Id, new ZoneTableQuery(1, 8, null, "Active", null, null, false), CancellationToken.None);
+        Assert.NotNull(active);
+        Assert.Equal(result.Id, Assert.Single(active.Items).Id);
+        var changed = await service.SetMeterStatusAsync(admin.Id, [id], false, CancellationToken.None);
+        Assert.NotNull(changed);
+        Assert.Equal("Deactivated", Assert.Single(changed).Status);
+        Assert.True((await db.Meters.FindAsync(foreignMeter.Id))!.IsActive);
     }
 
     [Fact]
@@ -247,6 +286,8 @@ public sealed class ZoneAdminServiceTests
 
     private sealed class TestPasswordResetEmailSender : IPasswordResetEmailSender
     {
+        public Task SendCredentialsAsync(string email, string password) => Task.CompletedTask;
+
         public Task SendPasswordResetLinkAsync(
             string email,
             string resetLink,

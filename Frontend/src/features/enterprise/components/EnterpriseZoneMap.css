@@ -1,0 +1,12 @@
+.enterprise-zone-map {
+    height: 340px;
+    width: 100%;
+    isolation: isolate;
+}
+
+.enterprise-zone-marker {
+    border: 2px solid white;
+    border-radius: 50%;
+    background: #d92525;
+    box-shadow: 0 0 0 1px #9b1c1c;
+}

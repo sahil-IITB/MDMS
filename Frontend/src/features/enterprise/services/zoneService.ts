@@ -1,6 +1,5 @@
 import BackendAPI from "../../../services/backendApi";
 import { getCsrfToken } from "../../auth/services/authService";
-import { ENDPOINTS } from "../types/enterprise.constants";
 import type {
     Id,
     ListParams,
@@ -9,7 +8,6 @@ import type {
     ZoneMutation,
     ZoneSummary,
 } from "../types/enterprise.types";
-import { fetchCount } from "./query";
 import { toBackendListParams } from "./apiQuery";
 
 export async function getZones(params: ListParams): Promise<PagedResult<Zone>> {
@@ -57,9 +55,6 @@ export async function updateZoneStatus(
     );
     return response.data;
 }
-
-export const getZoneCount = (): Promise<number> =>
-    fetchCount(ENDPOINTS.enterpriseZones);
 
 export async function getZoneSummary(zoneId: Id): Promise<ZoneSummary> {
     const response = await BackendAPI.get<ZoneSummary>(

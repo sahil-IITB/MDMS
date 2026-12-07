@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using MDMS.Application.Features.Customers;
 using MDMS.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +11,8 @@ namespace MDMS.API.Controllers.EndUser;
 [Authorize]
 [Route("api/end-user/profile")]
 public sealed class ProfileController(
-    UserManager<ApplicationUser> userManager) : ControllerBase
+    UserManager<ApplicationUser> userManager,
+    SignInManager<ApplicationUser> signInManager) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<EndUserProfile>> GetProfile()
@@ -67,6 +69,35 @@ public sealed class ProfileController(
 
         return await SaveProfileAsync(user);
     }
+
+    [HttpPut("password")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null || !user.IsActive)
+        {
+            return Unauthorized();
+        }
+
+        var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(error.Code, error.Description);
+            }
+
+            return ValidationProblem(ModelState);
+        }
+
+        await signInManager.RefreshSignInAsync(user);
+        return NoContent();
+    }
+
+    public sealed record ChangePasswordRequest(
+        [Required] string CurrentPassword,
+        [Required, StringLength(1024, MinimumLength = 8)] string NewPassword);
 
     private async Task<ActionResult<EndUserProfile>> SaveProfileAsync(ApplicationUser user)
     {

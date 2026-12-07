@@ -2,6 +2,8 @@ namespace MDMS.Application.Features.Analytics;
 
 public interface IEnterpriseAnalyticsQueryService
 {
+    Task<IReadOnlyList<ZoneMapPointDto>> GetZoneMapAsync(CancellationToken cancellationToken = default);
+
     Task<EnterpriseDashboardDto> GetDashboardAsync(
         CancellationToken cancellationToken = default);
 
@@ -15,3 +17,7 @@ public interface IEnterpriseAnalyticsQueryService
     Task<IReadOnlyList<UserStatusYearDto>> GetUserStatusByYearAsync(
         CancellationToken cancellationToken = default);
 }
+
+
+public sealed record ZoneMapPointDto(
+    Guid Id, string Name, double? Latitude, double? Longitude, int Users, decimal MonthKwh, int CriticalAlerts);

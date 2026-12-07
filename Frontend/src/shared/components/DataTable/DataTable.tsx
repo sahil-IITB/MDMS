@@ -11,6 +11,8 @@ export interface DataTableColumn<T> {
     sortable?: boolean;
 }
 
+export type TableSort = { key: string; direction: "asc" | "desc" };
+
 interface DataTableProps<T> {
     columns: DataTableColumn<T>[];
     data: T[];
@@ -21,6 +23,7 @@ interface DataTableProps<T> {
     loadingMessage?: string;
     onRowClick?: (row: T, index: number) => void;
     className?: string;
+    serverSort?: { value: TableSort; onChange: (sort: TableSort) => void };
 }
 
 function getSortableValue<T>(row: T, column: DataTableColumn<T>): unknown {
@@ -38,16 +41,15 @@ function DataTable<T>({
     loadingMessage = "Loading...",
     onRowClick,
     className = "",
+    serverSort,
 }: DataTableProps<T>) {
-    const [sort, setSort] = useState<{
-        key: string;
-        direction: "asc" | "desc";
-    } | null>(null);
+    const [localSort, setLocalSort] = useState<TableSort | null>(null);
+    const sort = serverSort?.value ?? localSort;
 
     const sortedData = useMemo(() => {
-        if (!sort) return data;
+        if (!localSort || serverSort) return data;
 
-        const column = columns.find((item) => item.key === sort.key);
+        const column = columns.find((item) => item.key === localSort.key);
         if (!column) return data;
 
         return [...data].sort((firstRow, secondRow) => {
@@ -65,9 +67,9 @@ function DataTable<T>({
                 sensitivity: "base",
             });
 
-            return sort.direction === "asc" ? comparison : -comparison;
+            return localSort.direction === "asc" ? comparison : -comparison;
         });
-    }, [columns, data, sort]);
+    }, [columns, data, localSort, serverSort]);
 
     const getRowKey = (row: T, index: number): string | number => {
         if (typeof rowKey === "function") return rowKey(row, index);
@@ -83,16 +85,12 @@ function DataTable<T>({
     const handleSort = (column: DataTableColumn<T>) => {
         if (!column.sortable) return;
 
-        setSort((current) => {
-            if (current?.key !== column.key) {
-                return { key: column.key, direction: "asc" };
-            }
-
-            return {
-                key: column.key,
-                direction: current.direction === "asc" ? "desc" : "asc",
-            };
-        });
+        const next: TableSort = {
+            key: column.key,
+            direction: sort?.key === column.key && sort.direction === "asc" ? "desc" : "asc",
+        };
+        if (serverSort) serverSort.onChange(next);
+        else setLocalSort(next);
     };
 
     return (

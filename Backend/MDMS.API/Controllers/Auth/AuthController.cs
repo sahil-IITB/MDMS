@@ -1,4 +1,5 @@
 using MDMS.Application.Features.Auth;
+using MDMS.Application.Features.Settings;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,6 +14,15 @@ public sealed class AuthController(
 {
     private const string PasswordResetResponseMessage =
         "If an account exists for that email, password reset instructions will be sent.";
+
+    [Authorize]
+    [HttpGet("session-policy")]
+    public async Task<IActionResult> GetSessionPolicy(
+        [FromServices] IEnterpriseSettingsService settings, CancellationToken cancellationToken)
+    {
+        var policy = await settings.GetAsync(cancellationToken);
+        return Ok(new { autoLogoutMinutes = policy?.Policies.AutoLogoutMinutes ?? 30 });
+    }
 
     [AllowAnonymous]
     [HttpGet("csrf")]
@@ -48,7 +58,13 @@ public sealed class AuthController(
             {
                 Status = StatusCodes.Status401Unauthorized,
                 Title = "Sign-in failed",
-                Detail = "The email or password is incorrect, or the account is unavailable."
+                Detail = result.Status switch
+                {
+                    AuthLoginStatus.UnknownEmail => "No account matches this email address.",
+                    AuthLoginStatus.Inactive => "This account has been deactivated. Contact your administrator.",
+                    AuthLoginStatus.LockedOut => "Too many sign-in attempts. Wait and try again.",
+                    _ => "The password is incorrect."
+                }
             });
         }
 

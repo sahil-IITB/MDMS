@@ -1,13 +1,19 @@
 using MDMS.Application.Features.Analytics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/analytics")]
 public sealed class EnterpriseAnalyticsController(
     IEnterpriseAnalyticsQueryService analyticsQueryService) : ControllerBase
 {
+    [HttpGet("zone-map")]
+    public async Task<ActionResult<IReadOnlyList<ZoneMapPointDto>>> GetZoneMap(CancellationToken cancellationToken) =>
+        Ok(await analyticsQueryService.GetZoneMapAsync(cancellationToken));
+
     [HttpGet("dashboard")]
     [ProducesResponseType<EnterpriseDashboardDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<EnterpriseDashboardDto>> GetDashboard(

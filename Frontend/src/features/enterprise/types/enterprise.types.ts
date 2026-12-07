@@ -8,7 +8,7 @@ export type AlertStatus = "Open" | "Acknowledged" | "Resolved";
 export type LogStatus = "Success" | "Failed";
 export type UserRole = "Enterprise Admin" | "Zone Admin" | "Consumer";
 export type AssignableUserRole = Exclude<UserRole, "Enterprise Admin">;
-export type ReportPeriod = "Week" | "Month" | "Year";
+export type ReportPeriod = "Day" | "Week" | "Month" | "Year";
 
 export interface ListParams {
     page: number;
@@ -36,14 +36,21 @@ export interface Zone {
     adminName: string | null;
     status: ActiveStatus;
     totalMeters: number;
+    latitude?: number | null;
+    longitude?: number | null;
+    credentialsSent?: boolean | null;
 }
 
 export interface ZoneMutation {
     name: string;
-    adminId: Id;
+    adminId: Id | null;
+    adminName?: string;
+    adminEmail?: string;
     location: string;
     pincode: string;
     description: string;
+    latitude?: number | null;
+    longitude?: number | null;
 }
 
 export interface ZoneSummary {

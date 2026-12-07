@@ -8,6 +8,7 @@ import FormField from "../../../shared/components/FormField/FormField";
 import Loader from "../../../shared/components/Loader/Loader";
 import PageHeader from "../../../shared/components/PageHeader";
 import {
+    changeCurrentPassword,
     getCurrentUserProfile,
     updateCurrentUserProfile,
     updateNotificationPreferences,
@@ -43,6 +44,8 @@ function ProfileSettings() {
     const [profileMessage, setProfileMessage] = useState("");
     const [profileSaveError, setProfileSaveError] = useState("");
     const [profileSaving, setProfileSaving] = useState(false);
+    const [securitySaving, setSecuritySaving] = useState(false);
+    const [securitySaveError, setSecuritySaveError] = useState("");
     const [currentPassword, setCurrentPassword] = useState("");
     const [newPassword, setNewPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
@@ -120,7 +123,7 @@ function ProfileSettings() {
         }
     };
 
-    const handleSecuritySubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSecuritySubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const nextErrors = { current: "", next: "", confirm: "" };
 
@@ -137,8 +140,25 @@ function ProfileSettings() {
         setSecurityErrors(nextErrors);
         setSecurityMessage("");
 
-        if (!nextErrors.current && !nextErrors.next && !nextErrors.confirm) {
-            setSecurityMessage("Password meets the requirements. Password changes require an authenticated backend and are not saved in this demo.");
+        setSecuritySaveError("");
+        if (nextErrors.current || nextErrors.next || nextErrors.confirm) return;
+
+        setSecuritySaving(true);
+        try {
+            await changeCurrentPassword(currentPassword, newPassword);
+            setCurrentPassword("");
+            setNewPassword("");
+            setConfirmPassword("");
+            setSecurityMessage("Password updated.");
+        } catch (error) {
+            const errors = isAxiosError<{ errors?: Record<string, string[]> }>(error)
+                ? error.response?.data?.errors
+                : undefined;
+            setSecuritySaveError(errors
+                ? Object.values(errors).flat().join(" ")
+                : "Password could not be updated. Try again.");
+        } finally {
+            setSecuritySaving(false);
         }
     };
 
@@ -324,9 +344,12 @@ function ProfileSettings() {
                                     {showPasswords ? <EyeOff size={16} /> : <Eye size={16} />}
                                     {showPasswords ? "Hide passwords" : "Show passwords"}
                                 </Button>
+                                {securitySaveError && <p className="profile-settings-message profile-settings-message--error" role="alert">{securitySaveError}</p>}
                                 {securityMessage && <p className="profile-settings-message" role="status"><Check size={16} />{securityMessage}</p>}
                                 <div className="profile-settings-actions">
-                                    <Button type="submit">Update password</Button>
+                                    <Button type="submit" disabled={securitySaving}>
+                                        {securitySaving ? "Updating…" : "Update password"}
+                                    </Button>
                                 </div>
                             </form>
                         ) : null}

@@ -10,6 +10,7 @@ import {
     MapPinned,
 } from "lucide-react"
 import { NavLink, useLocation } from "react-router-dom";
+import { translateLabel, type AppLanguage } from "../i18n";
 import './Sidebar.css';
 
 /**
@@ -57,7 +58,7 @@ const enterpriseNavItems = [
     { label: "Settings", path: "/enterprise/settings", icon: Settings },
 ];
 
-function Sidebar() {
+function Sidebar({ language }: { language: AppLanguage }) {
     const { pathname } = useLocation();
     const isZone = pathname.startsWith("/zone");
     const isEnterprise = pathname.startsWith("/enterprise");
@@ -80,7 +81,7 @@ function Sidebar() {
 
             {/* Navigation */}
             <nav className="sidebar__nav">
-                <span className="sidebar__section-title">{sectionTitle}</span>
+                <span className="sidebar__section-title">{translateLabel(sectionTitle, language)}</span>
 
                 {navItems.map(({label, path, icon:Icon}) => (
                     <NavLink
@@ -90,7 +91,7 @@ function Sidebar() {
                         className={({isActive}) => `sidebar__link ${isActive || (path === "/zone/meters" && pathname.startsWith("/zone/meters/")) ? "sidebar__link--active" : ""}`}
                     >
                         <Icon size={20} />
-                        <span>{label}</span>
+                        <span>{translateLabel(label, language)}</span>
                     </NavLink>
                 ))}
             </nav>
