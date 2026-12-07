@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\Backend\MDMS.API\MDMS.API.csproj" />
+    <ProjectReference Include="..\..\MDMS.API\MDMS.API.csproj" />
   </ItemGroup>
 
 </Project>

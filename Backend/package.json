@@ -4,6 +4,7 @@
     "@neon/env": "^2.1.17"
   },
   "scripts": {
-    "backend": "neon-env run -- dotnet run --project MDMS.API --launch-profile https"
+    "backend": "node --env-file=.env --run backend:api",
+    "backend:api": "dotnet run --project MDMS.API --launch-profile https"
   }
 }

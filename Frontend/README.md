@@ -1,106 +1,64 @@
-# React + TypeScript + Vite
+# MDMS Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The frontend is a React, TypeScript, and Vite application for End-user, Zone Admin, and Enterprise Admin workflows. It owns the user interface and calls the ASP.NET Core API over HTTP; browser code must never connect directly to PostgreSQL.
 
-## Run locally
+## Local setup
 
-Install dependencies once:
+Install the locked dependencies from this directory:
 
-```sh
-npm install
+```bash
+npm ci
 ```
 
-Configure the Backend API using the [Backend setup guide](../Backend/README.md). From the repository root, start the Backend in one terminal:
+Configure and start the API by following the [Backend setup guide](../Backend/README.md). Then start Vite:
 
-```sh
-dotnet run --project Backend/MDMS.API
-```
-
-In another terminal, start JSON Server only if you are testing a feature that still uses its fixtures:
-
-```sh
-npm run seed:enterprise
-npm run server
-```
-
-In another terminal, start the frontend:
-
-```sh
+```bash
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal and sign in with the configured development account. End-user and Enterprise features use the ASP.NET Core API.
+Vite loads the Git-ignored `Frontend/.env`. Set `VITE_API_BASE_URL=/api` to use the local Vite proxy to `https://localhost:7001`. For a different API origin, set its full URL including `/api`. Keep database credentials and email-provider keys in backend configuration.
 
-Enterprise Zone Management (including zone create, edit, and status changes), Zone Details (summary, meters, and users), Meter Management, User & Role Management, the Enterprise Dashboard, Reports & Analytics, Alerts, Audit Logs, and Settings read from the ASP.NET Core Backend. Zone create/edit/status changes, meter create/edit/status changes, user status changes, alert acknowledgement/resolution, and Settings updates are persisted by an authenticated Enterprise Admin. Meter creation is limited to active zones and active consumers assigned to the selected zone; meter edits preserve owner and zone relationships. During local development, Vite proxies `/api` to `https://localhost:7001`. To point the browser directly at another API origin, set `VITE_API_BASE_URL` to that API's base URL (including `/api`) in an ignored local env file such as `.env.local`. Do not put database credentials in frontend environment variables. Other pages continue to use JSON Server until their Backend API integration is implemented.
+## Routes and access
 
-Currently, two official plugins are available:
+- Public authentication routes: `/login`, `/forgot-password`, and `/reset-password/:token`.
+- End-user application: `/dashboard`, `/profile`, and `/user/*`; access requires the `End-user` role.
+- Zone Admin application: `/zone/*`; access requires the `Zone Admin` role.
+- Enterprise Admin application: `/enterprise/*`; access requires the `Enterprise Admin` role.
+- `/` and unknown paths redirect to `/login`. Protected routes verify the cookie-backed session through `GET /api/auth/me`; authorization must also be enforced by backend endpoints.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The login flow can return a user to a protected local path after sign-in. Password recovery remains public and uses the API email/reset flow. Logout must call the backend so the Identity cookie is expired; navigation alone is not a logout.
 
-## React Compiler
+## API and mock data
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Authentication uses the ASP.NET Core API under `/api/auth`.
+- End-user services use `/api/end-user` for account profile, dashboard/consumption, meter readings, bills/payments, and notifications.
+- Zone Admin services use the authenticated, zone-scoped `/api/zone` endpoints.
+- Enterprise feature services use backend endpoints for migrated zones, meters, users, analytics, alerts, audit logs, and settings. Features that have not migrated remain backed by the local JSON Server fixture.
+- The fixture is [`db.json`](./db.json). From this directory, start the mock server in a separate terminal with:
 
-## Expanding the ESLint configuration
+  ```bash
+  npm run server
+  ```
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Regenerate demo data with `npm run seed:enterprise` or `npm run seed:end-user`. These scripts update the tracked fixture; review its diff before keeping changes.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Project structure
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- `src/app/` — route definitions and session/role guards.
+- `src/features/auth/` — login and password recovery.
+- `src/features/end-user/`, `src/features/zone/`, and `src/features/enterprise/` — role-specific pages, services, and types.
+- `src/services/` — shared API and mock-data HTTP clients.
+- `src/shared/` — layouts, common components, theme, and context.
+- `scripts/` — demo fixture generators.
+- `public/` — static assets.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Validation
 
+Run these commands from `Frontend/`:
+
+```bash
+npm run lint
+npm run build
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+For browser verification, keep the backend running for API-backed routes and start JSON Server only when testing a feature that still uses fixtures.

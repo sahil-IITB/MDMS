@@ -41,7 +41,21 @@ The data seed is repeatable. Re-running it rotates passwords for the determinist
 dotnet run --project Backend\MDMS.API
 ```
 
-The API reads `ConnectionStrings:DefaultConnection` from User Secrets or the `ConnectionStrings__DefaultConnection` environment variable. The repository contains no Neon credentials.
+For dotenv-based local development, put `DATABASE_URL` and any Resend settings in the Git-ignored `Backend/.env`. Run `npm run backend` from `Backend/` with Node.js 22 or later to load that file and start the HTTPS API.
+
+When running `dotnet run` directly, configure `ConnectionStrings:DefaultConnection` in User Secrets or supply `ConnectionStrings__DefaultConnection` or `DATABASE_URL` in the process environment. For deployments, use the hosting platform's environment variables and secrets. Set `Cors__AllowedOrigins__0` to override the first allowed frontend origin.
+
+The production defaults currently allow the Vercel frontend at `https://mdms-tawny.vercel.app` and send reset links to its `/reset-password` route. Update `MDMS.API/appsettings.Production.json` if the frontend domain changes; deployment environment variables can override these values.
+
+## Run backend tests
+
+The active solution includes the maintained service test project. Run it from `Backend/`:
+
+```bash
+dotnet test MDMS.sln
+```
+
+The older API/controller test sources under `Tests/MDMS.Tests/` are retained for reference but are not part of the active solution. Their assumptions about current seed and service behavior are outdated; do not treat them as the maintained test suite.
 
 ## Enterprise zones API
 

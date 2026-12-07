@@ -15,6 +15,7 @@ pnpm-debug.log*
 *.local
 
 # Local secrets and machine-specific files
+**/.env
 **/secrets.json
 **/appsettings.*.local.json
 .DS_Store
