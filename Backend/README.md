@@ -43,6 +43,16 @@ dotnet run --project Backend\MDMS.API
 
 The API reads `ConnectionStrings:DefaultConnection` from User Secrets or the `ConnectionStrings__DefaultConnection` environment variable. The repository contains no Neon credentials.
 
+## Run backend tests
+
+The active solution includes the maintained service test project. Run it from `Backend/`:
+
+```bash
+dotnet test MDMS.sln
+```
+
+The older API/controller test sources under `Tests/MDMS.Tests/` are retained for reference but are not part of the active solution. Their assumptions about current seed and service behavior are outdated; do not treat them as the maintained test suite.
+
 ## Enterprise zones API
 
 The Enterprise zone list and detail APIs are available at:

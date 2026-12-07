@@ -1,6 +1,6 @@
 # MDMS repository guide
 
-MDMS is the Meter Data Management System built by Group 4. Phase 1 delivered the React frontend and seeded demo workflows. Backend integration started with authentication. The React app remains the UI as dashboard features move to the ASP.NET Core API.
+MDMS is the Meter Data Management System built by Group 4. The React frontend remains the UI while authentication, profile, Zone Admin, and selected Enterprise workflows are served by the ASP.NET Core API. Remaining mock-backed features are transitioned incrementally.
 
 ## Project rules from previous discussions
 
@@ -29,6 +29,8 @@ MDMS is the Meter Data Management System built by Group 4. Phase 1 delivered the
 
 ```text
 MDMS/
+├── README.md
+├── AGENTS.md
 ├── Frontend/
 │   ├── public/
 │   ├── scripts/                 Demo data generators for enterprise and end-user
@@ -57,6 +59,7 @@ MDMS/
 │   │   ├── Identity/            Identity user model and auth service
 │   │   └── Persistence/         DbContext, migrations, and persistence scaffolds
 │   ├── MDMS.Tests/              Backend service and feature tests
+│   ├── Tests/MDMS.Tests/        Historical API/controller tests (not in active solution)
 │   ├── MDMS.sln
 │   └── neon.ts
 └── .agents/skills/              Installed Neon project guidance
@@ -64,7 +67,8 @@ MDMS/
 
 - `Frontend/` is the React, TypeScript, and Vite application for consumers, zone admins, and enterprise users. Routes live in `Frontend/src/app/routes.tsx`. Keep feature-specific pages, components, services, and types under the corresponding directory in `Frontend/src/features/`.
 - `Backend/MDMS.sln` targets .NET 10. `MDMS.API` owns HTTP endpoints and startup configuration. `MDMS.Application` holds feature contracts and use cases. `MDMS.Domain` holds domain models and rules. `MDMS.Infrastructure` implements persistence and Identity services.
-- Authentication uses the ASP.NET Core API and PostgreSQL. The frontend auth service uses `VITE_API_BASE_URL` when set and defaults to `/api`, which Vite proxies to `https://localhost:7001`. Dashboard features still use the JSON Server fixtures in `Frontend/db.json` through `Frontend/src/services/http.ts` on port 3000.
+- Keep all application code under `Backend/` or `Frontend/`. The repository root is for project-wide documentation and tooling; do not add a second solution, fixture database, source tree, or scripts there.
+- Authentication and the migrated End-user and Zone Admin services use the ASP.NET Core API and PostgreSQL. Enterprise services use the API where integrated and retain JSON Server for features still in transition. The frontend auth service uses `VITE_API_BASE_URL` when set and defaults to `/api`, which Vite proxies to `https://localhost:7001`. The tracked mock fixture is `Frontend/db.json`, served by JSON Server on port 3000.
 
 ## Feature integration
 
@@ -79,10 +83,9 @@ The bullets in this subsection are a historical snapshot from before profile set
 | Section | Frontend entry points | Current data source |
 | --- | --- | --- |
 | Auth | `/login`, `/forgot-password`, `/reset-password/:token` | ASP.NET Core Identity through `/api/auth` |
-| End-user | `/profile` | ASP.NET Core via `/api/end-user/profile` for personal details and notification preferences |
-| End-user | `/dashboard`, `/user/*` | JSON Server |
+| End-user | `/dashboard`, `/profile`, `/user/*` | ASP.NET Core via `/api/end-user/*` |
 | Zone | `/zone/*` | ASP.NET Core zone APIs through `/api/zone/*` |
-| Enterprise | `/enterprise/*` | JSON Server |
+| Enterprise | `/enterprise/*` | ASP.NET Core for migrated services; JSON Server for features still in transition |
 
 ### Authentication, role access, and logout
 
@@ -143,6 +146,8 @@ The profile API reads the current account from the Identity cookie. Name and pho
 | `Backend/` | Start the API with Neon environment loading | `npm ci`, then `npm run backend` |
 
 Use `npm run seed:enterprise` and `npm run seed:end-user` from `Frontend/` when you need to regenerate demo fixtures. Review any resulting changes to the tracked `db.json` before committing.
+
+The older API/controller test sources are retained under `Backend/Tests/MDMS.Tests/` for reference. They are not included in the active solution because several assertions rely on outdated seed and service behavior; use `Backend/MDMS.Tests/` for the maintained test suite.
 
 With the EF Core CLI available and the development database configured, apply migrations from the repository root using:
 
