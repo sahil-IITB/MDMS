@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/meters")]
 public sealed class EnterpriseMetersController(
     IMeterQueryService meterQueryService,
@@ -54,7 +55,6 @@ public sealed class EnterpriseMetersController(
     }
 
     [HttpPost]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<MeterDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -76,7 +76,6 @@ public sealed class EnterpriseMetersController(
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<MeterDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -100,7 +99,6 @@ public sealed class EnterpriseMetersController(
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

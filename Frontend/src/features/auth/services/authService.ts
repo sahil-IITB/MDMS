@@ -28,6 +28,7 @@ export async function login(
     const response = await authApi.post<AuthUser>("/auth/login", credentials, {
         headers: { "X-XSRF-TOKEN": token },
     });
+    localStorage.setItem(`mdms-activity-${response.data.id}`, String(Date.now()));
     return response.data;
 }
 
@@ -106,4 +107,9 @@ export function getLoginErrorMessage(error: unknown): string {
     }
 
     return "Sign-in failed. Please try again.";
+}
+
+export async function getSessionPolicy() {
+    const response = await authApi.get<{ autoLogoutMinutes: number }>("/auth/session-policy");
+    return response.data;
 }

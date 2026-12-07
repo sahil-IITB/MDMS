@@ -1,3 +1,5 @@
+using MDMS.Application.Features.Auth;
+using Microsoft.AspNetCore.Identity;
 using MDMS.Application.Features.Zones;
 using MDMS.Domain.Entities;
 using MDMS.Domain.Enums;
@@ -9,20 +11,68 @@ namespace MDMS.Infrastructure.Features.Zones;
 
 public sealed class ZoneCommandService(
     ApplicationDbContext db,
-    IZoneQueryService zoneQueryService) : IZoneCommandService
+    IZoneQueryService zoneQueryService,
+    UserManager<ApplicationUser> userManager,
+    RoleManager<IdentityRole<Guid>> roleManager,
+    IPasswordResetEmailSender emailSender) : IZoneCommandService
 {
     public async Task<ZoneCommandResult> CreateAsync(
         ZoneMutationDto mutation,
         Guid actorId,
         CancellationToken cancellationToken = default)
     {
-        var adminCheck = await ValidateAdminAsync(mutation.AdminId, null, cancellationToken);
-        if (adminCheck.Error.HasValue)
+        var createAdmin = mutation.AdminId == Guid.Empty;
+        ApplicationUser admin;
+        string? initialPassword = null;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (createAdmin)
         {
-            return new ZoneCommandResult(null, adminCheck.Error);
+            if (string.IsNullOrWhiteSpace(mutation.AdminName) || string.IsNullOrWhiteSpace(mutation.AdminEmail))
+            {
+                return new ZoneCommandResult(null, ZoneCommandError.AdminCreationFailed);
+            }
+
+            var email = mutation.AdminEmail.Trim();
+            if (await userManager.FindByEmailAsync(email) is not null)
+            {
+                return new ZoneCommandResult(null, ZoneCommandError.AdminEmailInUse);
+            }
+            if (!await roleManager.RoleExistsAsync("Zone Admin") &&
+                !(await roleManager.CreateAsync(new IdentityRole<Guid>("Zone Admin"))).Succeeded)
+            {
+                return new ZoneCommandResult(null, ZoneCommandError.AdminCreationFailed);
+            }
+
+            admin = new ApplicationUser
+            {
+                Id = Guid.NewGuid(),
+                UserName = email,
+                Email = email,
+                DisplayName = mutation.AdminName.Trim()
+            };
+            initialPassword = $"Aa1!{Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))}";
+            var create = await userManager.CreateAsync(admin, initialPassword);
+            if (!create.Succeeded)
+            {
+                return new ZoneCommandResult(null, create.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName")
+                    ? ZoneCommandError.AdminEmailInUse : ZoneCommandError.AdminCreationFailed);
+            }
+            if (!(await userManager.AddToRoleAsync(admin, "Zone Admin")).Succeeded)
+            {
+                return new ZoneCommandResult(null, ZoneCommandError.AdminCreationFailed);
+            }
+            db.AuditLogs.Add(await CreateAuditLogAsync(actorId, "Created zone admin", admin.DisplayName, cancellationToken));
+        }
+        else
+        {
+            var adminCheck = await ValidateAdminAsync(mutation.AdminId, null, cancellationToken);
+            if (adminCheck.Error.HasValue)
+            {
+                return new ZoneCommandResult(null, adminCheck.Error);
+            }
+            admin = adminCheck.Admin!;
         }
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var zoneCode = await GetNextZoneCodeAsync(cancellationToken);
         var zone = new Zone
         {
@@ -31,11 +81,13 @@ public sealed class ZoneCommandService(
             Name = mutation.Name.Trim(),
             Code = zoneCode,
             Location = mutation.Location.Trim(),
+            Latitude = mutation.Latitude,
+            Longitude = mutation.Longitude,
             Region = mutation.Location.Trim(),
             Pincode = mutation.Pincode.Trim(),
             Description = mutation.Description.Trim(),
-            AdministratorUserId = mutation.AdminId,
-            AssignedAdminId = mutation.AdminId,
+            AdministratorUserId = admin.Id,
+            AssignedAdminId = admin.Id,
             Status = ZoneStatus.Active,
             CreatedAt = DateTimeOffset.UtcNow
         };
@@ -48,13 +100,25 @@ public sealed class ZoneCommandService(
             cancellationToken));
         await db.SaveChangesAsync(cancellationToken);
 
-        adminCheck.Admin!.ZoneId = zone.Id;
+        admin.ZoneId = zone.Id;
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        return new ZoneCommandResult(
-            await GetRequiredZoneDtoAsync(zone.Id, cancellationToken),
-            null);
+        var dto = await GetRequiredZoneDtoAsync(zone.Id, cancellationToken);
+        if (initialPassword is not null)
+        {
+            try
+            {
+                await emailSender.SendCredentialsAsync(admin.Email!, initialPassword);
+                dto = dto with { CredentialsSent = true };
+            }
+            catch (Exception)
+            {
+                dto = dto with { CredentialsSent = false };
+            }
+        }
+
+        return new ZoneCommandResult(dto, null);
     }
 
     public async Task<ZoneCommandResult> UpdateAsync(
@@ -100,6 +164,8 @@ public sealed class ZoneCommandService(
         zone.Location = mutation.Location.Trim();
         zone.Pincode = mutation.Pincode.Trim();
         zone.Description = mutation.Description.Trim();
+        zone.Latitude = mutation.Latitude;
+        zone.Longitude = mutation.Longitude;
 
         db.AuditLogs.Add(await CreateAuditLogAsync(
             actorId,

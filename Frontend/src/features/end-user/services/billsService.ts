@@ -12,10 +12,12 @@ import type {
 const BILLS_PER_PAGE = 8;
 const PAYMENTS_PER_PAGE = 100;
 
-export function getUserBills({ page, status, search }: BillsQuery) {
+export function getUserBills({ page, status, search, sort, descending }: BillsQuery) {
     return backendApi.get<PaginatedBillsResponse>("/end-user/bills", {
         params: {
             page,
+            sort,
+            descending,
             pageSize: BILLS_PER_PAGE,
             status: status || undefined,
             search: search.trim() || undefined,

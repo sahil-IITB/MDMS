@@ -1,8 +1,10 @@
+import { translateLabel, type AppLanguage } from "../i18n";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "../../components/Button/Button";
 import { ChevronDown, LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
 import { isUnauthenticatedError, logout } from "../../../features/auth/services/authService";
+import NotificationBell from "./NotificationBell";
 import './Header.css'
 
 /**
@@ -25,6 +27,8 @@ import './Header.css'
  */
 
 interface HeaderProps{
+    language: AppLanguage;
+    onLanguageChange: (language: AppLanguage) => void;
     theme : "light" | "dark";
     onToggleTheme : () => void;
     role : string;
@@ -47,6 +51,8 @@ const pageTitles : Record<string, string> = {
 };
 
 function Header({
+    language,
+    onLanguageChange,
     theme,
     onToggleTheme,
     role,
@@ -81,6 +87,10 @@ function Header({
             document.removeEventListener("keydown", handleKeyDown);
         };
     }, [userMenuOpen]);
+
+    const profilePath = role === "Zone Admin" ? "/zone/profile"
+        : role === "Enterprise Admin" ? "/enterprise/profile"
+        : "/profile";
 
     const settingsPath = role === "Zone Admin"
         ? "/zone/settings"
@@ -119,11 +129,17 @@ function Header({
         <header className="header">
             {/* Current Page */}
             <div className="header__page">
-                <h2>{pageTitle}</h2>
+                <h2>{translateLabel(pageTitle, language)}</h2>
             </div>
 
             {/* Header Actions */}
             <div className="header__actions">
+                <select className="header__language" aria-label="Language" value={language}
+                    onChange={(event) => onLanguageChange(event.target.value === "hi" ? "hi" : "en")}>
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+                <NotificationBell key={role} role={role} />
                 {/* Theme Toggle */}
                 <Button
                     variant="outline"
@@ -159,11 +175,11 @@ function Header({
 
                     {userMenuOpen ? (
                         <div className="header__user-menu" id="header-user-menu" role="group" aria-label="User account options">
-                            <button type="button" onClick={() => openUserPage("/profile?tab=profile")}>
-                                <UserRound size={16} /> Profile
+                            <button type="button" onClick={() => openUserPage(`${profilePath}?tab=profile`)}>
+                                <UserRound size={16} /> {translateLabel("Profile", language)}
                             </button>
                             <button type="button" onClick={() => openUserPage(settingsPath)}>
-                                <Settings size={16} /> Settings
+                                <Settings size={16} /> {translateLabel("Settings", language)}
                             </button>
                             <div className="header__user-menu-divider" />
                             {logoutError ? (
@@ -175,7 +191,7 @@ function Header({
                                 onClick={() => void handleLogout()}
                                 disabled={isLoggingOut}
                             >
-                                <LogOut size={16} /> {isLoggingOut ? "Logging out…" : "Log out"}
+                                <LogOut size={16} /> {translateLabel(isLoggingOut ? "Logging out…" : "Log out", language)}
                             </button>
                         </div>
                     ) : null}

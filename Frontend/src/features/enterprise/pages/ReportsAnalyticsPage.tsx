@@ -18,6 +18,12 @@ export default function ReportsAnalyticsPage() {
         name: zone.name,
     }));
 
+    const heatMap = (zones.data ?? []).map((zone) => ({
+        id: zone.id, name: zone.name,
+        usage: (rows.data ?? []).reduce((total, row) => total + (Number(row[zone.name]) || 0), 0),
+    })).sort((first, second) => second.usage - first.usage);
+    const maximum = heatMap[0]?.usage ?? 0;
+
     return (
         <div className="ent-page">
             <PageHeader
@@ -28,7 +34,7 @@ export default function ReportsAnalyticsPage() {
             <ChartCard
                 title="Consumption by zone (kWh)"
                 subtitle={`Grouped by ${
-                    period === "Week"
+                    period === "Day" ? "hour" : period === "Week"
                         ? "day"
                         : period === "Month"
                           ? "week"
@@ -37,10 +43,10 @@ export default function ReportsAnalyticsPage() {
                 height={360}
                 range={{
                     value: period,
-                    options: ["Week", "Month", "Year"],
+                    options: ["Day", "Week", "Month", "Year"],
                     onChange: (range) => {
                         if (
-                            range === "Week" ||
+                            range === "Day" || range === "Week" ||
                             range === "Month" ||
                             range === "Year"
                         ) {
@@ -78,6 +84,18 @@ export default function ReportsAnalyticsPage() {
                     height={360}
                 />
             </ChartCard>
+            {(period === "Month" || period === "Year") && (
+                <ChartCard title="Zone consumption heat map" subtitle="Zones ranked by total consumption in the selected period"
+                    loading={rows.loading || zones.loading} error={rows.error ?? zones.error} isEmpty={heatMap.length === 0}>
+                    <ul className="ent-consumption-heat-map">
+                        {heatMap.map((zone) => <li key={zone.id}>
+                            <strong>{zone.name}</strong>
+                            <span>{zone.usage.toLocaleString("en-IN", { maximumFractionDigits: 1 })} kWh</span>
+                            <meter min={0} max={maximum || 1} value={zone.usage} aria-label={`${zone.name} consumption`} />
+                        </li>)}
+                    </ul>
+                </ChartCard>
+            )}
         </div>
     );
 }

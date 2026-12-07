@@ -8,9 +8,7 @@ import type {
 } from "./enterprise.types";
 
 export const ENDPOINTS = {
-    enterpriseZones: "/enterpriseZones",
     users: "/users",
-    meters: "/meters",
     alerts: "/alerts",
     auditLogs: "/auditLogs",
     settings: "/enterpriseSettings",

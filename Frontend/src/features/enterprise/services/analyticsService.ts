@@ -48,3 +48,18 @@ export async function generateMonthlyBills(month: string) {
         { headers: { "X-XSRF-TOKEN": requestToken } },
     );
 }
+
+export interface ZoneMapPoint {
+    id: string;
+    name: string;
+    latitude: number | null;
+    longitude: number | null;
+    users: number;
+    monthKwh: number;
+    criticalAlerts: number;
+}
+
+export async function getZoneMap() {
+    const response = await BackendAPI.get<ZoneMapPoint[]>("/analytics/zone-map");
+    return response.data;
+}

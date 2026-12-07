@@ -1,3 +1,5 @@
+import type { TimeRange } from "../../../shared/components/ChartCard/TimeRangeToggle";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Bell, ChevronRight, Download, Gauge, MapPin, RefreshCw, Users, Wifi } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -15,7 +17,10 @@ export function ZoneDashboard() {
     const { data: profiles } = useZoneData<ZoneProfile>("zones");
     const { data: statsRecords } = useZoneData<ZoneDashboardStats>("zoneDashboardStats");
     const { data: alerts } = useZoneData<ZoneAlert>("zoneAlerts");
-    const { data: monthlyConsumption } = useZoneData<ZoneConsumptionPoint>("zoneMonthlyConsumption");
+    const [range, setRange] = useState<TimeRange>("Year");
+    const resource = range === "Day" ? "zoneDailyConsumption" : range === "Week" ? "zoneWeeklyConsumption"
+        : range === "Month" ? "zoneMonthlyConsumption" : "zoneYearlyConsumption";
+    const { data: consumption, loading: consumptionLoading, error: consumptionError } = useZoneData<ZoneConsumptionPoint>(resource);
     const profile = profiles[0];
     const stats = statsRecords[0];
     const openAlerts = alerts.filter((alert) => alert.status === "Open").length;
@@ -34,12 +39,13 @@ export function ZoneDashboard() {
                 <Metric label="Open alerts" value={openAlerts} icon={<Bell size={20} />} tone="amber" footnote={`${openAlerts} require attention`} />
             </div>
             <div className="za-dashboard-grid">
-                <ChartCard title="Zone energy consumption" subtitle="Monthly usage compared with previous month (MWh)" height={300}>
-                    <ResponsiveContainer width="100%" height="100%"><AreaChart data={monthlyConsumption} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
+                <ChartCard title="Zone energy consumption" subtitle="Current and previous period (MWh)" height={300} loading={consumptionLoading} error={consumptionError}
+                    range={{ value: range, onChange: setRange, options: ["Day", "Week", "Month", "Year"] }}>
+                    <ResponsiveContainer width="100%" height="100%"><AreaChart data={consumption} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
                         <defs><linearGradient id="zaUsage" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.24} /><stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.01} /></linearGradient></defs>
                         <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="var(--chart-grid)" /><XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 12 }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "var(--chart-axis)", fontSize: 12 }} /><Tooltip {...tooltipProps()} /><Legend />
-                        <Area type="monotone" dataKey="usage" name="This year" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#zaUsage)" />
-                        <Area type="monotone" dataKey="previous" name="Previous year" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 5" fill="transparent" />
+                        <Area type="monotone" dataKey="usage" name="Current period" stroke="var(--chart-1)" strokeWidth={2.5} fill="url(#zaUsage)" />
+                        <Area type="monotone" dataKey="previous" name="Previous period" stroke="var(--chart-2)" strokeWidth={2} strokeDasharray="5 5" fill="transparent" />
                     </AreaChart></ResponsiveContainer>
                 </ChartCard>
                 <ChartCard title="Meter connectivity" subtitle="Current fleet status" height={300}>

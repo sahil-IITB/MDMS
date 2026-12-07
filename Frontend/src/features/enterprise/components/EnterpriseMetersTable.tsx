@@ -33,6 +33,7 @@ export function EnterpriseMetersTable({
     showZoneFilter = false,
 }: EnterpriseMetersTableProps) {
     const table = useServerTable({
+        urlPrefix: zoneId ? "meters." : undefined,
         sortBy: "meterNo",
         searchFields: ["meterNo", "ownerName"],
         fixedFilters: zoneId ? { zoneId } : undefined,

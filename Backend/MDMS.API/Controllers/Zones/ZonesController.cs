@@ -7,6 +7,7 @@ using System.Security.Claims;
 namespace MDMS.API.Controllers.Zones;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/zones")]
 public sealed class ZonesController(
     IZoneQueryService zoneQueryService,
@@ -70,7 +71,6 @@ public sealed class ZonesController(
     }
 
     [HttpPost]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<ZoneDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -83,15 +83,23 @@ public sealed class ZonesController(
             return Unauthorized();
         }
 
-        var result = await zoneCommandService.CreateAsync(
-            request.ToDto(),
-            actorId,
-            cancellationToken);
-        return ToMutationResult(result, created: true);
+        try
+        {
+            var result = await zoneCommandService.CreateAsync(request.ToDto(), actorId, cancellationToken);
+            return ToMutationResult(result, created: true);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException exception)
+            when (exception.InnerException is Npgsql.PostgresException
+            {
+                SqlState: Npgsql.PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "UserNameIndex" or "EmailIndex"
+            })
+        {
+            return Conflict(new ProblemDetails { Title = "An account already exists for this email." });
+        }
     }
 
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<ZoneDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -106,6 +114,11 @@ public sealed class ZonesController(
             return Unauthorized();
         }
 
+        if (!request.AdminId.HasValue)
+        {
+            return InvalidMutation("adminId", "Select an existing Zone Admin when editing a zone.");
+        }
+
         var result = await zoneCommandService.UpdateAsync(
             id,
             request.ToDto(),
@@ -115,7 +128,6 @@ public sealed class ZonesController(
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<ZoneDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -155,6 +167,12 @@ public sealed class ZonesController(
                     Status = StatusCodes.Status404NotFound,
                     Title = "Zone not found"
                 }),
+                ZoneCommandError.AdminEmailInUse => Conflict(new ProblemDetails
+                {
+                    Title = "An account already exists for this email."
+                }),
+                ZoneCommandError.AdminCreationFailed =>
+                    InvalidMutation("adminEmail", "Could not create the Zone Admin account."),
                 ZoneCommandError.AdminAlreadyAssigned => Conflict(new ProblemDetails
                 {
                     Status = StatusCodes.Status409Conflict,

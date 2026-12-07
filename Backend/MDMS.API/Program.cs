@@ -115,7 +115,7 @@ if (isDevelopmentSeedCommand)
         await db.Database.MigrateAsync();
     }
 
-    var credentials = await DevelopmentDataSeeder.SeedAsync(app.Services);
+    var credentials = await DevelopmentDataSeeder.SeedAsync(app.Services, hourlyReadings: args.Contains("--hourly-readings"));
     await DevelopmentSeedCredentialCsv.WriteAsync(credentialsCsvPath, credentials);
     return;
 }

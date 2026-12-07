@@ -258,3 +258,14 @@
         margin-left: 54px;
     }
 }
+
+
+.alerts-query-control {
+    min-height: 34px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: var(--text);
+    background: var(--surface);
+}

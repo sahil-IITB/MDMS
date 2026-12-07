@@ -21,10 +21,14 @@ export function ZoneFormModal({
 }: ZoneFormModalProps) {
     const [values, setValues] = useState<ZoneFormValues>({
         name: zone?.name ?? "",
-        adminId: zone?.adminId != null ? String(zone.adminId) : "",
+        adminId: zone?.adminId != null ? String(zone.adminId) : zone ? "" : "new",
+        adminName: "",
+        adminEmail: "",
         location: zone?.location ?? "",
         pincode: zone?.pincode ?? "",
         description: zone?.description ?? "",
+        latitude: zone?.latitude?.toString() ?? "",
+        longitude: zone?.longitude?.toString() ?? "",
     });
     const [errors, setErrors] = useState<ZoneErrors>({});
     const [saving, setSaving] = useState(false);
@@ -67,6 +71,7 @@ export function ZoneFormModal({
 
     const adminOptions = [
         { value: "", label: "Select admin" },
+        ...(!zone ? [{ value: "new", label: "Create a new Zone Admin" }] : []),
         ...admins
             .filter(
                 (admin) =>
@@ -102,6 +107,10 @@ export function ZoneFormModal({
                     options={adminOptions}
                     error={errors.adminId}
                 />
+                {values.adminId === "new" && <>
+                    <TextField label="Admin name" value={values.adminName} onChange={setValue("adminName")} error={errors.adminName} maxLength={140} />
+                    <TextField label="Admin email" type="email" value={values.adminEmail} onChange={setValue("adminEmail")} error={errors.adminEmail} maxLength={256} />
+                </>}
                 <TextField
                     label="Location"
                     value={values.location}
@@ -116,6 +125,8 @@ export function ZoneFormModal({
                     maxLength={6}
                     helper="6-digit pincode"
                 />
+                <TextField label="Latitude" value={values.latitude} onChange={setValue("latitude")} error={errors.latitude} />
+                <TextField label="Longitude" value={values.longitude} onChange={setValue("longitude")} error={errors.longitude} />
                 <TextField
                     label="Description"
                     value={values.description}

@@ -20,3 +20,10 @@ export async function updateNotificationPreferences(preferences: NotificationPre
         headers: { "X-XSRF-TOKEN": token },
     });
 }
+
+export async function changeCurrentPassword(currentPassword: string, newPassword: string) {
+    const token = await getBackendCsrfToken();
+    await backendApi.put(`${PROFILE_URL}/password`, { currentPassword, newPassword }, {
+        headers: { "X-XSRF-TOKEN": token },
+    });
+}

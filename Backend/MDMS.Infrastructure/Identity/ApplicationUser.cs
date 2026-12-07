@@ -13,5 +13,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>
 
     public Guid? ZoneId { get; set; }
 
+    public DateTimeOffset? DeactivatedAt { get; set; }
+
     public DateTimeOffset? CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 }

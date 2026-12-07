@@ -12,6 +12,8 @@ import { useServerTable } from "../services/useServerTable";
 import { getAdminUsers } from "../services/userService";
 import { LOG_STATUS_OPTIONS } from "../types/enterprise.constants";
 import type { AuditLog } from "../types/enterprise.types";
+import { downloadTextPdf } from "../../../shared/utils/downloadTextPdf";
+import { downloadCsv } from "../../../shared/utils/downloadCsv";
 import "./AuditLogsPage.css";
 
 export default function AuditLogsPage() {
@@ -22,8 +24,47 @@ export default function AuditLogsPage() {
     });
     const logs = useAsync(() => getAuditLogs(table.params), [table.params]);
     const actors = useAsync(getAdminUsers, []);
-    const [from, setFrom] = useState("");
-    const [to, setTo] = useState("");
+    const from = table.filters["timestamp:gte"]?.slice(0, 10) ?? "";
+    const to = table.filters["timestamp:lte"]?.slice(0, 10) ?? "";
+    const [exporting, setExporting] = useState(false);
+    const [exportError, setExportError] = useState("");
+
+    const exportLogs = async (format: "csv" | "pdf") => {
+        setExporting(true);
+        setExportError("");
+        try {
+            const pageSize = table.pageSize;
+            const first = await getAuditLogs({ ...table.params, page: 1, pageSize });
+            const rows = [...first.items];
+            const pageCount = Math.ceil(first.total / pageSize);
+            for (let page = 2; page <= pageCount; page++) {
+                const result = await getAuditLogs({ ...table.params, page, pageSize });
+                rows.push(...result.items);
+            }
+            if (format === "csv") {
+                downloadCsv("audit-logs.csv", ["Log ID", "Timestamp", "User", "Action", "Resource", "Status"],
+                    rows.map((log) => [log.logCode, log.timestamp, log.user, log.action, log.resource, log.status]));
+            } else {
+                const lines = rows.flatMap((log) => [
+                    `${log.logCode} | ${formatDateTime(log.timestamp)} | ${log.status}`,
+                    ...[log.user, log.action, log.resource].flatMap((value) =>
+                        value.replace(/\s+/g, " ").match(/.{1,72}/gu) ?? []),
+                    "",
+                ]);
+                const linesPerPage = 30;
+                const pageCount = Math.max(1, Math.ceil(lines.length / linesPerPage));
+                const pages = Array.from({ length: pageCount }, (_, index) => [
+                    `MDMS - Audit logs | Page ${index + 1} of ${pageCount}`,
+                    ...lines.slice(index * linesPerPage, (index + 1) * linesPerPage),
+                ]);
+                downloadTextPdf("audit-logs.pdf", pages);
+            }
+        } catch {
+            setExportError("Could not export audit logs. Try again.");
+        } finally {
+            setExporting(false);
+        }
+    };
 
     const columns: DataTableColumn<AuditLog>[] = [
         { key: "logCode", header: "Log ID", sortable: true },
@@ -45,14 +86,12 @@ export default function AuditLogsPage() {
     ];
 
     const onFromChange = (value: string) => {
-        setFrom(value);
         table.setFilter(
             "timestamp:gte",
             value ? `${value}T00:00:00.000Z` : "",
         );
     };
     const onToChange = (value: string) => {
-        setTo(value);
         table.setFilter(
             "timestamp:lte",
             value ? `${value}T23:59:59.999Z` : "",
@@ -108,7 +147,13 @@ export default function AuditLogsPage() {
             <PageHeader
                 title="Audit logs"
                 description="Who did what, and when"
+                actions={<>
+                    <Button onClick={() => void exportLogs("csv")} disabled={exporting || logs.loading}>Export CSV</Button>
+                    <Button onClick={() => void exportLogs("pdf")} disabled={exporting || logs.loading}>Export PDF</Button>
+                    {exporting && <span role="status">Exporting…</span>}
+                </>}
             />
+            {exportError && <p role="alert" className="ent-error-box">{exportError}</p>}
             <EntityTable<AuditLog>
                 columns={columns}
                 table={table}

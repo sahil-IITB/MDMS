@@ -6,5 +6,7 @@ public enum ZoneCommandError
     AdminNotFound,
     AdminInactive,
     AdminMustHaveZoneAdminRole,
-    AdminAlreadyAssigned
+    AdminAlreadyAssigned,
+    AdminEmailInUse,
+    AdminCreationFailed
 }

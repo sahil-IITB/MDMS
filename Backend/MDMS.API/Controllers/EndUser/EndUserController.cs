@@ -60,9 +60,11 @@ public sealed class EndUserController(
         [FromQuery] DateOnly? endDate,
         [FromQuery, Range(1, 1_000_000)] int page = 1,
         [FromQuery, Range(1, 100)] int pageSize = 10,
+        [FromQuery, StringLength(25)] string? sort = null,
+        [FromQuery] bool descending = true,
         CancellationToken cancellationToken = default)
     {
-        if (startDate.HasValue && endDate.HasValue && startDate > endDate)
+        if (endDate == DateOnly.MaxValue || (startDate.HasValue && endDate.HasValue && startDate > endDate))
         {
             ModelState.AddModelError(nameof(startDate), "Start date must be on or before end date.");
             return ValidationProblem(ModelState);
@@ -80,7 +82,7 @@ public sealed class EndUserController(
             endDate,
             page,
             pageSize,
-            cancellationToken);
+            cancellationToken, sort, descending);
         return result is null ? NotFound(AccountNotConfigured()) : Ok(result);
     }
 
@@ -90,6 +92,8 @@ public sealed class EndUserController(
         [FromQuery, StringLength(100)] string? search,
         [FromQuery, Range(1, 1_000_000)] int page = 1,
         [FromQuery, Range(1, 100)] int pageSize = 8,
+        [FromQuery, StringLength(25)] string? sort = null,
+        [FromQuery] bool descending = true,
         CancellationToken cancellationToken = default)
     {
         BillStatus? billStatus = null;
@@ -117,7 +121,7 @@ public sealed class EndUserController(
             search,
             page,
             pageSize,
-            cancellationToken);
+            cancellationToken, sort, descending);
         return result is null ? NotFound(AccountNotConfigured()) : Ok(result);
     }
 
@@ -222,6 +226,8 @@ public sealed class EndUserController(
         [FromQuery] bool unreadOnly = false,
         [FromQuery, Range(1, 1_000_000)] int page = 1,
         [FromQuery, Range(1, 100)] int pageSize = 8,
+        [FromQuery, StringLength(120)] string? search = null,
+        [FromQuery] bool descending = true,
         CancellationToken cancellationToken = default)
     {
         var applicationUserId = GetApplicationUserId();
@@ -235,7 +241,7 @@ public sealed class EndUserController(
             unreadOnly,
             page,
             pageSize,
-            cancellationToken);
+            cancellationToken, search, descending);
         return result is null ? NotFound(AccountNotConfigured()) : Ok(result);
     }
 

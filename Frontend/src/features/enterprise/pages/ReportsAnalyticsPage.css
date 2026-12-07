@@ -1,1 +1,23 @@
 @import "../components/enterprise.css";
+
+.ent-consumption-heat-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ent-consumption-heat-map li {
+    display: grid;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.ent-consumption-heat-map meter {
+    width: 100%;
+    accent-color: var(--accent);
+}

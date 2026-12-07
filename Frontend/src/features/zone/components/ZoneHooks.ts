@@ -4,6 +4,7 @@ import { getZoneRecords } from "../services/zoneAdminService";
 
 export function useZoneData<T>(resource: string) {
     const [data, setData] = useState<T[]>([]);
+    const [loadedResource, setLoadedResource] = useState<string>();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
@@ -12,13 +13,19 @@ export function useZoneData<T>(resource: string) {
         let active = true;
         getZoneRecords<T>(resource)
             .then((records) => {
-                if (active) setData(records);
+                if (active) {
+                    setData(records);
+                    setError("");
+                }
             })
             .catch(() => {
                 if (active) setError(`Could not load ${resource}. Check your connection and zone access.`);
             })
             .finally(() => {
-                if (active) setLoading(false);
+                if (active) {
+                    setLoadedResource(resource);
+                    setLoading(false);
+                }
             });
 
         return () => {
@@ -31,7 +38,7 @@ export function useZoneData<T>(resource: string) {
         setError("");
         setRefreshKey((current) => current + 1);
     };
-    return { data, setData, loading, error, refresh };
+    return { data, setData, loading: loading || loadedResource !== resource, error, refresh };
 }
 
 export function useZoneToasts() {

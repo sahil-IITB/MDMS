@@ -8,6 +8,8 @@ export interface MeterReading {
 }
 
 export interface MeterReadingsQuery {
+    sort?: string;
+    descending?: boolean;
     page: number;
     startDate: string;
     endDate: string;

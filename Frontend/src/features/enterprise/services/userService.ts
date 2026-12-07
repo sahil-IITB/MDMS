@@ -75,3 +75,9 @@ export async function updateUserRole(
         { headers: { "X-XSRF-TOKEN": token } },
     );
 }
+
+export async function updateUserDetails(id: EnterpriseUser["id"], name: string, phone: string) {
+    await BackendAPI.put(`/users/${encodeURIComponent(id)}`, { name, phone: phone || null }, {
+        headers: { "X-XSRF-TOKEN": await getCsrfToken() },
+    });
+}

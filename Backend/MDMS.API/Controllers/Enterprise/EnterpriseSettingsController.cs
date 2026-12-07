@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/settings")]
 public sealed class EnterpriseSettingsController(
     IEnterpriseSettingsService enterpriseSettingsService) : ControllerBase
@@ -29,7 +30,6 @@ public sealed class EnterpriseSettingsController(
     }
 
     [HttpPut]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType<EnterpriseSettingsDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

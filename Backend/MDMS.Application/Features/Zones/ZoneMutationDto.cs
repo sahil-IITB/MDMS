@@ -5,4 +5,8 @@ public sealed record ZoneMutationDto(
     Guid AdminId,
     string Location,
     string Pincode,
-    string Description);
+    string Description,
+    double? Latitude = null,
+    double? Longitude = null,
+    string? AdminName = null,
+    string? AdminEmail = null);

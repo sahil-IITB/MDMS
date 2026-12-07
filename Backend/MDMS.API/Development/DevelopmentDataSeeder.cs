@@ -53,11 +53,14 @@ public static class DevelopmentDataSeeder
     private const int ConsumerCount = 20;
     private const int BillingYear = 2025;
     private const int MeterReadingHistoryDays = 365;
+    private const string SeededHourlyReadingNotes = "Hourly development meter reading.";
+    private const int HourlyHistoryDays = 90;
     private const string SeededMeterReadingNotes = "Daily development meter reading.";
 
     public static async Task<IReadOnlyList<DevelopmentSeedCredential>> SeedAsync(
         IServiceProvider services,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool hourlyReadings = false)
     {
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -66,7 +69,7 @@ public static class DevelopmentDataSeeder
         var logger = scope.ServiceProvider
             .GetRequiredService<ILoggerFactory>()
             .CreateLogger("MDMS.API.DevelopmentDataSeeder");
-        var plan = CreatePlan();
+        var plan = CreatePlan(hourlyReadings: hourlyReadings);
 
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
@@ -94,6 +97,16 @@ public static class DevelopmentDataSeeder
 
         var zoneIds = await db.Zones.Select(zone => zone.Id).ToHashSetAsync(cancellationToken);
         db.Zones.AddRange(plan.Zones.Where(zone => !zoneIds.Contains(zone.Id)));
+        var plannedZones = plan.Zones.ToDictionary(zone => zone.Id);
+        var plannedZoneIds = plannedZones.Keys.ToArray();
+        var existingZones = await db.Zones.Where(zone => plannedZoneIds.Contains(zone.Id))
+            .ToListAsync(cancellationToken);
+        foreach (var zone in existingZones.Where(zone => zone.Latitude is null && zone.Longitude is null))
+        {
+            var fixture = plannedZones[zone.Id];
+            zone.Latitude = fixture.Latitude;
+            zone.Longitude = fixture.Longitude;
+        }
         await db.SaveChangesAsync(cancellationToken);
 
         foreach (var seedUser in plan.Users)
@@ -262,7 +275,7 @@ public static class DevelopmentDataSeeder
         return credentials;
     }
 
-    public static DevelopmentSeedPlan CreatePlan(DateOnly? readingsThroughDate = null)
+    public static DevelopmentSeedPlan CreatePlan(DateOnly? readingsThroughDate = null, bool hourlyReadings = false)
     {
         var zones = Enumerable.Range(1, ZoneCount)
             .Select(index => new Zone
@@ -272,6 +285,8 @@ public static class DevelopmentDataSeeder
                 Code = $"ZN-{index:000}",
                 Name = $"Development Zone {index}",
                 Location = $"District {index}",
+                Latitude = index switch { 1 => 12.9141, 2 => 13.3409, 3 => 13.0080, _ => null },
+                Longitude = index switch { 1 => 74.8560, 2 => 74.7421, 3 => 74.7967, _ => null },
                 Region = $"District {index}",
                 Pincode = $"560{index:000}",
                 Description = $"Deterministic development fixture for zone {index}.",
@@ -598,28 +613,35 @@ public static class DevelopmentDataSeeder
             {
                 var readingDate = readingStartDate.AddDays(dayOffset);
                 var consumption = 4m + ((customerIndex * 11 + dayOffset * 7) % 51) / 10m;
-                cumulativeReading += consumption;
                 if (readingDate.Year == readingEndDate.Year &&
                     readingDate.Month == readingEndDate.Month)
                 {
                     currentMonthUsage += consumption;
                 }
 
-                var localReadingTime = readingDate.ToDateTime(
-                    new TimeOnly(8, 0),
-                    DateTimeKind.Unspecified);
-                var recordedAt = new DateTimeOffset(
-                    TimeZoneInfo.ConvertTimeToUtc(localReadingTime, readingTimeZone));
-                meterReadings.Add(new MeterReading
+                var hourly = hourlyReadings && customerIndex <= 3 &&
+                    dayOffset >= MeterReadingHistoryDays - HourlyHistoryDays;
+                var sampleCount = hourly ? 24 : 1;
+                var remainingUsage = consumption;
+                for (var sample = 0; sample < sampleCount; sample++)
                 {
-                    Id = CreateId($"daily-reading-{customerIndex}-{readingDate:yyyy-MM-dd}"),
-                    MeterId = meter.Id,
-                    ReadingKwh = cumulativeReading,
-                    ConsumptionKwh = consumption,
-                    RecordedAt = recordedAt,
-                    Notes = SeededMeterReadingNotes
-                });
-                meter.LastSyncAt = recordedAt;
+                    var sampleUsage = sample == sampleCount - 1 ? remainingUsage : decimal.Round(consumption / sampleCount, 4);
+                    remainingUsage -= sampleUsage;
+                    cumulativeReading += sampleUsage;
+                    var localReadingTime = readingDate.ToDateTime(new TimeOnly(hourly ? sample : 8, 0), DateTimeKind.Unspecified);
+                    var recordedAt = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(localReadingTime, readingTimeZone));
+                    meterReadings.Add(new MeterReading
+                    {
+                        Id = CreateId(hourly ? $"demo-hourly-reading-{customerIndex}-{readingDate:yyyy-MM-dd}-{sample:D2}"
+                            : $"daily-reading-{customerIndex}-{readingDate:yyyy-MM-dd}"),
+                        MeterId = meter.Id,
+                        ReadingKwh = cumulativeReading,
+                        ConsumptionKwh = sampleUsage,
+                        RecordedAt = recordedAt,
+                        Notes = hourly ? SeededHourlyReadingNotes : SeededMeterReadingNotes
+                    });
+                    meter.LastSyncAt = recordedAt;
+                }
             }
 
             meter.LastReadingKwh = cumulativeReading;
@@ -659,6 +681,14 @@ public static class DevelopmentDataSeeder
                     .AddDays(index),
                 IsRead = index % 3 == 0
             })
+            .Concat(users.Where(user => user.Role != "End-user").Select(user => new Notification
+            {
+                Id = CreateId($"admin-notification-{user.Id:N}"),
+                UserId = user.Id,
+                Type = "Operations update",
+                Message = "Review the alert center for seeded meter and service incidents.",
+                CreatedAt = new DateTimeOffset(2025, 12, 8, 9, 0, 0, TimeSpan.Zero)
+            }))
             .ToArray();
 
         var auditLogs = Enumerable.Range(1, 30)
@@ -911,17 +941,15 @@ public static class DevelopmentDataSeeder
         db.MeterReadings.RemoveRange(legacyReadings);
 
         var seededMeterIds = meters.Select(meter => meter.Id).ToArray();
-        var firstPlannedReadingAt = plannedReadings.Min(reading => reading.RecordedAt);
-        var lastPlannedReadingAt = plannedReadings.Max(reading => reading.RecordedAt);
+        var plannedIds = plannedReadings.Select(reading => reading.Id).ToHashSet();
         var existingDailyReadings = await db.MeterReadings
             .Where(reading =>
                 seededMeterIds.Contains(reading.MeterId) &&
-                reading.Notes == SeededMeterReadingNotes)
+                (reading.Notes == SeededMeterReadingNotes || reading.Notes == SeededHourlyReadingNotes))
             .ToListAsync(cancellationToken);
         var staleDailyReadings = existingDailyReadings
             .Where(reading =>
-                reading.RecordedAt < firstPlannedReadingAt ||
-                reading.RecordedAt > lastPlannedReadingAt)
+                !plannedIds.Contains(reading.Id))
             .ToArray();
         db.MeterReadings.RemoveRange(staleDailyReadings);
     }

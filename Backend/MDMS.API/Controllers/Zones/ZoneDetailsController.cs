@@ -2,11 +2,13 @@ using MDMS.Application.Features.Meters;
 using MDMS.Application.Features.Users;
 using MDMS.Application.Features.Zones;
 using MDMS.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MDMS.API.Controllers.Zones;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/zones/{zoneId:guid}")]
 public sealed class ZoneDetailsController(
     IZoneQueryService zoneQueryService,

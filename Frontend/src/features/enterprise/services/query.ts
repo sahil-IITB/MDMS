@@ -108,18 +108,6 @@ export async function fetchPaged<T>(
     return { items: response.data.data, total: response.data.items };
 }
 
-export async function fetchCount(
-    url: string,
-    filters: Record<string, string | number> = {},
-): Promise<number> {
-    const result = await fetchPaged<unknown>(url, {
-        page: 1,
-        pageSize: 1,
-        filters,
-    });
-    return result.total;
-}
-
 export async function fetchList<T>(
     url: string,
     params: Query = {},

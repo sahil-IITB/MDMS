@@ -1,3 +1,5 @@
+import type { ReportPeriod } from "../types/enterprise.types";
+import EnterpriseZoneMap from "../components/EnterpriseZoneMap";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
@@ -11,6 +13,7 @@ import {
     getEnterpriseDashboard,
     generateMonthlyBills,
     getZoneAverages,
+    getZoneComparison,
 } from "../services/analyticsService";
 import { useAsync } from "../services/useEnterpriseData";
 import { formatNumber } from "../components/format";
@@ -19,6 +22,11 @@ import "./EnterpriseDashboardPage.css";
 export default function EnterpriseDashboardPage() {
     const stats = useAsync(getEnterpriseDashboard, []);
     const averages = useAsync(getZoneAverages, []);
+    const [consumptionRange, setConsumptionRange] = useState<ReportPeriod>("Month");
+    const consumption = useAsync(() => getZoneComparison(consumptionRange), [consumptionRange]);
+    const totals = (consumption.data ?? []).map(({ id, label, ...values }) => ({
+        id, label, usage: Object.values(values).reduce<number>((sum, value) => sum + (typeof value === "number" ? value : 0), 0),
+    }));
     const [billingMonth, setBillingMonth] = useState(() => {
         const now = new Date();
         return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -115,6 +123,12 @@ export default function EnterpriseDashboardPage() {
                 ) : null}
             </section>
 
+            <EnterpriseZoneMap />
+            <ChartCard title="Enterprise energy consumption" subtitle="Total usage across zones (kWh)"
+                range={{ value: consumptionRange, options: ["Day", "Week", "Month", "Year"], onChange: setConsumptionRange }}
+                loading={consumption.loading} error={consumption.error} isEmpty={!totals.length}>
+                <BarChartView data={totals} xKey="label" series={[{ dataKey: "usage", name: "Consumption" }]} unit="kWh" />
+            </ChartCard>
             <div className="ent-grid-chart">
                 <ChartCard
                     title="Average consumption per zone (kWh)"

@@ -10,4 +10,7 @@ public sealed record ZoneDto(
     Guid? AdminId,
     string? AdminName,
     string Status,
-    int TotalMeters);
+    int TotalMeters,
+    double? Latitude = null,
+    double? Longitude = null,
+    bool? CredentialsSent = null);

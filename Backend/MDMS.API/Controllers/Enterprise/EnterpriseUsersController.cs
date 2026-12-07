@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using MDMS.Application.Features.Enterprise;
 using MDMS.Application.Features.Users;
@@ -8,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/users")]
 public sealed class EnterpriseUsersController(
     IUserQueryService userQueryService,
@@ -62,8 +64,25 @@ public sealed class EnterpriseUsersController(
         return Ok(result);
     }
 
+    [HttpPut("{id:guid}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateUserDetails(
+        Guid id, UserDetailsRequest request, CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId))
+        {
+            return Unauthorized();
+        }
+
+        return await userCommandService.UpdateDetailsAsync(id, request.Name, request.Phone, actorId, cancellationToken)
+            ? NoContent() : NotFound();
+    }
+
+    public sealed record UserDetailsRequest(
+        [Required, StringLength(140)] string Name,
+        [Phone, StringLength(40)] string? Phone);
+
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -104,7 +123,6 @@ public sealed class EnterpriseUsersController(
     }
 
     [HttpPatch("{id:guid}/role")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

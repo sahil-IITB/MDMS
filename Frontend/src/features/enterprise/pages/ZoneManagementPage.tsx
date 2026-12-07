@@ -1,3 +1,4 @@
+import type { ZoneFormValues } from "../components/zoneValidation";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { isAxiosError } from "axios";
@@ -33,12 +34,24 @@ export default function ZoneManagementPage() {
     const [pendingStatusChange, setPendingStatusChange] = useState<Zone | null>(
         null,
     );
+    const [notice, setNotice] = useState("");
     const [statusError, setStatusError] = useState<string | null>(null);
 
     const handleSaveZone = async (
-        values: Parameters<typeof saveZone>[1],
+        values: ZoneFormValues,
     ) => {
-        await saveZone(form?.zone?.id ?? null, values);
+        const creatingAdmin = values.adminId === "new";
+        const saved = await saveZone(form?.zone?.id ?? null, {
+            ...values,
+            adminId: creatingAdmin ? null : values.adminId,
+            adminName: creatingAdmin ? values.adminName.trim() : undefined,
+            adminEmail: creatingAdmin ? values.adminEmail.trim() : undefined,
+            latitude: values.latitude.trim() ? Number(values.latitude) : null,
+            longitude: values.longitude.trim() ? Number(values.longitude) : null,
+        });
+        setNotice(saved.credentialsSent === false
+            ? "Zone saved. Credentials could not be emailed. The new admin can use Forgot password."
+            : saved.credentialsSent ? "Zone saved and credentials emailed." : "Zone saved.");
         setForm(null);
         zones.reload();
         admins.reload();
@@ -135,6 +148,7 @@ export default function ZoneManagementPage() {
                 </div>
             ) : null}
 
+            {notice && <p className="ent-banner" role="status">{notice}</p>}
             <EntityTable<Zone>
                 columns={columns}
                 table={table}
@@ -173,7 +187,9 @@ export default function ZoneManagementPage() {
                     title={`${pendingStatusChange.status === "Active" ? "Deactivate" : "Activate"} ${pendingStatusChange.name}?`}
                     message={
                         statusError ??
-                        "This change will update the zone status."
+                        (pendingStatusChange.status === "Active"
+                            ? `This zone contains ${pendingStatusChange.totalMeters} registered meters. Deactivate this zone?`
+                            : "This change will activate the zone.")
                     }
                     confirmText={
                         pendingStatusChange.status === "Active"

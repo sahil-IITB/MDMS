@@ -1,4 +1,4 @@
-export type ZoneMeterStatus = "Active" | "Offline" | "Maintenance";
+export type ZoneMeterStatus = "Active" | "Offline" | "Maintenance" | "Pending" | "Deactivated";
 export type ZoneUserStatus = "Active" | "Invited" | "Suspended";
 export type ZoneAlertSeverity = "Critical" | "Warning" | "Info";
 export type ZoneAlertStatus = "Open" | "Acknowledged" | "Resolved";

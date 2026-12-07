@@ -8,12 +8,33 @@ namespace MDMS.Infrastructure.Features.Analytics;
 public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
     : IEnterpriseAnalyticsQueryService
 {
+    private static readonly TimeSpan ZoneOffset = TimeSpan.FromMinutes(330);
+
     private static readonly string[] EnterpriseRoles =
     [
         "Enterprise Admin",
         "Zone Admin",
         "End-user"
     ];
+
+    public async Task<IReadOnlyList<ZoneMapPointDto>> GetZoneMapAsync(CancellationToken cancellationToken = default)
+    {
+        var today = DateTimeOffset.UtcNow.ToOffset(ZoneOffset);
+        var localStart = new DateTimeOffset(today.Year, today.Month, 1, 0, 0, 0, today.Offset);
+        var start = localStart.ToUniversalTime();
+        var end = localStart.AddMonths(1).ToUniversalTime();
+
+        return await db.Zones.AsNoTracking().OrderBy(zone => zone.Name)
+            .Select(zone => new ZoneMapPointDto(
+                zone.Id, zone.Name, zone.Latitude, zone.Longitude,
+                db.CustomerAccounts.Count(account => account.ZoneId == zone.Id),
+                db.MeterReadings.Where(reading => reading.Meter.ZoneId == zone.Id &&
+                    reading.RecordedAt >= start && reading.RecordedAt < end)
+                    .Sum(reading => reading.ConsumptionKwh),
+                db.Alerts.Count(alert => alert.ZoneId == zone.Id && alert.Severity == AlertSeverity.Critical &&
+                    alert.Status != AlertStatus.Resolved)))
+            .ToArrayAsync(cancellationToken);
+    }
 
     public async Task<EnterpriseDashboardDto> GetDashboardAsync(
         CancellationToken cancellationToken = default)
@@ -110,7 +131,7 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
             .ToListAsync(cancellationToken);
         var dailyUsage = await GetDailyUsageAsync(startDate, asOfDate, cancellationToken);
         var totalsByZoneAndBucket = dailyUsage
-            .GroupBy(reading => (reading.ZoneId, Bucket: GetBucketIndex(period, reading.ReadingDate)))
+            .GroupBy(reading => (reading.ZoneId, Bucket: GetBucketIndex(period, reading.ReadingDate, reading.Hour)))
             .ToDictionary(
                 group => group.Key,
                 group => group.Sum(reading => reading.ConsumptionKwh));
@@ -138,17 +159,25 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
                     role.Id == userRole.RoleId &&
                     EnterpriseRoles.Contains(role.Name ?? string.Empty))) &&
                 user.CreatedAt.HasValue)
-            .Select(user => new { user.CreatedAt, user.IsActive })
+            .Select(user => new { user.CreatedAt, user.IsActive, user.DeactivatedAt })
             .ToListAsync(cancellationToken);
 
-        var statusByYear = users
-            .GroupBy(user => new { Year = user.CreatedAt!.Value.Year, user.IsActive })
-            .GroupBy(row => row.Key.Year)
-            .Select((group, index) => new UserStatusYearDto(
-                index + 1,
-                group.Key,
-                group.Where(row => row.Key.IsActive).Sum(row => row.Count()),
-                group.Where(row => !row.Key.IsActive).Sum(row => row.Count())))
+        if (users.Count == 0)
+        {
+            return [];
+        }
+
+        var firstYear = users.Min(user => user.CreatedAt!.Value.Year);
+        var lastYear = Math.Max(DateTimeOffset.UtcNow.Year, users.Max(user => user.CreatedAt!.Value.Year));
+        var statusByYear = Enumerable.Range(firstYear, lastYear - firstYear + 1)
+            .Select((year, index) =>
+            {
+                var existing = users.Where(user => user.CreatedAt!.Value.Year <= year).ToArray();
+                var inactive = existing.Count(user =>
+                    user.DeactivatedAt?.Year <= year ||
+                    (!user.IsActive && user.DeactivatedAt is null && year == lastYear));
+                return new UserStatusYearDto(index + 1, year, existing.Length - inactive, inactive);
+            })
             .ToArray();
 
         return statusByYear;
@@ -159,8 +188,8 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
         DateOnly endDate,
         CancellationToken cancellationToken)
     {
-        var startAt = startDate.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-        var endAt = endDate.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var startAt = new DateTimeOffset(startDate.ToDateTime(TimeOnly.MinValue), ZoneOffset).ToUniversalTime();
+        var endAt = new DateTimeOffset(endDate.AddDays(1).ToDateTime(TimeOnly.MinValue), ZoneOffset).ToUniversalTime();
         List<ReadingWithZone> readings;
         if (db.Database.ProviderName == "Microsoft.EntityFrameworkCore.Sqlite")
         {
@@ -201,10 +230,11 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
         return readings
             .Where(reading => reading.ZoneId.HasValue)
             .Select(reading => new DailyZoneUsage(
-                DateOnly.FromDateTime(reading.RecordedAt.UtcDateTime),
+                DateOnly.FromDateTime(reading.RecordedAt.ToOffset(ZoneOffset).DateTime),
                 reading.ZoneId!.Value,
                 reading.MeterId,
-                reading.ConsumptionKwh))
+                reading.ConsumptionKwh,
+                reading.RecordedAt.ToOffset(ZoneOffset).DateTime.Hour))
             .ToList();
     }
 
@@ -235,8 +265,8 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
         }
 
         return latestRecordedAt.HasValue
-            ? DateOnly.FromDateTime(latestRecordedAt.Value.UtcDateTime)
-            : DateOnly.FromDateTime(DateTime.UtcNow);
+            ? DateOnly.FromDateTime(latestRecordedAt.Value.ToOffset(ZoneOffset).DateTime)
+            : DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(ZoneOffset).DateTime);
     }
 
     private static (DateOnly StartDate, string[] Labels) GetBuckets(
@@ -245,6 +275,7 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
     {
         return period switch
         {
+            EnterpriseReportPeriod.Day => (today, Enumerable.Range(0, 24).Select(hour => $"{hour:D2}:00").ToArray()),
             EnterpriseReportPeriod.Week => (
                 today.AddDays(-(((int)today.DayOfWeek + 6) % 7)),
                 ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
@@ -258,10 +289,11 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
         };
     }
 
-    private static int GetBucketIndex(EnterpriseReportPeriod period, DateOnly date)
+    private static int GetBucketIndex(EnterpriseReportPeriod period, DateOnly date, int hour)
     {
         return period switch
         {
+            EnterpriseReportPeriod.Day => hour,
             EnterpriseReportPeriod.Week =>
                 date.DayNumber - GetMonday(date).DayNumber,
             EnterpriseReportPeriod.Month => (date.Day - 1) / 7,
@@ -279,5 +311,6 @@ public sealed class EnterpriseAnalyticsQueryService(ApplicationDbContext db)
         DateOnly ReadingDate,
         Guid ZoneId,
         Guid MeterId,
-        decimal ConsumptionKwh);
+        decimal ConsumptionKwh,
+        int Hour);
 }

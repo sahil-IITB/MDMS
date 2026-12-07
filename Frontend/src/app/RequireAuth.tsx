@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
     getCurrentUser,
     isUnauthenticatedError,
@@ -62,8 +62,20 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
         status === "authenticated" &&
         !currentUser?.roles.some((role) => allowedRoles.includes(role.trim()))
     ) {
-        return <Navigate to="/login" replace state={{ from: location }} />;
+        const roles = currentUser?.roles.map((role) => role.trim()) ?? [];
+        const dashboard = roles.includes("Enterprise Admin") ? "/enterprise/dashboard"
+            : roles.includes("Zone Admin") ? "/zone/dashboard"
+            : roles.includes("End-user") ? "/dashboard"
+            : "/login";
+
+        return (
+            <main style={{ padding: "2rem" }}>
+                <h1>Access denied</h1>
+                <p>Your account does not have permission to view this page.</p>
+                <Link to={dashboard}>{dashboard === "/login" ? "Back to sign in" : "Go to your dashboard"}</Link>
+            </main>
+        );
     }
 
-    return <Outlet />;
+    return <Outlet context={currentUser} />;
 }

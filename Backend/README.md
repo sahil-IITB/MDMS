@@ -189,3 +189,11 @@ State-changing requests require the existing `X-XSRF-TOKEN` antiforgery header a
 The migration `ZoneAdminData` adds zone ownership/settings, alerts, team membership, service areas, and zone fields to the existing `Meters`/`MeterReadings` model. Meters already linked to customer accounts remain linked; zone registrations can also exist without an end-user account until that association is established. Apply the migration using the database-update command above before starting the API.
 
 In Development, configuring `Auth:DevelopmentUser:Role` as `Zone Admin` provisions a Mangalore North demo zone, sample meters/readings/alerts, and a linked admin team record. Production zones and meter telemetry must be provisioned by trusted business workflows. Sync requests are persisted for downstream processing; this API does not communicate with physical meters or ingest device telemetry.
+
+### Phase 2 rollout
+
+Apply the `Phase2ZoneCoordinatesAndUserStatus` migration to the existing database before deploying the updated Render API. Verify the migration on a development branch first. The Vercel frontend continues to use the relative `/api` base URL and its Render rewrite.
+
+Zone customer onboarding and Enterprise zone-admin onboarding use the same Resend configuration as password recovery. Configure a verified sender on Render for delivery to customer addresses. If delivery fails after account creation, the app reports the failure and the user can use password recovery once email is available.
+
+For a development-only hourly chart demo, add `--hourly-readings` to the existing seed command. It replaces the latest 90 daily readings with hourly samples for three fixture meters while preserving their aggregate consumption and the 365-day coverage. The seed command resets fixture passwords and writes a new private credentials CSV.

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MDMS.API.Controllers.Enterprise;
 
 [ApiController]
+[Authorize(Roles = "Enterprise Admin")]
 [Route("api/alerts")]
 public sealed class EnterpriseAlertsController(
     IAlertQueryService alertQueryService,
@@ -73,7 +74,6 @@ public sealed class EnterpriseAlertsController(
     }
 
     [HttpPatch("{id:guid}/status")]
-    [Authorize(Roles = "Enterprise Admin")]
     [ValidateAntiForgeryToken]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
