@@ -787,9 +787,7 @@ public static class DevelopmentDataSeeder
             var createResult = await userManager.CreateAsync(user, password);
             EnsureSucceeded(createResult, $"create development user {seedUser.Email}");
         }
-        else if (!string.Equals(user.Email, seedUser.Email, StringComparison.OrdinalIgnoreCase) ||
-                 !string.Equals(user.DisplayName, seedUser.DisplayName, StringComparison.Ordinal) ||
-                 !user.IsActive)
+        else if (!string.Equals(user.Email, seedUser.Email, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(
                 $"Existing user {seedUser.Id} conflicts with the deterministic development seed.");
@@ -810,6 +808,11 @@ public static class DevelopmentDataSeeder
 
         if (!isNewUser)
         {
+            user.DisplayName = seedUser.DisplayName;
+            user.IsActive = true;
+            user.DeactivatedAt = null;
+            user.LockoutEnd = null;
+            user.AccessFailedCount = 0;
             var passwordResult = await userManager.HasPasswordAsync(user)
                 ? await ResetPasswordAsync(userManager, user, password)
                 : await userManager.AddPasswordAsync(user, password);
