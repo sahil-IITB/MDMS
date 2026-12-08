@@ -112,9 +112,9 @@ The bullets in this subsection are a historical snapshot from before profile set
 
 ### Development consumer seed and meter history
 
-- `DevelopmentDataSeeder` generates 20 consumer fixture accounts across the development zones and assigns exactly one deterministic meter to each seeded consumer. Each seeded meter receives 365 consecutive daily readings ending on the current Asia/Kolkata date; the seed also updates the meter's latest-reading and usage fields.
+- `DevelopmentDataSeeder` generates 48 consumer fixture accounts across four development zones and assigns a deterministic meter to each consumer. Four consumers receive an additional meter. Each seeded meter has 365 days of usage ending on the current Asia/Kolkata date, with hourly samples for the latest seven days; the seed also updates the meter's latest-reading and usage fields.
 - For hourly chart demos, add `--hourly-readings` to the Development seed command. This keeps the 365-day range and replaces daily samples for the latest 90 days with 24 hourly readings per day on three fixture meters.
-- Reading IDs are deterministic by consumer and timestamp, so reruns do not duplicate the year of readings. The seeder removes only its deterministic legacy sample readings and stale marked daily readings for the seeded meters; it must preserve unrelated production or user-created records.
+- Reading IDs are deterministic by meter and timestamp, so reruns do not duplicate the year of readings. The seeder removes only its deterministic legacy sample readings and stale marked fixture readings for the seeded meters; it must preserve unrelated production or user-created records.
 - Run the command only in the Development environment, from the repository root. It applies all pending EF Core migrations before seeding and writes credentials only to a new absolute CSV path outside the repository:
 
   ```bash
@@ -123,7 +123,7 @@ The bullets in this subsection are a historical snapshot from before profile set
     --credentials-csv /absolute/path/outside/repository/credentials.csv
   ```
 
-- This command resets passwords for all 25 development fixture accounts (2 enterprise admins, 3 zone admins, and 20 consumers). It refuses to overwrite an existing credentials file. The CSV is sensitive: keep it private, do not inspect or print its contents, do not place it in the repository, and do not share it in logs or source control.
+- This command resets passwords for all 54 development fixture accounts (2 enterprise admins, 4 zone admins, and 48 consumers). It refuses to overwrite an existing credentials file. The CSV is sensitive: keep it private, do not inspect or print its contents, do not place it in the repository, and do not share it in logs or source control.
 - The configured Development database was seeded on 2026-12-06. A read-only aggregate verification confirmed 20 seeded meters and exactly 365 daily readings for each. The CSV was generated outside the repository with owner-only file permissions.
 
 - Inspect the feature's existing services and types before changing an endpoint. Verify filters, sorting, pagination, and error handling wherever the feature relies on them.

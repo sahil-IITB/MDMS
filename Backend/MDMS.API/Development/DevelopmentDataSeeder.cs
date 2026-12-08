@@ -48,13 +48,14 @@ public static class DevelopmentDataSeeder
     private const string ZoneAdminRole = "Zone Admin";
     private const string ConsumerRole = "End-user";
     private const int EnterpriseAdminCount = 2;
-    private const int ZoneCount = 3;
+    private const int ZoneCount = 4;
     private const int InitialConsumersPerZone = 2;
-    private const int ConsumerCount = 20;
+    private const int ConsumerCount = 48;
     private const int BillingYear = 2025;
     private const int MeterReadingHistoryDays = 365;
     private const string SeededHourlyReadingNotes = "Hourly development meter reading.";
     private const int HourlyHistoryDays = 90;
+    private const int DefaultHourlyDays = 7;
     private const string SeededMeterReadingNotes = "Daily development meter reading.";
 
     public static async Task<IReadOnlyList<DevelopmentSeedCredential>> SeedAsync(
@@ -157,6 +158,11 @@ public static class DevelopmentDataSeeder
             existingMeter.TariffPlan = string.IsNullOrWhiteSpace(existingMeter.TariffPlan)
                 ? seedMeter.TariffPlan
                 : existingMeter.TariffPlan;
+            if (existingMeter.Status == MeterStatus.Pending)
+            {
+                existingMeter.Status = MeterStatus.Active;
+                existingMeter.IsActive = true;
+            }
             existingMeter.MonthlyUsageKwh = seedMeter.MonthlyUsageKwh;
             existingMeter.LastReadingKwh = seedMeter.LastReadingKwh;
             existingMeter.LastSyncAt = seedMeter.LastSyncAt;
@@ -168,23 +174,33 @@ public static class DevelopmentDataSeeder
             plan.MeterReadings,
             cancellationToken);
 
-        var readingIds = await db.MeterReadings
-            .Select(reading => reading.Id)
-            .ToHashSetAsync(cancellationToken);
-        db.MeterReadings.AddRange(
-            plan.MeterReadings.Where(reading => !readingIds.Contains(reading.Id)));
+        await db.SaveChangesAsync(cancellationToken);
+        var seededMeterIds = plan.Meters.Select(meter => meter.Id).ToArray();
+        var existingReadings = await db.MeterReadings.Where(reading => seededMeterIds.Contains(reading.MeterId) &&
+            (reading.Notes == SeededMeterReadingNotes || reading.Notes == SeededHourlyReadingNotes))
+            .ToDictionaryAsync(reading => reading.Id, cancellationToken);
+        foreach (var reading in plan.MeterReadings)
+        {
+            if (existingReadings.TryGetValue(reading.Id, out var existing))
+            {
+                existing.ReadingKwh = reading.ReadingKwh;
+                existing.ConsumptionKwh = reading.ConsumptionKwh;
+            }
+            else
+            {
+                db.MeterReadings.Add(reading);
+            }
+        }
 
-        var billIds = await db.Bills.Select(bill => bill.Id).ToHashSetAsync(cancellationToken);
-        db.Bills.AddRange(plan.Bills.Where(bill => !billIds.Contains(bill.Id)));
-
-        var billDayIds = await db.BillDailyReadings
-            .Select(day => day.Id)
-            .ToHashSetAsync(cancellationToken);
-        db.BillDailyReadings.AddRange(
-            plan.BillDays.Where(day => !billDayIds.Contains(day.Id)));
-
-        var paymentIds = await db.Payments.Select(payment => payment.Id).ToHashSetAsync(cancellationToken);
-        db.Payments.AddRange(plan.Payments.Where(payment => !paymentIds.Contains(payment.Id)));
+        var seededAccountIds = plan.CustomerAccounts.Select(account => account.Id).ToArray();
+        var existingBills = await db.Bills.Where(bill => seededAccountIds.Contains(bill.CustomerAccountId))
+            .Select(bill => new { bill.CustomerAccountId, bill.BillingMonth }).ToListAsync(cancellationToken);
+        var occupiedMonths = existingBills.Select(bill => (bill.CustomerAccountId, bill.BillingMonth)).ToHashSet();
+        var newBills = plan.Bills.Where(bill => !occupiedMonths.Contains((bill.CustomerAccountId, bill.BillingMonth))).ToArray();
+        var newBillIds = newBills.Select(bill => bill.Id).ToHashSet();
+        db.Bills.AddRange(newBills);
+        db.BillDailyReadings.AddRange(plan.BillDays.Where(day => newBillIds.Contains(day.BillId)));
+        db.Payments.AddRange(plan.Payments.Where(payment => newBillIds.Contains(payment.BillId)));
 
         var endUserNotificationIds = await db.EndUserNotifications
             .Select(notification => notification.Id)
@@ -285,14 +301,14 @@ public static class DevelopmentDataSeeder
                 Code = $"ZN-{index:000}",
                 Name = $"Development Zone {index}",
                 Location = $"District {index}",
-                Latitude = index switch { 1 => 12.9141, 2 => 13.3409, 3 => 13.0080, _ => null },
-                Longitude = index switch { 1 => 74.8560, 2 => 74.7421, 3 => 74.7967, _ => null },
+                Latitude = index switch { 1 => 12.9141, 2 => 13.3409, 3 => 13.0080, 4 => 13.0910, _ => null },
+                Longitude = index switch { 1 => 74.8560, 2 => 74.7421, 3 => 74.7967, 4 => 74.7910, _ => null },
                 Region = $"District {index}",
                 Pincode = $"560{index:000}",
                 Description = $"Deterministic development fixture for zone {index}.",
                 AssignedAdminId = CreateId($"zone-admin-{index}"),
                 AdministratorUserId = CreateId($"zone-admin-{index}"),
-                Status = index == ZoneCount ? ZoneStatus.Deactivated : ZoneStatus.Active
+                Status = index == 3 ? ZoneStatus.Deactivated : ZoneStatus.Active
             })
             .ToArray();
 
@@ -388,6 +404,7 @@ public static class DevelopmentDataSeeder
 
         var consumerUsers = users.Where(user => user.Role == ConsumerRole).ToArray();
         var meters = new List<Meter>();
+        var extraMeters = new List<Meter>();
         var serviceAreaCountsByZone = new Dictionary<Guid, int>();
         for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
         {
@@ -399,16 +416,17 @@ public static class DevelopmentDataSeeder
                 .Where(area => area.ZoneId == zone.Id)
                 .ElementAt(serviceAreaIndex % 2);
             serviceAreaCountsByZone[zone.Id] = serviceAreaIndex + 1;
-            var status = customerIndex % 11 == 0
-                ? MeterStatus.Pending
-                : MeterStatus.Active;
+            var status = MeterStatus.Active;
 
-            meters.Add(new Meter
+            meters.Add(CreateMeter(1));
+            if (customerIndex % 12 == 0) extraMeters.Add(CreateMeter(3));
+
+            Meter CreateMeter(int number) => new()
             {
-                Id = CreateId($"meter-{customerIndex}-1"),
+                Id = CreateId($"meter-{customerIndex}-{number}"),
                 CustomerAccountId = customerAccountId,
                 ZoneId = zone.Id,
-                MeterNumber = $"MTR-{customerIndex:000}-01",
+                MeterNumber = $"MTR-{customerIndex:000}-{number:00}",
                 CustomerName = customer.DisplayName,
                 CustomerEmail = customer.Email,
                 ServiceAddress = $"{serviceArea.Name}, Development address {customerIndex}",
@@ -423,15 +441,21 @@ public static class DevelopmentDataSeeder
                 LastReadingKwh = 10000m + customerIndex * 100m + 10m,
                 LastSyncAt = new DateTimeOffset(2025, 12, 1, 8, 0, 0, TimeSpan.Zero)
                     .AddDays(customerIndex)
-            });
+            };
         }
 
+        meters.AddRange(extraMeters);
+
+        var readingTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+        var readingEndDate = readingsThroughDate ??
+            DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, readingTimeZone).DateTime);
+        var readingStartDate = readingEndDate.AddDays(-(MeterReadingHistoryDays - 1));
         var bills = new List<Bill>();
         var billDays = new List<BillDailyReading>();
         var payments = new List<Payment>();
         var endUserNotifications = new List<EndUserNotification>();
         var meterReadings = new List<MeterReading>();
-        var billCumulativeReading = 10000m;
+        var firstBillingMonth = new DateOnly(readingEndDate.Year, readingEndDate.Month, 1).AddMonths(-12);
 
         for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
         {
@@ -440,7 +464,7 @@ public static class DevelopmentDataSeeder
 
             for (var monthIndex = 0; monthIndex < 12; monthIndex++)
             {
-                var billingMonth = new DateOnly(BillingYear, monthIndex + 1, 1);
+                var billingMonth = firstBillingMonth.AddMonths(monthIndex);
                 var amount = 900m + customerIndex * 7m + monthIndex * 25m;
                 var status = monthIndex == 10
                     ? BillStatus.Overdue
@@ -454,75 +478,35 @@ public static class DevelopmentDataSeeder
                     BillingMonthLabel = billingMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture),
                     BillingMonth = billingMonth,
                     Amount = amount,
-                    DueDate = billingMonth.AddMonths(1).AddDays(4),
+                    DueDate = billingMonth.AddMonths(1).AddDays(11),
                     Status = status
                 };
                 bills.Add(bill);
 
-                if (customerIndex == 1)
+                var monthDays = DateTime.DaysInMonth(billingMonth.Year, billingMonth.Month);
+                var dailyUsage = Enumerable.Range(0, monthDays)
+                    .Select(day => DailyUsage(customerIndex, billingMonth.AddDays(day), 1) +
+                        (customerIndex % 12 == 0 ? DailyUsage(customerIndex, billingMonth.AddDays(day), 3) : 0m))
+                    .ToArray();
+                var runningReading = customerIndex * 1000m + (billingMonth.DayNumber - firstBillingMonth.DayNumber) * 20m;
+                var allocatedCost = 0m;
+                var totalUsage = dailyUsage.Sum();
+                for (var day = 0; day < monthDays; day++)
                 {
-                    var monthDays = DateTime.DaysInMonth(billingMonth.Year, billingMonth.Month);
-                    var dailyReadings = Enumerable.Range(1, monthDays)
-                        .Select(day => (Day: day, Consumption: 8m + day % 6))
-                        .ToArray();
-                    var totalConsumption = dailyReadings.Sum(reading => reading.Consumption);
-                    var allocatedCost = 0m;
-
-                    foreach (var dailyReading in dailyReadings)
+                    runningReading += dailyUsage[day];
+                    var cost = day == monthDays - 1 ? amount - allocatedCost
+                        : decimal.Round(amount * dailyUsage[day] / totalUsage, 2);
+                    allocatedCost += cost;
+                    var seedKey = customerIndex == 1 ? "bill-day" : $"bill-day-{customerIndex}";
+                    billDays.Add(new BillDailyReading
                     {
-                        billCumulativeReading += dailyReading.Consumption;
-                        var cost = dailyReading.Day == monthDays
-                            ? amount - allocatedCost
-                            : decimal.Round(
-                                amount * dailyReading.Consumption / totalConsumption,
-                                2);
-                        allocatedCost += cost;
-
-                        billDays.Add(new BillDailyReading
-                        {
-                            Id = CreateId(
-                                $"bill-day-{billingMonth:yyyy-MM}-{dailyReading.Day:00}"),
-                            BillId = bill.Id,
-                            ReadingDate = new DateOnly(
-                                billingMonth.Year,
-                                billingMonth.Month,
-                                dailyReading.Day),
-                            ReadingKwh = billCumulativeReading,
-                            ConsumptionKwh = dailyReading.Consumption,
-                            Cost = cost
-                        });
-
-                    }
-                }
-                else
-                {
-                    var monthDays = DateTime.DaysInMonth(billingMonth.Year, billingMonth.Month);
-                    var readingDays = new[] { 1, (monthDays + 1) / 2, monthDays }.Distinct().ToArray();
-                    var consumptionValues = new[] { 10m, 14m, 12m };
-                    var totalConsumption = consumptionValues.Take(readingDays.Length).Sum();
-                    var allocatedCost = 0m;
-                    var runningReading = 10000m + customerIndex * 1000m + monthIndex * 100m;
-
-                    for (var readingIndex = 0; readingIndex < readingDays.Length; readingIndex++)
-                    {
-                        var day = readingDays[readingIndex];
-                        var consumption = consumptionValues[readingIndex];
-                        runningReading += consumption;
-                        var cost = readingIndex == readingDays.Length - 1
-                            ? amount - allocatedCost
-                            : decimal.Round(amount * consumption / totalConsumption, 2);
-                        allocatedCost += cost;
-                        billDays.Add(new BillDailyReading
-                        {
-                            Id = CreateId(
-                                $"bill-day-{customerIndex}-{billingMonth:yyyy-MM}-{day:00}"),
-                            BillId = bill.Id,
-                            ReadingDate = new DateOnly(billingMonth.Year, billingMonth.Month, day),
-                            ReadingKwh = runningReading,
-                            ConsumptionKwh = consumption,
-                            Cost = cost
-                        });
-                    }
+                        Id = CreateId($"{seedKey}-{billingMonth:yyyy-MM}-{day + 1:00}"),
+                        BillId = bill.Id,
+                        ReadingDate = billingMonth.AddDays(day),
+                        ReadingKwh = runningReading,
+                        ConsumptionKwh = dailyUsage[day],
+                        Cost = cost
+                    });
                 }
 
                 if (status == BillStatus.Paid)
@@ -541,7 +525,7 @@ public static class DevelopmentDataSeeder
                             TimeSpan.Zero),
                         Amount = amount,
                         Method = customerIndex % 2 == 0 ? "UPI" : "Card",
-                        TransactionId = $"DEV-TXN-{customerIndex:000}-{monthIndex + 1:00}",
+                        TransactionId = $"DEV-TXN-{customerIndex:000}-{billingMonth:yyyyMM}",
                         Status = PaymentStatus.Successful
                     });
                 }
@@ -599,41 +583,41 @@ public static class DevelopmentDataSeeder
             })
             .ToArray();
 
-        var readingTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
-        var readingEndDate = readingsThroughDate ??
-            DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, readingTimeZone).DateTime);
-        var readingStartDate = readingEndDate.AddDays(-(MeterReadingHistoryDays - 1));
-        for (var customerIndex = 1; customerIndex <= ConsumerCount; customerIndex++)
+        foreach (var meter in meters)
         {
-            var meter = meters[customerIndex - 1];
+            var customerIndex = int.Parse(meter.MeterNumber.AsSpan(4, 3), CultureInfo.InvariantCulture);
+            var meterNumber = meter.MeterNumber.EndsWith("-03", StringComparison.Ordinal) ? 3 : 1;
             var cumulativeReading = 10000m + customerIndex * 1000m;
             var currentMonthUsage = 0m;
 
             for (var dayOffset = 0; dayOffset < MeterReadingHistoryDays; dayOffset++)
             {
                 var readingDate = readingStartDate.AddDays(dayOffset);
-                var consumption = 4m + ((customerIndex * 11 + dayOffset * 7) % 51) / 10m;
+                var consumption = DailyUsage(customerIndex, readingDate, meterNumber);
                 if (readingDate.Year == readingEndDate.Year &&
                     readingDate.Month == readingEndDate.Month)
                 {
                     currentMonthUsage += consumption;
                 }
 
-                var hourly = hourlyReadings && customerIndex <= 3 &&
-                    dayOffset >= MeterReadingHistoryDays - HourlyHistoryDays;
+                var hourlyDays = hourlyReadings && customerIndex <= 3 ? HourlyHistoryDays : DefaultHourlyDays;
+                var hourly = dayOffset >= MeterReadingHistoryDays - hourlyDays;
                 var sampleCount = hourly ? 24 : 1;
                 var remainingUsage = consumption;
                 for (var sample = 0; sample < sampleCount; sample++)
                 {
-                    var sampleUsage = sample == sampleCount - 1 ? remainingUsage : decimal.Round(consumption / sampleCount, 4);
+                    var sampleUsage = sample == sampleCount - 1 ? remainingUsage
+                        : decimal.Round(consumption * (sample + 1) / 300m, 4);
                     remainingUsage -= sampleUsage;
                     cumulativeReading += sampleUsage;
                     var localReadingTime = readingDate.ToDateTime(new TimeOnly(hourly ? sample : 8, 0), DateTimeKind.Unspecified);
                     var recordedAt = new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(localReadingTime, readingTimeZone));
+                    var readingKey = meterNumber == 1 ? $"{customerIndex}" : $"{customerIndex}-{meterNumber}";
                     meterReadings.Add(new MeterReading
                     {
-                        Id = CreateId(hourly ? $"demo-hourly-reading-{customerIndex}-{readingDate:yyyy-MM-dd}-{sample:D2}"
-                            : $"daily-reading-{customerIndex}-{readingDate:yyyy-MM-dd}"),
+                        Id = CreateId(hourly
+                            ? $"demo-hourly-reading-{readingKey}-{readingDate:yyyy-MM-dd}-{sample:D2}"
+                            : $"daily-reading-{readingKey}-{readingDate:yyyy-MM-dd}"),
                         MeterId = meter.Id,
                         ReadingKwh = cumulativeReading,
                         ConsumptionKwh = sampleUsage,
@@ -850,13 +834,20 @@ public static class DevelopmentDataSeeder
         return $"{randomPart}A7a!";
     }
 
+    private static decimal DailyUsage(int customer, DateOnly date, int meter) =>
+        2m + customer * 0.21m + meter * 0.9m +
+        ((date.DayNumber * (customer % 13 + 3) + customer * 11) % 67) / 10m +
+        (date.Month is >= 4 and <= 8 ? 1.5m : 0m);
+
     private static IReadOnlyList<Zone> CreateConsumerZoneAssignments(IReadOnlyList<Zone> zones)
     {
-        var assignments = Enumerable.Range(0, ZoneCount * InitialConsumersPerZone)
+        const int legacyZones = 3;
+        const int legacyConsumers = 20;
+        var assignments = Enumerable.Range(0, legacyZones * InitialConsumersPerZone)
             .Select(index => zones[index / InitialConsumersPerZone])
             .ToList();
-        var additionalAssignments = Enumerable.Range(0, ConsumerCount - assignments.Count)
-            .Select(index => zones[index % ZoneCount])
+        var additionalAssignments = Enumerable.Range(0, legacyConsumers - assignments.Count)
+            .Select(index => zones[index % legacyZones])
             .ToArray();
         var random = new Random(20_261_205);
 
@@ -868,6 +859,11 @@ public static class DevelopmentDataSeeder
         }
 
         assignments.AddRange(additionalAssignments);
+        foreach (var zone in zones)
+        {
+            assignments.AddRange(Enumerable.Repeat(zone,
+                ConsumerCount / ZoneCount - assignments.Count(assigned => assigned.Id == zone.Id)));
+        }
         return assignments;
     }
 

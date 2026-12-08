@@ -655,8 +655,8 @@ public sealed class EndUserService(
 
         public static ConsumptionPeriod ForMonth(DateOnly currentStart, TimeZoneInfo timeZone)
         {
-            var labels = Enumerable.Range(1, DateTime.DaysInMonth(currentStart.Year, currentStart.Month))
-                .Select(day => day.ToString("D2", CultureInfo.InvariantCulture))
+            var labels = Enumerable.Range(1, 5)
+                .Select(week => $"Week {week}")
                 .ToArray();
             var previousStart = currentStart.AddMonths(-1);
             return new ConsumptionPeriod(
@@ -664,7 +664,7 @@ public sealed class EndUserService(
                 currentStart.AddMonths(1),
                 previousStart,
                 labels,
-                recordedAt => ToLocalDate(recordedAt, timeZone).Day - 1);
+                recordedAt => (ToLocalDate(recordedAt, timeZone).Day - 1) / 7);
         }
 
         public static ConsumptionPeriod ForYear(DateOnly currentStart, TimeZoneInfo timeZone)

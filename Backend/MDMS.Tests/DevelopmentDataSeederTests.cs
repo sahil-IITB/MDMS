@@ -16,30 +16,30 @@ namespace MDMS.Tests;
 public sealed class DevelopmentDataSeederTests
 {
     [Fact]
-    public void CreatePlanIncludesTwentyLinkedConsumersWithOneMeterEach()
+    public void CreatePlanIncludesTwelveCustomersPerZoneWithDistinctYearlyUsage()
     {
         var readingsThroughDate = new DateOnly(2026, 12, 6);
         var plan = DevelopmentDataSeeder.CreatePlan(readingsThroughDate);
         var readingTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
-        Assert.Equal(25, plan.Users.Count);
+        Assert.Equal(54, plan.Users.Count);
         Assert.Equal(2, plan.Users.Count(user => user.Role == "Enterprise Admin"));
-        Assert.Equal(3, plan.Users.Count(user => user.Role == "Zone Admin"));
-        Assert.Equal(20, plan.Users.Count(user => user.Role == "End-user"));
-        Assert.Equal(3, plan.Zones.Count);
-        Assert.Equal(6, plan.ZoneServiceAreas.Count);
-        Assert.Equal(3, plan.ZoneTeamMembers.Count);
-        Assert.Equal(6, plan.ZoneAlerts.Count);
-        Assert.Equal(20, plan.CustomerAccounts.Count);
-        Assert.Equal(20, plan.Meters.Count);
-        Assert.Equal(ConsumerCount * MeterReadingHistoryDays, plan.MeterReadings.Count);
-        Assert.Equal(240, plan.Bills.Count);
-        Assert.Equal(200, plan.Payments.Count);
-        Assert.Equal(25, plan.Notifications.Count);
-        Assert.Equal(40, plan.EndUserNotifications.Count);
-        Assert.Equal(20, plan.Alerts.Count);
+        Assert.Equal(4, plan.Users.Count(user => user.Role == "Zone Admin"));
+        Assert.Equal(48, plan.Users.Count(user => user.Role == "End-user"));
+        Assert.Equal(4, plan.Zones.Count);
+        Assert.Equal(8, plan.ZoneServiceAreas.Count);
+        Assert.Equal(4, plan.ZoneTeamMembers.Count);
+        Assert.Equal(8, plan.ZoneAlerts.Count);
+        Assert.Equal(48, plan.CustomerAccounts.Count);
+        Assert.Equal(52, plan.Meters.Count);
+        Assert.Equal(52 * DefaultReadingCount, plan.MeterReadings.Count);
+        Assert.Equal(576, plan.Bills.Count);
+        Assert.Equal(480, plan.Payments.Count);
+        Assert.Equal(54, plan.Notifications.Count);
+        Assert.Equal(96, plan.EndUserNotifications.Count);
+        Assert.Equal(48, plan.Alerts.Count);
         Assert.Equal(
-            new[] { 6, 7, 7 },
+            new[] { 12, 12, 12, 12 },
             plan.CustomerAccounts
                 .GroupBy(account => account.ZoneId)
                 .Select(group => group.Count())
@@ -71,12 +71,18 @@ public sealed class DevelopmentDataSeederTests
         Assert.Equal(
             plan.CustomerAccounts.Count,
             plan.Meters.Select(meter => meter.CustomerAccountId).Distinct().Count());
-        Assert.All(
-            plan.CustomerAccounts,
-            account => Assert.Single(
-                plan.Meters,
-                meter => meter.CustomerAccountId == account.Id));
-        Assert.All(plan.Meters, meter => Assert.EndsWith("-01", meter.MeterNumber));
+        Assert.Equal(4, plan.Meters.Count(meter => meter.MeterNumber.EndsWith("-03")));
+        var totalsByMeter = plan.MeterReadings.GroupBy(reading => reading.MeterId)
+            .ToDictionary(group => group.Key, group => group.Sum(reading => reading.ConsumptionKwh));
+        var totalsByCustomer = plan.Meters.GroupBy(meter => meter.CustomerAccountId)
+            .Select(group => group.Sum(meter => totalsByMeter[meter.Id])).ToArray();
+        Assert.Equal(48, totalsByCustomer.Distinct().Count());
+        Assert.All(plan.Bills, bill =>
+        {
+            var days = plan.BillDays.Where(day => day.BillId == bill.Id).ToArray();
+            Assert.Equal(DateTime.DaysInMonth(bill.BillingMonth.Year, bill.BillingMonth.Month), days.Length);
+            Assert.Equal(bill.Amount, days.Sum(day => day.Cost));
+        });
         Assert.All(
             plan.Meters,
             meter =>
@@ -85,10 +91,11 @@ public sealed class DevelopmentDataSeederTests
                     .Where(reading => reading.MeterId == meter.Id)
                     .OrderBy(reading => reading.RecordedAt)
                     .ToArray();
-                Assert.Equal(MeterReadingHistoryDays, readings.Length);
+                Assert.Equal(DefaultReadingCount, readings.Length);
                 Assert.Equal(
                     MeterReadingHistoryDays - 1,
-                    (readings[^1].RecordedAt.Date - readings[0].RecordedAt.Date).Days);
+                    (TimeZoneInfo.ConvertTime(readings[^1].RecordedAt, readingTimeZone).Date -
+                     TimeZoneInfo.ConvertTime(readings[0].RecordedAt, readingTimeZone).Date).Days);
                 Assert.Equal(
                     readingsThroughDate,
                     DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(
@@ -201,11 +208,11 @@ public sealed class DevelopmentDataSeederTests
         var verifiedAlert = await verifyDb.Alerts.SingleAsync(
             item => item.Id == DevelopmentId("alert-1"));
         Assert.Equal(DevelopmentId("meter-1-1"), verifiedAlert.MeterId);
-        foreach (var meterIndex in Enumerable.Range(1, 20))
+        foreach (var meterIndex in Enumerable.Range(1, 48))
         {
             var meterId = DevelopmentId($"meter-{meterIndex}-1");
             Assert.Equal(
-                MeterReadingHistoryDays,
+                DefaultReadingCount,
                 await verifyDb.MeterReadings.CountAsync(reading => reading.MeterId == meterId));
         }
     }
@@ -224,7 +231,7 @@ public sealed class DevelopmentDataSeederTests
         Assert.Equal(hourlyRows.Length, hourlyRows.Select(row => row.Id).Distinct().Count());
     }
 
-    private const int ConsumerCount = 20;
+    private const int DefaultReadingCount = 358 + 7 * 24;
     private const int MeterReadingHistoryDays = 365;
 
     private static Guid DevelopmentId(string key)
