@@ -1,6 +1,21 @@
-# Backend development database
+# MDMS Backend
 
 The Backend uses PostgreSQL through EF Core and Npgsql. The React application must call the Backend API; it must never connect to PostgreSQL directly.
+
+## Run the backend locally
+
+1. Install the .NET 10 SDK and obtain access to the team's Neon development database. Follow [Configure the shared Neon development database](#configure-the-shared-neon-development-database) below.
+2. Use a development database with the current schema. If migrations are pending, follow [Apply migrations](#apply-migrations).
+3. Start the HTTPS API from the repository root.
+
+   ```bash
+   dotnet run --project Backend/MDMS.API --launch-profile https
+   ```
+
+4. Confirm the API responds at `https://localhost:7001/api/auth/csrf`. If the local HTTPS certificate is untrusted, run `dotnet dev-certs https --trust` on your development machine.
+5. Start React using the [Frontend guide](../Frontend/README.md) and sign in with an existing development account. For browser checks, use the role that matches the feature you are testing. Configure [password reset email](#password-reset-email) when testing email delivery.
+
+For direct API calls, retain the cookies returned by the server. Fetch `GET /api/auth/csrf` and send the returned `requestToken` as `X-XSRF-TOKEN` with `POST /api/auth/login`. After signing in, fetch a fresh token for authenticated writes and logout. Use `GET /api/auth/me` to check the signed-in account and roles.
 
 ## Configure the shared Neon development database
 
@@ -30,16 +45,12 @@ The seed command below applies pending migrations automatically, so it has the s
 Only run this against the authorized development database after the team has approved any pending migrations. The command requires the API environment to be `Development` and applies pending migrations. It creates 2 enterprise admins, 4 zone admins, and 48 end users with reserved `.invalid` email addresses, with 12 end users per zone. Four consumers have a second seeded meter. Every seeded meter has distinct usage across 365 consecutive local dates, including hourly samples for the latest seven days. Each consumer has bills for the previous 12 completed calendar months. Re-running refreshes that rolling year of readings and the seeded meter's latest-reading values, removes only obsolete reading fixtures and legacy second meters for these deterministic development consumers, and refreshes the seeded alerts' meter references; it does not delete unrelated rows. Each run generates new passwords for all fixture accounts and writes them to a CSV outside the repository; protect that file and do not commit it.
 
 ```powershell
-dotnet run --project Backend\MDMS.API -- --seed-development-data --credentials-csv <absolute-path-outside-repository>
+dotnet run --project Backend/MDMS.API --launch-profile https -- --seed-development-data --credentials-csv "<absolute-csv-path-outside-repository>"
 ```
 
 The data seed is repeatable. Re-running it rotates passwords for the deterministic fixture accounts, so use the CSV from the latest run. If a deterministic demo identity already exists with conflicting profile or role data, the seeder fails explicitly rather than changing that account. Do not run development seeding against production.
 
-## Run the API
-
-```powershell
-dotnet run --project Backend\MDMS.API
-```
+## Environment variables and deployment
 
 For dotenv-based local development, put `DATABASE_URL` and any Resend settings in the Git-ignored `Backend/.env`. Run `npm run backend` from `Backend/` with Node.js 22 or later to load that file and start the HTTPS API.
 

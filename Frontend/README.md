@@ -2,21 +2,29 @@
 
 The frontend is a React, TypeScript, and Vite application for End-user, Zone Admin, and Enterprise Admin workflows. It owns the user interface and calls the ASP.NET Core API over HTTP; browser code must never connect directly to PostgreSQL.
 
-## Local setup
+## Run the frontend locally
 
-Install the locked dependencies from this directory:
+Use Node.js 24 LTS with npm. In one terminal, configure and start the HTTPS API by following the [Backend setup guide](../Backend/README.md).
+
+Run the following commands from the repository root in a second terminal.
 
 ```bash
+cd Frontend
 npm ci
-```
-
-Configure and start the API by following the [Backend setup guide](../Backend/README.md). Then start Vite:
-
-```bash
 npm run dev
 ```
 
-Vite loads the Git-ignored `Frontend/.env`. Set `VITE_API_BASE_URL=/api` to use the local Vite proxy to `https://localhost:7001`. For a different API origin, set its full URL including `/api`. Keep database credentials and email-provider keys in backend configuration.
+Open `http://localhost:5173/login` and sign in with an existing development account. The account's role determines where you land.
+
+| Role | Dashboard | Where to start |
+| --- | --- | --- |
+| End-user | `/dashboard` | View consumption, meter readings, bills, and alerts. |
+| Zone Admin | `/zone/dashboard` | Review the meters, consumers, reports, and alerts for your zone. |
+| Enterprise Admin | `/enterprise/dashboard` | Manage zones, meters, and user roles, or review analytics and audit logs. |
+
+The default API base URL is `/api`. Vite forwards it to `https://localhost:7001`. If you use a different API origin, set `VITE_API_BASE_URL` to its full URL including `/api` in the Git-ignored `Frontend/.env` and restart Vite. Configure the API to allow the frontend origin when calling it directly. Keep database credentials and email-provider keys in backend configuration.
+
+If the login screen reports an unavailable backend, confirm the API is running on port 7001 and reload the page. If Vite starts on a different port, use the URL printed in the terminal and update the backend's local reset-page URL before testing password recovery.
 
 ## Routes and access
 
