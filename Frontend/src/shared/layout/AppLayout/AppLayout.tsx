@@ -1,4 +1,4 @@
-import { Suspense, useDeferredValue, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet, useOutletContext } from "react-router-dom";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
@@ -76,11 +76,9 @@ function AccountLayout({ user, checking }: AuthOutletContext) {
 
                     <main className="app-layout__content">
                         <div inert={loadingPage}>
-                            <Suspense fallback={null}>
-                                <UNSAFE_LocationContext.Provider value={displayedPage}>
-                                    {displayedPage.outlet}
-                                </UNSAFE_LocationContext.Provider>
-                            </Suspense>
+                            <UNSAFE_LocationContext.Provider value={displayedPage}>
+                                {displayedPage.outlet}
+                            </UNSAFE_LocationContext.Provider>
                         </div>
                     </main>
                 </div>

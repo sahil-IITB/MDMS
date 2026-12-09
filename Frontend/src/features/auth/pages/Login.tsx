@@ -1,11 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useTransition } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import FormField from "../../../shared/components/FormField/FormField";
 import Button from "../../../shared/components/Button/Button";
 import './Login.css';
 import { useTheme } from "../../../shared/context/useTheme";
 import { Gauge, Moon, Sun } from "lucide-react";
-import { getLoginErrorMessage, login } from "../services/authService";
+import { getLoginErrorMessage, login, verifySignIn } from "../services/authService";
 
 function Login(){
     const navigate = useNavigate();
@@ -27,10 +27,13 @@ function Login(){
     });
 
     const [loginMessage, setLoginMessage] = useState(navigationState?.authNotice ?? "");
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [navigating, startNavigation] = useTransition();
+    const isSubmitting = submitting || navigating;
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+        if (isSubmitting) return;
 
         const newErrors = {
             email : "",
@@ -47,7 +50,7 @@ function Login(){
 
         if(newErrors.email || newErrors.password) return;
 
-        setIsSubmitting(true);
+        setSubmitting(true);
         try {
             const user = await login({ email: email.trim(), password, rememberMe });
             const roles = user.roles.map((role) => role.trim().toLowerCase());
@@ -57,15 +60,21 @@ function Login(){
                     ? "/zone/dashboard"
                     : "/user/dashboard";
             const requestedPath = navigationState?.from?.pathname;
-            const returnPath = requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-                ? `${requestedPath}${navigationState?.from?.search ?? ""}${navigationState?.from?.hash ?? ""}`
+            const requestedPage = requestedPath === "/enterprise" || requestedPath === "/zone"
+                ? `${requestedPath}/dashboard`
+                : requestedPath;
+            const returnPath = requestedPage?.startsWith("/") && !requestedPage.startsWith("//")
+                ? `${requestedPage}${navigationState?.from?.search ?? ""}${navigationState?.from?.hash ?? ""}`
                 : null;
 
-            navigate(returnPath ?? destination, { replace: true });
+            const verifiedSignInKey = await verifySignIn();
+            startNavigation(() => {
+                navigate(returnPath ?? destination, { replace: true, state: { verifiedSignInKey } });
+            });
         } catch (error) {
             setLoginMessage(getLoginErrorMessage(error));
         } finally {
-            setIsSubmitting(false);
+            setSubmitting(false);
         }
     };
 

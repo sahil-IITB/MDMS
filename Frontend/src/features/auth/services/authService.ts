@@ -15,6 +15,7 @@ interface ApiProblem {
 }
 
 let csrfToken: string | null = null;
+let verifiedSignIn: { key: string; user: AuthUser } | undefined;
 
 export async function getCsrfToken(): Promise<string> {
     csrfToken = await getBackendCsrfToken();
@@ -37,12 +38,28 @@ export async function getCurrentUser(): Promise<AuthUser> {
     return response.data;
 }
 
+export async function verifySignIn(): Promise<string> {
+    const user = await getCurrentUser();
+    const key = crypto.randomUUID();
+    verifiedSignIn = { key, user };
+    return key;
+}
+
+export function getVerifiedSignIn(key: unknown): AuthUser | null {
+    return verifiedSignIn && verifiedSignIn.key === key ? verifiedSignIn.user : null;
+}
+
+export function clearVerifiedSignIn(key: unknown) {
+    if (verifiedSignIn?.key === key) verifiedSignIn = undefined;
+}
+
 export async function logout(): Promise<void> {
     const token = await getCsrfToken();
     await authApi.post("/auth/logout", {}, {
         headers: { "X-XSRF-TOKEN": token },
     });
     csrfToken = null;
+    verifiedSignIn = undefined;
 }
 
 export function isUnauthenticatedError(error: unknown): boolean {

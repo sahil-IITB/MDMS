@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import {
+    clearVerifiedSignIn,
     getCurrentUser,
+    getVerifiedSignIn,
     isUnauthenticatedError,
     type AuthUser,
 } from "../features/auth/services/authService";
@@ -15,11 +17,23 @@ export interface AuthOutletContext {
 
 export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }) {
     const location = useLocation();
-    const [status, setStatus] = useState<AuthStatus>("checking");
-    const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
-    const [checkedPath, setCheckedPath] = useState<string | null>(null);
+    const verifiedSignInKey: unknown = location.state?.verifiedSignInKey;
+    const [signIn] = useState(() => {
+        const user = getVerifiedSignIn(verifiedSignInKey);
+        return user ? { user, path: location.pathname, key: verifiedSignInKey } : null;
+    });
+    const initialSignIn = useRef(!!signIn);
+    const [status, setStatus] = useState<AuthStatus>(signIn ? "authenticated" : "checking");
+    const [currentUser, setCurrentUser] = useState<AuthUser | null>(signIn?.user ?? null);
+    const [checkedPath, setCheckedPath] = useState<string | null>(signIn?.path ?? null);
 
     useEffect(() => {
+        if (initialSignIn.current && signIn?.path === location.pathname) {
+            clearVerifiedSignIn(signIn.key);
+            return;
+        }
+        initialSignIn.current = false;
+
         let active = true;
         getCurrentUser()
             .then((user) => {
@@ -40,7 +54,7 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
         return () => {
             active = false;
         };
-    }, [location.pathname]);
+    }, [location.pathname, signIn]);
 
     const checking = status === "checking" || checkedPath !== location.pathname;
     const roles = currentUser?.roles.map((role) => role.trim()) ?? [];
