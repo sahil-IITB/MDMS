@@ -7,12 +7,13 @@ public sealed class MockPaymentGateway : IPaymentGateway
     public Task<PaymentGatewayResult> ProcessAsync(
         decimal amount,
         string method,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool simulateFailure = false)
     {
         cancellationToken.ThrowIfCancellationRequested();
         return Task.FromResult(new PaymentGatewayResult(
-            true,
+            !simulateFailure,
             $"MOCK-{Guid.NewGuid():N}",
-            null));
+            simulateFailure ? "The mock gateway declined this payment." : null));
     }
 }

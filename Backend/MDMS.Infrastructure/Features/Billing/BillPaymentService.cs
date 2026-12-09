@@ -19,7 +19,8 @@ public sealed class BillPaymentService(
         Guid applicationUserId,
         Guid billId,
         string method,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool simulateFailure = false)
     {
         var normalizedMethod = SupportedMethods.FirstOrDefault(
             supported => string.Equals(supported, method?.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -53,14 +54,15 @@ public sealed class BillPaymentService(
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, timeZone).DateTime);
         if (bill.Status == BillStatus.Pending && today > bill.DueDate)
         {
-            bill.Amount += TariffCalculator.LateFee;
+            if (bill.MeterId is null) bill.Amount += TariffCalculator.LateFee;
             bill.Status = BillStatus.Overdue;
         }
 
         var gatewayResult = await paymentGateway.ProcessAsync(
             bill.Amount,
             normalizedMethod,
-            cancellationToken);
+            cancellationToken,
+            simulateFailure);
         var payment = new Payment
         {
             Id = Guid.NewGuid(),

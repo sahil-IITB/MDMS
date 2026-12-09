@@ -35,15 +35,18 @@ const userNavItems = [
     { label: "Bills & Payments", path: "/user/bills", icon: Receipt },
     { label: "Meter Data", path: "/user/meter-data", icon: Gauge },
     { label: "Alerts", path: "/user/alerts", icon: Bell },
+    { label: "High consumption alerts", path: "/user/consumption-alerts", icon: Bell },
     { label: "Profile & Settings", path: "/profile", icon: Settings },
 ];
 
 const zoneNavItems = [
     { label: "Zone dashboard", path: "/zone/dashboard", icon: LayoutDashboard },
     { label: "Meter management", path: "/zone/meters", icon: Gauge },
+    { label: "Bulk meter commands", path: "/zone/commands", icon: Gauge },
     { label: "User management", path: "/zone/users", icon: Users },
     { label: "Reports & analytics", path: "/zone/reports", icon: BarChart3 },
     { label: "Alerts", path: "/zone/alerts", icon: Bell },
+    { label: "High consumption alerts", path: "/zone/consumption-alerts", icon: Bell },
     { label: "Zone settings", path: "/zone/settings", icon: Settings },
 ];
 
@@ -51,9 +54,11 @@ const enterpriseNavItems = [
     { label: "Dashboard", path: "/enterprise/dashboard", icon: LayoutDashboard },
     { label: "Zone Management", path: "/enterprise/zones", icon: MapPinned },
     { label: "Meter Management", path: "/enterprise/meters", icon: Gauge },
+    { label: "Bulk meter commands", path: "/enterprise/commands", icon: Gauge },
     { label: "User & Role Management", path: "/enterprise/users", icon: Users },
     { label: "Reports & Analytics", path: "/enterprise/reports", icon: BarChart3 },
     { label: "Alerts", path: "/enterprise/alerts", icon: Bell },
+    { label: "High consumption alerts", path: "/enterprise/consumption-alerts", icon: Bell },
     { label: "Audit logs", path: "/enterprise/audit-logs", icon: ClipboardList },
     { label: "Settings", path: "/enterprise/settings", icon: Settings },
 ];

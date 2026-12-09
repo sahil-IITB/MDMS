@@ -6,6 +6,7 @@ using MDMS.Infrastructure.Features.Billing;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Xunit;
 
@@ -48,8 +49,11 @@ public sealed class BillingTests
         Assert.Equal(expectedCharge, TariffCalculator.CalculateEnergyCharge(units));
     }
 
-    [Fact]
-    public async Task MonthlyBillGenerationCalculatesChargesAndSkipsExistingBills()
+    [Theory]
+    [InlineData(200, true)]
+    [InlineData(256, false)]
+    [InlineData(300, false)]
+    public async Task MonthlyBillGenerationUsesFixedTariffAndAlertsOnlyAboveThreshold(int threshold, bool expectedAlert)
     {
         await using var db = CreateDbContext();
         var actor = CreateUser("enterprise@example.test", "Enterprise Admin");
@@ -74,13 +78,24 @@ public sealed class BillingTests
             ReadingKwh = 1256m,
             ConsumptionKwh = 256m
         });
+        meter.Readings.Add(new MeterReading
+        {
+            Id = Guid.NewGuid(), MeterId = meter.Id,
+            RecordedAt = new DateTimeOffset(2025, 12, 1, 8, 0, 0, TimeSpan.Zero),
+            ReadingKwh = 1000m
+        });
         account.Meters.Add(meter);
         db.Users.AddRange(actor, customer);
         db.CustomerAccounts.Add(account);
         await db.SaveChangesAsync();
 
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Billing:FixedTariffPerKwh"] = "5",
+            ["Billing:HighConsumptionThresholdKwh"] = threshold.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        }).Build();
         var service = new BillingService(db, new FixedTimeProvider(
-            new DateTimeOffset(2026, 1, 20, 12, 0, 0, TimeSpan.Zero)));
+            new DateTimeOffset(2026, 1, 20, 12, 0, 0, TimeSpan.Zero)), configuration);
         var month = new DateOnly(2025, 12, 1);
         var firstRun = await service.GenerateMonthlyBillsAsync(month, actor.Id, CancellationToken.None);
         var secondRun = await service.GenerateMonthlyBillsAsync(month, actor.Id, CancellationToken.None);
@@ -88,11 +103,21 @@ public sealed class BillingTests
 
         Assert.Equal(new MonthlyBillGenerationResult(month, 1, 0), firstRun);
         Assert.Equal(new MonthlyBillGenerationResult(month, 0, 1), secondRun);
-        Assert.Equal(1301.80m, bill.Amount);
+        Assert.Equal(1280m, bill.Amount);
+        Assert.Equal(256m, bill.ConsumptionKwh);
+        var alerts = await db.ConsumptionAlerts.ToListAsync();
+        if (expectedAlert)
+        {
+            Assert.Equal((decimal)threshold, Assert.Single(alerts).ThresholdKwh);
+        }
+        else
+        {
+            Assert.Empty(alerts);
+        }
         Assert.Equal(new DateOnly(2026, 1, 12), bill.DueDate);
-        Assert.Equal(BillStatus.Overdue, bill.Status);
-        Assert.Equal(1166m, bill.DailyReadings.Sum(reading => reading.Cost));
-        Assert.Single(await db.EndUserNotifications.ToListAsync());
+        Assert.Equal(BillStatus.Pending, bill.Status);
+        Assert.Equal(1280m, bill.DailyReadings.Sum(reading => reading.Cost));
+        Assert.Equal(expectedAlert ? 2 : 1, await db.EndUserNotifications.CountAsync());
         Assert.Single(await db.AuditLogs.ToListAsync());
     }
 
@@ -143,6 +168,18 @@ public sealed class BillingTests
         Assert.Equal(BillStatus.Paid, bill.Status);
         Assert.Equal(2, await db.Payments.CountAsync());
         Assert.Single(await db.EndUserNotifications.ToListAsync());
+    }
+
+    [Fact]
+    public async Task ConfiguredMockGatewaySupportsBothOutcomes()
+    {
+        var gateway = new MockPaymentGateway();
+        var success = await gateway.ProcessAsync(100m, "UPI", CancellationToken.None);
+        var failure = await gateway.ProcessAsync(100m, "UPI", CancellationToken.None, simulateFailure: true);
+        Assert.True(success.Succeeded);
+        Assert.False(failure.Succeeded);
+        Assert.NotEqual(success.TransactionId, failure.TransactionId);
+        Assert.NotNull(failure.FailureReason);
     }
 
     [Fact]
@@ -215,7 +252,8 @@ public sealed class BillingTests
         public Task<PaymentGatewayResult> ProcessAsync(
             decimal amount,
             string method,
-            CancellationToken cancellationToken) =>
+            CancellationToken cancellationToken,
+            bool simulateFailure = false) =>
             Task.FromResult(_results.Dequeue());
     }
 }

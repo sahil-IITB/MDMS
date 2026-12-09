@@ -7,6 +7,9 @@ public sealed class Bill
     public Guid Id { get; set; }
     public Guid CustomerAccountId { get; set; }
     public string BillingMonthLabel { get; set; } = string.Empty;
+    public Guid? MeterId { get; set; }
+    public string? MeterNumber { get; set; }
+    public decimal? ConsumptionKwh { get; set; }
     public DateOnly BillingMonth { get; set; }
     public decimal Amount { get; set; }
     public DateOnly DueDate { get; set; }

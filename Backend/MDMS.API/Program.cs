@@ -120,6 +120,12 @@ if (isDevelopmentSeedCommand)
     return;
 }
 
+if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.MigrateAsync();
+}
+
 if (app.Environment.IsDevelopment())
 {
     await DevelopmentIdentitySeeder.SeedAsync(
@@ -140,7 +146,7 @@ if (builder.Configuration["RENDER"] == "true")
     app.UseForwardedHeaders(forwardedHeaders);
 }
 
-app.UseHttpsRedirection();
+if (!app.Configuration.GetValue<bool>("LocalCompose:Http")) app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("ReactFrontend");
 app.UseAuthentication();
@@ -149,6 +155,7 @@ app.UseOutputCache();
 app.UseMiddleware<ApiOutputCacheInvalidationMiddleware>();
 
 app.MapControllers();
+app.MapGet("/health", () => Results.Ok());
 
 app.Run();
 

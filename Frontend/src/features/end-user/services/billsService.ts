@@ -39,11 +39,11 @@ export function getUserPayments() {
     });
 }
 
-export async function payUserBill(billId: string, method: string) {
+export async function payUserBill(billId: string, method: string, simulateFailure = false) {
     const requestToken = await getCsrfToken();
     return backendApi.post<BillPaymentResult>(
         `/end-user/bills/${encodeURIComponent(billId)}/payments`,
-        { method },
+        { method, simulateFailure },
         { headers: { "X-XSRF-TOKEN": requestToken } },
     );
 }

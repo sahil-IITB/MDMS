@@ -1,0 +1,31 @@
+.bulk-commands {
+    display: grid;
+    gap: 1rem;
+}
+
+.bulk-commands__panel {
+    min-width: 0;
+    display: grid;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.bulk-commands__meters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0.75rem;
+    max-height: 14rem;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    padding: 0.75rem;
+}
+
+.bulk-commands__meters label,
+.bulk-commands__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    align-items: center;
+}

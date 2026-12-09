@@ -195,7 +195,8 @@ public sealed class EndUserController(
                 applicationUserId.Value,
                 billId,
                 request.Method,
-                cancellationToken);
+                cancellationToken,
+                request.SimulateFailure);
             return result.Error switch
             {
                 BillPaymentError.None => Ok(result.Payment),

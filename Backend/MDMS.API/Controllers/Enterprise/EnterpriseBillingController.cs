@@ -37,7 +37,8 @@ public sealed class EnterpriseBillingController(IBillingService billingService) 
         var result = await billingService.GenerateMonthlyBillsAsync(
             new DateOnly(billingMonth.Year, billingMonth.Month, 1),
             actorId,
-            cancellationToken);
+            cancellationToken,
+            request.MeterId);
         return Ok(result);
     }
 }
@@ -47,4 +48,5 @@ public sealed class GenerateMonthlyBillsRequest
     [Required]
     [StringLength(7, MinimumLength = 7)]
     public string Month { get; init; } = string.Empty;
+    public Guid? MeterId { get; init; }
 }

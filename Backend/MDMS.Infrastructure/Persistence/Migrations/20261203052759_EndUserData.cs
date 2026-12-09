@@ -216,11 +216,13 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 table: "Payments",
                 column: "TransactionId",
                 unique: true);
+            EnterpriseDataModel.LinkEndUserTables(migrationBuilder);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "Alerts" DROP CONSTRAINT IF EXISTS "FK_Alerts_Meters_MeterId";""");
             migrationBuilder.DropTable(
                 name: "BillDailyReadings");
 

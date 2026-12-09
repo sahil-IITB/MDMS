@@ -57,8 +57,8 @@ public sealed class EndUserService(
                 bill.CustomerAccountId == account.Id &&
                 bill.BillingMonth >= monthStart &&
                 bill.BillingMonth < nextMonthStart)
-            .Select(bill => new { bill.Amount, bill.DueDate, bill.Status })
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(bill => new { bill.Amount, bill.DueDate, bill.Status, bill.MeterId })
+            .ToListAsync(cancellationToken);
 
         var outstandingBalance = await dbContext.Bills
             .AsNoTracking()
@@ -67,13 +67,13 @@ public sealed class EndUserService(
                 bill.Status != BillStatus.Paid)
             .SumAsync(
                 bill => (decimal?)(bill.Amount +
-                    (bill.Status == BillStatus.Pending && bill.DueDate < today
+                    (bill.MeterId == null && bill.Status == BillStatus.Pending && bill.DueDate < today
                         ? TariffCalculator.LateFee
                         : 0m)),
                 cancellationToken) ?? 0m;
-        var currentBillAmount = currentBill is null
-            ? 0m
-            : GetEffectiveBillAmount(currentBill.Amount, currentBill.DueDate, currentBill.Status, today);
+        var currentBillAmount = currentBill.Sum(bill => bill.MeterId is null
+            ? GetEffectiveBillAmount(bill.Amount, bill.DueDate, bill.Status, today)
+            : bill.Amount);
 
         var lastPayment = await dbContext.Payments
             .AsNoTracking()
@@ -100,7 +100,7 @@ public sealed class EndUserService(
             lastSynced,
             currentConsumption,
             currentBillAmount,
-            currentBill?.DueDate,
+            currentBill.Select(bill => (DateOnly?)bill.DueDate).Min(),
             outstandingBalance,
             lastPayment?.Amount ?? 0m,
             lastPayment is null
@@ -299,7 +299,10 @@ public sealed class EndUserService(
                 bill.BillingMonthLabel,
                 bill.Amount,
                 bill.DueDate,
-                bill.Status))
+                bill.Status,
+                bill.MeterId,
+                bill.MeterNumber,
+                bill.ConsumptionKwh))
             .ToListAsync(cancellationToken);
         var data = bills.Select(bill => ToBillDto(bill, today)).ToArray();
 
@@ -328,7 +331,10 @@ public sealed class EndUserService(
                 bill.BillingMonthLabel,
                 bill.Amount,
                 bill.DueDate,
-                bill.Status))
+                bill.Status,
+                bill.MeterId,
+                bill.MeterNumber,
+                bill.ConsumptionKwh))
             .SingleOrDefaultAsync(cancellationToken);
         return bill is null ? null : ToBillDto(bill, today);
     }
@@ -562,9 +568,9 @@ public sealed class EndUserService(
             bill.Id,
             bill.BillingMonth.ToString("yyyy-MM", CultureInfo.InvariantCulture),
             bill.BillingMonthLabel,
-            GetEffectiveBillAmount(bill.Amount, bill.DueDate, bill.Status, today),
+            bill.MeterId is null ? GetEffectiveBillAmount(bill.Amount, bill.DueDate, bill.Status, today) : bill.Amount,
             bill.DueDate,
-            isOverdue ? BillStatus.Overdue.ToString() : bill.Status.ToString());
+            isOverdue ? BillStatus.Overdue.ToString() : bill.Status.ToString(), bill.MeterNumber, bill.ConsumptionKwh);
     }
 
     private static decimal GetEffectiveBillAmount(
@@ -582,7 +588,10 @@ public sealed class EndUserService(
         string BillingMonthLabel,
         decimal Amount,
         DateOnly DueDate,
-        BillStatus Status);
+        BillStatus Status,
+        Guid? MeterId,
+        string? MeterNumber,
+        decimal? ConsumptionKwh);
 
     private static ConsumptionPeriod CreatePeriod(
         ConsumptionRange range,

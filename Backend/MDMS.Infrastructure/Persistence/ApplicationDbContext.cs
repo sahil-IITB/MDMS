@@ -10,6 +10,8 @@ public sealed class ApplicationDbContext(
     DbContextOptions<ApplicationDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
 {
+    public DbSet<BulkCommandRequest> BulkCommandRequests => Set<BulkCommandRequest>();
+    public DbSet<MeterCommand> MeterCommands => Set<MeterCommand>();
     public DbSet<Zone> Zones => Set<Zone>();
     public DbSet<CustomerAccount> CustomerAccounts => Set<CustomerAccount>();
     public DbSet<Meter> Meters => Set<Meter>();
@@ -18,6 +20,7 @@ public sealed class ApplicationDbContext(
     public DbSet<BillDailyReading> BillDailyReadings => Set<BillDailyReading>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<EndUserNotification> EndUserNotifications => Set<EndUserNotification>();
+    public DbSet<ConsumptionAlert> ConsumptionAlerts => Set<ConsumptionAlert>();
     public DbSet<Alert> Alerts => Set<Alert>();
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();

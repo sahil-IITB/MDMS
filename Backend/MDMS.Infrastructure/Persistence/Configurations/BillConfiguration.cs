@@ -24,7 +24,11 @@ public sealed class BillConfiguration : IEntityTypeConfiguration<Bill>
 
         builder.HasIndex(bill => new { bill.CustomerAccountId, bill.BillingMonth })
             .HasDatabaseName("IX_Bills_CustomerAccountId_BillingMonth")
-            .IsUnique();
+            .IsUnique().HasFilter("\"MeterId\" IS NULL");
+        builder.HasIndex(bill => new { bill.MeterId, bill.BillingMonth })
+            .IsUnique().HasFilter("\"MeterId\" IS NOT NULL");
+        builder.Property(bill => bill.MeterNumber).HasMaxLength(80);
+        builder.Property(bill => bill.ConsumptionKwh).HasPrecision(16, 4);
 
         builder.HasOne(bill => bill.CustomerAccount)
             .WithMany(account => account.Bills)

@@ -10,7 +10,8 @@ public sealed record MonthlyBillGenerationResult(
 public sealed record BillPaymentRequest(
     [Required]
     [StringLength(40)]
-    string Method);
+    string Method,
+    bool SimulateFailure = false);
 
 public sealed record BillPaymentDto(
     Guid Id,
@@ -39,7 +40,8 @@ public interface IBillingService
     Task<MonthlyBillGenerationResult> GenerateMonthlyBillsAsync(
         DateOnly billingMonth,
         Guid actorId,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        Guid? meterId = null);
 }
 
 public interface IBillPaymentService
@@ -48,7 +50,8 @@ public interface IBillPaymentService
         Guid applicationUserId,
         Guid billId,
         string method,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        bool simulateFailure = false);
 }
 
 public interface IPaymentGateway
@@ -56,5 +59,6 @@ public interface IPaymentGateway
     Task<PaymentGatewayResult> ProcessAsync(
         decimal amount,
         string method,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        bool simulateFailure = false);
 }
