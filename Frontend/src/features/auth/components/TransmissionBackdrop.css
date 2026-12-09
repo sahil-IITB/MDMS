@@ -1,0 +1,126 @@
+.transmission-backdrop {
+    --transmission-steel: #3c6758;
+    --transmission-energy: #167f7c;
+    --transmission-haze: #efffbe60;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 100%, var(--transmission-haze), transparent 68%);
+}
+
+:root[data-theme="dark"] .transmission-backdrop {
+    --transmission-steel: #a3c9e3;
+    --transmission-energy: #7bdfec;
+    --transmission-haze: #5bc0be1a;
+}
+
+.transmission-backdrop svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.transmission-backdrop__terrain {
+    fill: var(--transmission-steel);
+    opacity: 0.07;
+}
+
+.transmission-backdrop__frame,
+.transmission-backdrop__bracing,
+.transmission-backdrop__insulators,
+.transmission-backdrop__wire,
+.transmission-backdrop__shield,
+.transmission-backdrop__pulse {
+    fill: none;
+    stroke: var(--transmission-steel);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.transmission-backdrop__tower-fill {
+    fill: var(--transmission-steel);
+    opacity: 0.09;
+}
+
+.transmission-backdrop__frame {
+    stroke-width: 3;
+    opacity: 0.46;
+}
+
+.transmission-backdrop__bracing {
+    stroke-width: 1.8;
+    opacity: 0.29;
+}
+
+.transmission-backdrop__insulators,
+.transmission-backdrop__wire {
+    stroke-width: 1.55;
+    opacity: 0.32;
+}
+
+.transmission-backdrop__shield {
+    stroke-width: 1;
+    opacity: 0.21;
+}
+
+.transmission-backdrop__pulse {
+    stroke: var(--transmission-energy);
+    stroke-width: 2.2;
+    stroke-dasharray: 1.7 0.85 0.25 97.2;
+    opacity: 0.76;
+    filter: drop-shadow(0 0 3px var(--transmission-energy));
+    animation: transmission-flow 9s linear infinite;
+}
+
+.transmission-backdrop__conductor:nth-of-type(2) .transmission-backdrop__pulse {
+    animation-delay: -3.1s;
+    animation-duration: 11s;
+}
+
+.transmission-backdrop__conductor:nth-of-type(3) .transmission-backdrop__pulse {
+    animation-delay: -6.4s;
+    animation-duration: 12s;
+}
+
+@keyframes transmission-flow {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+}
+
+@media (max-width: 900px) {
+    .transmission-backdrop svg {
+        opacity: 0.76;
+    }
+}
+
+@media (max-width: 600px) {
+    .transmission-backdrop svg {
+        inset-inline: auto;
+        left: 50%;
+        width: max(100%, 500px);
+        transform: translateX(-50%);
+        opacity: 0.56;
+    }
+
+    .transmission-backdrop__bracing,
+    .transmission-backdrop__insulators,
+    .transmission-backdrop__shield,
+    .transmission-backdrop__conductor:nth-of-type(3) {
+        display: none;
+    }
+
+    .transmission-backdrop__pulse {
+        opacity: 0.55;
+        filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .transmission-backdrop__pulse {
+        display: none;
+        animation: none;
+    }
+}
