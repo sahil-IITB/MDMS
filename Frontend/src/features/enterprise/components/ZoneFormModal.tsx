@@ -99,6 +99,7 @@ export function ZoneFormModal({
                     value={values.name}
                     onChange={setValue("name")}
                     error={errors.name}
+                    required
                 />
                 <SelectField
                     label="Admin"
@@ -106,16 +107,18 @@ export function ZoneFormModal({
                     onChange={setValue("adminId")}
                     options={adminOptions}
                     error={errors.adminId}
+                    required
                 />
                 {values.adminId === "new" && <>
-                    <TextField label="Admin name" value={values.adminName} onChange={setValue("adminName")} error={errors.adminName} maxLength={140} />
-                    <TextField label="Admin email" type="email" value={values.adminEmail} onChange={setValue("adminEmail")} error={errors.adminEmail} maxLength={256} />
+                    <TextField label="Admin name" value={values.adminName} onChange={setValue("adminName")} error={errors.adminName} maxLength={140} required />
+                    <TextField label="Admin email" type="email" value={values.adminEmail} onChange={setValue("adminEmail")} error={errors.adminEmail} maxLength={256} required />
                 </>}
                 <TextField
                     label="Location"
                     value={values.location}
                     onChange={setValue("location")}
                     error={errors.location}
+                    required
                 />
                 <TextField
                     label="Pincode"
@@ -124,6 +127,7 @@ export function ZoneFormModal({
                     error={errors.pincode}
                     maxLength={6}
                     helper="6-digit pincode"
+                    required
                 />
                 <TextField label="Latitude" value={values.latitude} onChange={setValue("latitude")} error={errors.latitude} />
                 <TextField label="Longitude" value={values.longitude} onChange={setValue("longitude")} error={errors.longitude} />
