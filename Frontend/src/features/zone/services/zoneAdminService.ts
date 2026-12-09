@@ -1,5 +1,6 @@
 import { notificationsChangedEvent } from "../../end-user/services/notificationService";
-import type { ZoneConsumer, ZoneMeter } from "../types/zoneAdmin";
+import type { TimeRange } from "../../../shared/components/ChartCard/TimeRangeToggle";
+import type { ZoneConsumer, ZoneMeter, ZoneMeterConsumption } from "../types/zoneAdmin";
 import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
 
 const collectionRoutes: Record<string, string> = {
@@ -24,6 +25,16 @@ const consumptionPeriods: Record<string, string> = {
 };
 
 export async function getZoneRecords<T>(resource: string): Promise<T[]> {
+    if (resource.startsWith("zoneMeterConsumption/")) {
+        const period = resource.split("/")[1] as TimeRange;
+        const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Kolkata", dateStyle: "short" }).format();
+        const start = new Date(`${today}T00:00:00Z`);
+        if (period === "Week") start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7);
+        if (period === "Month") start.setUTCDate(1);
+        if (period === "Year") start.setUTCMonth(0, 1);
+        return await getZoneMeterConsumptionReport(start.toISOString().slice(0, 10), today, []) as T[];
+    }
+
     const meterDemandMatch = /^zoneHourlyDemand\/(.+)$/.exec(resource);
     if (meterDemandMatch) {
         const response = await backendApi.get<Array<{
@@ -171,7 +182,7 @@ export async function setZoneConsumerStatus(id: string, active: boolean) {
 export async function getZoneMeterConsumptionReport(start: string, end: string, meterIds: string[]) {
     const params = new URLSearchParams({ start, end });
     for (const id of meterIds) params.append("meterIds", id);
-    const response = await backendApi.get<Array<{ meterNumber: string; readings: number; consumptionKwh: number }>>(
+    const response = await backendApi.get<ZoneMeterConsumption[]>(
         "/zone/reports/meter-consumption", { params },
     );
     return response.data;

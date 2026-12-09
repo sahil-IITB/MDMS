@@ -125,3 +125,9 @@ export interface ZoneMeterReading {
     consumption: number;
     signal: "Good" | "Fair" | "Poor";
 }
+
+export interface ZoneMeterConsumption {
+    meterNumber: string;
+    readings: number;
+    consumptionKwh: number;
+}
