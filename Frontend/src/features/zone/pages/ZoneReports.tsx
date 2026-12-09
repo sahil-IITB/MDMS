@@ -1,10 +1,10 @@
-import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState, type FormEvent } from "react";
 import { Activity, CheckCircle2, Download, Gauge } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import { tooltipProps } from "../../../shared/components/charts";
 import Button from "../../../shared/components/Button/Button";
+import FormField from "../../../shared/components/FormField/FormField";
 import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
 import type { ZoneAreaUsage, ZoneConsumptionPoint, ZoneDashboardStats, ZoneMeter, ZoneProfile, ZoneReport, ZoneUser } from "../types/zoneAdmin";
 import { ZoneShell, Metric, Panel } from "../components/ZoneShared";
@@ -45,7 +45,6 @@ export function ZoneReports() {
 }
 
 function MeterConsumptionReport({ meters, notify }: { meters: ZoneMeter[]; notify: () => void }) {
-    const { t } = useAppLanguage();
     const [start, setStart] = useState("");
     const [end, setEnd] = useState("");
     const [meterIds, setMeterIds] = useState<string[]>([]);
@@ -78,8 +77,8 @@ function MeterConsumptionReport({ meters, notify }: { meters: ZoneMeter[]; notif
 
     return <Panel title="Meter consumption report" subtitle="Export readings aggregated by meter and local date range">
         <form className="za-report-controls" onSubmit={(event) => void exportReport(event)}>
-            <FormField label="From" name="from-date" type="date" value={start} onChange={(event) => setStart(event.target.value)} required />
-            <FormField label="Through" name="through-date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} required min={start || undefined} />
+            <FormField label="From" name="from-date" type="date" value={start} onChange={setStart} required />
+            <FormField label="Through" name="through-date" type="date" value={end} onChange={setEnd} required min={start || undefined} />
             <label className="za-field"><span>Meters (leave empty for all)</span><select multiple value={meterIds}
                 onChange={(event) => setMeterIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
                 {meters.map((meter) => <option key={meter.id} value={meter.id}>{meter.meterNumber}</option>)}

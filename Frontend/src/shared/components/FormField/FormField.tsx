@@ -50,8 +50,8 @@ interface FormFieldProps{
     helperText? : string;
     required? : boolean;
     disabled? : boolean;
-    min?: number;
-    max?: number;
+    min?: string | number;
+    max?: string | number;
     maxLength?: number;
     multiline?: boolean;
     options?: Array<{ value: string; label: string }>;

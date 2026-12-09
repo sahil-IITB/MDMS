@@ -66,7 +66,7 @@ function MeterForm({ meter, onSave, onCancel }: {
             label="Customer"
             name="customer"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={setEmail}
             required
             options={[
                 { value: "", label: t("Select customer") },
@@ -79,7 +79,7 @@ function MeterForm({ meter, onSave, onCancel }: {
             label="Meter type"
             name="meter-type"
             value={meterType}
-            onChange={(event) => setMeterType(event.target.value as ZoneMeter["meterType"])}
+            onChange={(value) => setMeterType(value as ZoneMeter["meterType"])}
             options={[
                 { value: "Smart meter", label: t("Smart meter") },
                 { value: "Prepaid meter", label: t("Prepaid meter") },
@@ -89,7 +89,7 @@ function MeterForm({ meter, onSave, onCancel }: {
             label="Tariff plan"
             name="tariff-plan"
             value={tariffPlan}
-            onChange={(event) => setTariffPlan(event.target.value)}
+            onChange={setTariffPlan}
             required
             options={[
                 { value: "", label: "Select tariff plan" },
