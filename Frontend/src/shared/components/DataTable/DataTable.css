@@ -81,7 +81,7 @@
 }
 
 .data-table__sort-icon--active {
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
 }
 
 .data-table tbody tr:last-child .data-table__cell {

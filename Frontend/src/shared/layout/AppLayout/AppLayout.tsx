@@ -2,7 +2,6 @@ import { useDeferredValue, useState } from "react";
 import { UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet, useOutletContext } from "react-router-dom";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
-import '../../theme/theme.css';
 import './AppLayout.css';
 import { useTheme } from "../../context/useTheme";
 import type { AuthOutletContext } from "../../../app/RequireAuth";

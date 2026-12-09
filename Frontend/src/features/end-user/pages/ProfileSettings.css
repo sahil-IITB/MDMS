@@ -54,7 +54,7 @@
 
 .profile-settings-tabs__tab--active {
     border-bottom-color: var(--accent);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .profile-settings-tabs__tab:focus-visible {
@@ -87,7 +87,7 @@
     place-items: center;
     border-radius: 11px;
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .profile-settings-section-heading h2 {

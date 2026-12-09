@@ -34,7 +34,7 @@
 }
 
 .bills-page__total svg {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .bills-panel {

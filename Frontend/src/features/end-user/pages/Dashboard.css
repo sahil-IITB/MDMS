@@ -44,7 +44,7 @@
 
 .dashboard-welcome__zone-icon {
     display: inline-flex;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .dashboard-welcome__sync {
@@ -136,7 +136,7 @@
 
 .dashboard-action > svg:first-child {
     flex-shrink: 0;
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .dashboard-action > span {

@@ -1,21 +1,21 @@
 :root {
-    --chart-1: #80684f;
-    --chart-2: #b18b5e;
+    --chart-1: var(--accent-text);
+    --chart-2: #758b6d;
     --chart-3: #6b8f71;
     --chart-4: #c58f4d;
     --chart-5: #b86f65;
     --chart-6: #87749f;
     --chart-7: #5f8b8b;
     --chart-8: #b8798f;
-    --chart-axis: #75695d;
-    --chart-grid: #d9cfc7;
-    --chart-cursor: rgba(128, 104, 79, 0.12);
+    --chart-axis: var(--text-muted);
+    --chart-grid: var(--border);
+    --chart-cursor: color-mix(in srgb, var(--accent-text) 12%, transparent);
     --chart-success: #557b5d;
     --chart-danger: #b84f4f;
 }
 
-.app-layout--dark {
-    --chart-1: var(--accent);
+:root[data-theme="dark"] {
+    --chart-1: #f5a6c4;
     --chart-2: #38bdf8;
     --chart-3: #4ade80;
     --chart-4: #fb923c;
@@ -25,7 +25,7 @@
     --chart-8: #f472b6;
     --chart-axis: var(--text-muted);
     --chart-grid: var(--border);
-    --chart-cursor: rgba(250, 204, 21, 0.12);
+    --chart-cursor: color-mix(in srgb, var(--accent-text) 12%, transparent);
     --chart-success: #34d399;
     --chart-danger: #f87171;
 }

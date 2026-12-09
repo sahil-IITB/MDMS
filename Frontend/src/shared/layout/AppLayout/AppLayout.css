@@ -5,20 +5,11 @@
     width: 100%;
     overflow: hidden;
 
-    background: var(--bg);
     color: var(--text);
 
     transition:
         background-color 0.2s ease,
         color 0.2s ease;
-}
-
-.app-layout--light {
-    color-scheme: light;
-}
-
-.app-layout--dark {
-    color-scheme: dark;
 }
 
 .app-layout__main {
@@ -31,7 +22,6 @@
     min-height: 0;
     overflow: hidden;
 
-    background: var(--bg);
 }
 
 .app-layout__content {
