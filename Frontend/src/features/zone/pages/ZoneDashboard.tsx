@@ -42,6 +42,7 @@ export function ZoneDashboard() {
             </div>
             <div className="za-dashboard-grid">
                 <ChartCard title="Zone energy consumption" subtitle="Current and previous period (MWh)" height={300} loading={consumptionLoading} error={consumptionError}
+                    isEmpty={!consumption || consumption.length === 0}
                     range={{ value: range, onChange: setRange, options: ["Day", "Week", "Month", "Year"] }}>
                     <ResponsiveContainer width="100%" height="100%"><AreaChart data={consumption} margin={{ top: 8, right: 10, left: -16, bottom: 0 }}>
                         <defs><linearGradient id="zaUsage" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--chart-1)" stopOpacity={0.24} /><stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.01} /></linearGradient></defs>
