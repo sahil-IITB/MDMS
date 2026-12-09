@@ -1,12 +1,11 @@
-import { Suspense, useState } from "react";
-import { Outlet, useLocation, useOutletContext } from "react-router-dom";
+import { Suspense, useDeferredValue, useState } from "react";
+import { UNSAFE_LocationContext, useLocation, useNavigationType, useOutlet, useOutletContext } from "react-router-dom";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import '../../theme/theme.css';
 import './AppLayout.css';
 import { useTheme } from "../../context/useTheme";
 import type { AuthOutletContext } from "../../../app/RequireAuth";
-import Loader from "../../components/Loader/Loader";
 import { LanguageContext } from "../LanguageContext";
 import { translateLabel, type AppLanguage } from "../i18n";
 import { useIdleLogout } from "./useIdleLogout";
@@ -41,6 +40,15 @@ function AccountLayout({ user, checking }: AuthOutletContext) {
         setLanguage(value);
     };
     const location = useLocation();
+    const navigationType = useNavigationType();
+    const outlet = useOutlet();
+    const [verifiedPage, setVerifiedPage] = useState(() => ({ location, navigationType, outlet }));
+    if (!checking && verifiedPage.location !== location) {
+        setVerifiedPage({ location, navigationType, outlet });
+    }
+    const displayedPage = useDeferredValue(verifiedPage);
+    const loadingPage = checking || displayedPage !== verifiedPage;
+
     const role = location.pathname.startsWith("/zone")
         ? "Zone Admin"
         : location.pathname.startsWith("/enterprise")
@@ -51,8 +59,6 @@ function AccountLayout({ user, checking }: AuthOutletContext) {
         <h1>{translateLabel("Session expired", language)}</h1>
         <p>{translateLabel("Waiting for the server to finish signing you out.", language)}</p>
     </main>;
-
-    const loading = <div className="app-layout__page-loading"><Loader size="lg" /></div>;
 
     return (
         <LanguageContext.Provider value={language}>
@@ -69,11 +75,13 @@ function AccountLayout({ user, checking }: AuthOutletContext) {
                     />
 
                     <main className="app-layout__content">
-                        {checking ? loading : (
-                            <Suspense key={location.pathname} fallback={loading}>
-                                <Outlet />
+                        <div inert={loadingPage}>
+                            <Suspense fallback={null}>
+                                <UNSAFE_LocationContext.Provider value={displayedPage}>
+                                    {displayedPage.outlet}
+                                </UNSAFE_LocationContext.Provider>
                             </Suspense>
-                        )}
+                        </div>
                     </main>
                 </div>
             </div>

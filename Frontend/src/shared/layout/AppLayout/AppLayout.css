@@ -41,17 +41,3 @@
 
     overflow-y: auto;
 }
-
-.app-layout__initial-loading,
-.app-layout__page-loading {
-    display: grid;
-    place-items: center;
-}
-
-.app-layout__initial-loading {
-    min-height: 100vh;
-}
-
-.app-layout__page-loading {
-    min-height: 100%;
-}
