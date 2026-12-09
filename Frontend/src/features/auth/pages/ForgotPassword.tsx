@@ -72,7 +72,7 @@ function ForgotPassword() {
             <section className="forgot-password-card" aria-live="polite">
                 <div className="forgot-password-brand" aria-label="Ekta Meter Data Management System">
                     <div className="forgot-password-brand__logo" aria-hidden="true"><Gauge size={27} strokeWidth={2.2} /></div>
-                    <span className="forgot-password-brand__name">Ekta</span>
+                    <span className="forgot-password-brand__name">MDMS</span>
                     <span className="forgot-password-brand__caption">Meter Data Management System</span>
                 </div>
 
