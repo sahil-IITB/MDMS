@@ -2,6 +2,7 @@ import React, { useState, useTransition } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import FormField from "../../../shared/components/FormField/FormField";
 import Button from "../../../shared/components/Button/Button";
+import TransmissionBackdrop from "../components/TransmissionBackdrop";
 import './Login.css';
 import { useTheme } from "../../../shared/context/useTheme";
 import { Gauge, Moon, Sun } from "lucide-react";
@@ -80,6 +81,7 @@ function Login(){
 
     return (
         <div className={`login-page login-page--${theme}`}>
+            <TransmissionBackdrop />
             <Button
                 type="button"
                 variant="secondary"

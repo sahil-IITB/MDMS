@@ -1,5 +1,6 @@
 .login-page {
     position: relative;
+    isolation: isolate;
     min-height: 100dvh;
     display: flex;
     align-items: center;
@@ -37,6 +38,8 @@
 }
 
 .login-card {
+    position: relative;
+    z-index: 1;
     width: 100%;
     max-width: 440px;
     padding: 40px;
