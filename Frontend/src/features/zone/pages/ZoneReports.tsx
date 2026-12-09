@@ -78,8 +78,8 @@ function MeterConsumptionReport({ meters, notify }: { meters: ZoneMeter[]; notif
 
     return <Panel title="Meter consumption report" subtitle="Export readings aggregated by meter and local date range">
         <form className="za-report-controls" onSubmit={(event) => void exportReport(event)}>
-            <label className="za-field"><span>{t("From")}</span><input type="date" required value={start} onChange={(event) => setStart(event.target.value)} /></label>
-            <label className="za-field"><span>Through</span><input type="date" required min={start || undefined} value={end} onChange={(event) => setEnd(event.target.value)} /></label>
+            <FormField label="From" name="from-date" type="date" value={start} onChange={(event) => setStart(event.target.value)} required />
+            <FormField label="Through" name="through-date" type="date" value={end} onChange={(event) => setEnd(event.target.value)} required min={start || undefined} />
             <label className="za-field"><span>Meters (leave empty for all)</span><select multiple value={meterIds}
                 onChange={(event) => setMeterIds(Array.from(event.target.selectedOptions, (option) => option.value))}>
                 {meters.map((meter) => <option key={meter.id} value={meter.id}>{meter.meterNumber}</option>)}

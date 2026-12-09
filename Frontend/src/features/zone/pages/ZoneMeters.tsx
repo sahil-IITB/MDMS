@@ -62,18 +62,43 @@ function MeterForm({ meter, onSave, onCancel }: {
     };
     return <form className="za-form" onSubmit={submit}>
         <FormField label="Meter number" name="meter-number" value={meterNumber} onChange={setMeterNumber} placeholder="e.g. MNG-20430" required />
-        <label className="za-field"><span>{t("Customer")}</span><select value={email} onChange={(event) => setEmail(event.target.value)} required>
-            <option value="">Select customer</option>
-            {owners.map((owner) => <option key={owner.id} value={owner.email}>{owner.name} ({owner.email})</option>)}
-        </select></label>
+        <FormField
+            label="Customer"
+            name="customer"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            required
+            options={[
+                { value: "", label: t("Select customer") },
+                ...owners.map((owner) => ({ value: owner.email, label: `${owner.name} (${owner.email})` })),
+            ]}
+        />
         {error && <p role="alert">{error}</p>}
         <FormField label="Service address" name="meter-address" value={address} onChange={setAddress} placeholder="Street, area, city" required />
-        <label className="za-field"><span>{t("Meter type")}</span><select value={meterType} onChange={(event) => setMeterType(event.target.value as ZoneMeter["meterType"])}><option>{t("Smart meter")}</option><option>{t("Prepaid meter")}</option></select></label>
-        <label className="za-field"><span>Tariff plan</span><select value={tariffPlan} onChange={(event) => setTariffPlan(event.target.value)} required>
-            <option value="">Select tariff plan</option>
-            {meter?.tariffPlan && !tariffPlans.some((plan) => plan.name === meter.tariffPlan) && <option>{meter.tariffPlan}</option>}
-            {tariffPlans.map((plan) => <option key={plan.id} value={plan.name}>{plan.name}</option>)}
-        </select></label>
+        <FormField
+            label="Meter type"
+            name="meter-type"
+            value={meterType}
+            onChange={(event) => setMeterType(event.target.value as ZoneMeter["meterType"])}
+            options={[
+                { value: "Smart meter", label: t("Smart meter") },
+                { value: "Prepaid meter", label: t("Prepaid meter") },
+            ]}
+        />
+        <FormField
+            label="Tariff plan"
+            name="tariff-plan"
+            value={tariffPlan}
+            onChange={(event) => setTariffPlan(event.target.value)}
+            required
+            options={[
+                { value: "", label: "Select tariff plan" },
+                ...(meter?.tariffPlan && !tariffPlans.some((plan) => plan.name === meter.tariffPlan)
+                    ? [{ value: meter.tariffPlan, label: meter.tariffPlan }]
+                    : []),
+                ...tariffPlans.map((plan) => ({ value: plan.name, label: plan.name })),
+            ]}
+        />
         {saveError && <p role="alert">{saveError}</p>}
         <div className="za-form__actions"><Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>Cancel</Button><Button type="submit" disabled={saving || loading || !!error}>{saving ? "Saving…" : "Save meter"}</Button></div>
     </form>;
