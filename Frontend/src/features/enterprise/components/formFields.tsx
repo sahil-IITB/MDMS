@@ -19,6 +19,7 @@ export interface TextFieldProps extends BaseFieldProps {
     max?: number;
     maxLength?: number;
     multiline?: boolean;
+    required?: boolean;
 }
 
 export function TextField({
@@ -34,6 +35,7 @@ export function TextField({
     max,
     maxLength,
     multiline,
+    required = false,
 }: TextFieldProps) {
     const id = useId();
     const className = ["ent-field", full ? "ent-field--full" : "", error ? "ent-field--error" : ""]
@@ -52,6 +54,7 @@ export function TextField({
             max={max}
             maxLength={maxLength}
             multiline={multiline}
+            required={required}
             error={error}
             helperText={helper}
             className={className}
@@ -63,6 +66,7 @@ export interface SelectFieldProps extends BaseFieldProps {
     value: string;
     onChange: (value: string) => void;
     options: Option[];
+    required?: boolean;
 }
 
 export function SelectField({
@@ -73,6 +77,7 @@ export function SelectField({
     error,
     helper,
     full,
+    required = false,
 }: SelectFieldProps) {
     const id = useId();
     const className = ["ent-field", full ? "ent-field--full" : "", error ? "ent-field--error" : ""]
@@ -86,6 +91,7 @@ export function SelectField({
             value={value}
             onChange={onChange}
             options={options}
+            required={required}
             error={error}
             helperText={helper}
             className={className}
