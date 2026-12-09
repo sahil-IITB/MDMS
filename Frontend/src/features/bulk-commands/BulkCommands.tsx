@@ -5,6 +5,7 @@ import backendApi, { getBackendCsrfToken } from "../../services/backendApi";
 import Button from "../../shared/components/Button/Button";
 import DataTable, { type DataTableColumn } from "../../shared/components/DataTable/DataTable";
 import FormField from "../../shared/components/FormField/FormField";
+import Pagination from "../../shared/components/Pagination/Pagination";
 import PageHeader from "../../shared/components/PageHeader";
 import StatusBadge from "../../shared/components/StatusBadge/StatusBadge";
 import { useAppLanguage } from "../../shared/layout/LanguageContext";
@@ -30,12 +31,15 @@ export default function BulkCommands() {
     const requestId = params.get("request");
     const [type, setType] = useState<CommandType>("PingMeter");
     const [search, setSearch] = useState("");
+    const [meterPage, setMeterPage] = useState(1);
+    const [resultPage, setResultPage] = useState(1);
     const [meters, setMeters] = useState<Meter[]>([]);
     const [selected, setSelected] = useState<string[]>([]);
     const [requests, setRequests] = useState<Summary[]>([]);
     const [details, setDetails] = useState<{ summary: Summary; items: Result[] }>();
     const [revision, setRevision] = useState(0);
     const [sending, setSending] = useState(false);
+    const [loadedSearch, setLoadedSearch] = useState<string>();
     const [meterError, setMeterError] = useState("");
     const [statusError, setStatusError] = useState("");
     const [submitError, setSubmitError] = useState("");
@@ -47,9 +51,14 @@ export default function BulkCommands() {
                 .then(response => {
                     setMeters(response.data);
                     setMeterError("");
+                    setLoadedSearch(search);
                 })
                 .catch(error => {
-                    if (!axios.isCancel(error)) setMeterError("Could not load eligible meters.");
+                    if (!axios.isCancel(error)) {
+                        setMeterError("Could not load eligible meters.");
+                        setLoadedSearch(search);
+                        setMeters([]);
+                    }
                 });
         }, 180);
         return () => { window.clearTimeout(timer); controller.abort(); };
@@ -78,13 +87,18 @@ export default function BulkCommands() {
 
     const submit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (sending || selected.length < 2) return;
+        if (sending) return;
+        if (selected.length === 0) {
+            setSubmitError("Select at least one meter.");
+            return;
+        }
         setSending(true);
         setSubmitError("");
         try {
             const headers = { "X-XSRF-TOKEN": await getBackendCsrfToken() };
             const response = await backendApi.post<{ id: string }>("/meter-commands/bulk", { type, meterIds: selected }, { headers });
             setSelected([]);
+            setResultPage(1);
             setParams({ request: response.data.id });
         } catch (error) {
             setSubmitError(errorMessage(error, "Could not submit the bulk command."));
@@ -94,6 +108,11 @@ export default function BulkCommands() {
     };
 
     const result = details?.summary.id === requestId ? details : undefined;
+    const metersPerPage = 12;
+    const resultsPerPage = 8;
+    const visibleMeters = loadedSearch === search
+        ? meters.slice((meterPage - 1) * metersPerPage, meterPage * metersPerPage)
+        : [];
     const timestamp = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
     const columns: DataTableColumn<Result>[] = [
         { key: "meterNumber", header: "Meter", accessor: "meterNumber" },
@@ -106,26 +125,35 @@ export default function BulkCommands() {
         <div className="bulk-commands">
             <PageHeader title="Bulk meter commands" />
             <form className="bulk-commands__panel" onSubmit={submit}>
-                <FormField label="Command" name="meter-command-type" value={type}
-                    onChange={value => setType(value === "PingMeter" ? "PingMeter" : "RequestLatestReading")}
-                    options={Object.entries(commandLabels).map(([value, label]) => ({ value, label }))} />
-                <FormField label="Search meters" name="meter-command-search" value={search} onChange={setSearch} />
-                {meterError && <p role="alert">{t(meterError)}</p>}
+                <div className="bulk-commands__filters">
+                    <FormField label="Command" name="meter-command-type" value={type}
+                        onChange={value => setType(value === "PingMeter" ? "PingMeter" : "RequestLatestReading")}
+                        options={Object.entries(commandLabels).map(([value, label]) => ({ value, label }))} />
+                    <FormField label="Search meters" name="meter-command-search" value={search} onChange={value => { setSearch(value); setMeterPage(1); }} />
+                </div>
+                {loadedSearch === search && meterError && <p role="alert">{t(meterError)}</p>}
                 <fieldset className="bulk-commands__meters" disabled={sending}>
                     <legend>{t("Meters")}</legend>
-                    {meters.map(meter => (
+                    {loadedSearch !== search && <span>{t("Loading...")}</span>}
+                    {loadedSearch === search && meters.length === 0 && !meterError && <span>{t("No eligible meters found.")}</span>}
+                    {visibleMeters.map(meter => (
                         <label key={meter.id}>
                             <input type="checkbox" checked={selected.includes(meter.id)}
                                 disabled={selected.length === 100 && !selected.includes(meter.id)}
-                                onChange={event => setSelected(ids => event.target.checked ? [...ids, meter.id] : ids.filter(id => id !== meter.id))} />
+                                onChange={event => {
+                                    setSubmitError("");
+                                    setSelected(ids => event.target.checked ? [...ids, meter.id] : ids.filter(id => id !== meter.id));
+                                }} />
                             {meter.meterNumber}
                         </label>
                     ))}
                 </fieldset>
+                {loadedSearch === search && <Pagination currentPage={meterPage} totalPages={Math.ceil(meters.length / metersPerPage)}
+                    onPageChange={setMeterPage} />}
                 <div className="bulk-commands__actions">
                     <span>{t("{count} meters selected", { count: selected.length })}</span>
                     <Button variant="outline" onClick={() => setSelected([])} disabled={sending || !selected.length}>Clear</Button>
-                    <Button type="submit" disabled={sending || selected.length < 2}>{sending ? "Submitting…" : "Submit command"}</Button>
+                    <Button type="submit" disabled={sending}>{sending ? "Submitting…" : "Submit command"}</Button>
                 </div>
                 {submitError && <p role="alert">{t(submitError)}</p>}
             </form>
@@ -135,7 +163,7 @@ export default function BulkCommands() {
                     <Button variant="outline" onClick={() => setRevision(value => value + 1)}>Refresh</Button>
                 </div>
                 <FormField label="Recent requests" name="bulk-command-request" value={requestId ?? ""}
-                    onChange={value => setParams(value ? { request: value } : {})} options={[
+                    onChange={value => { setResultPage(1); setParams(value ? { request: value } : {}); }} options={[
                         { value: "", label: "Select a request" },
                         ...requests.map(request => ({
                             value: request.id,
@@ -148,7 +176,9 @@ export default function BulkCommands() {
                         <StatusBadge status={result.summary.status} />
                         <span>{t("{succeeded} succeeded, {failed} failed, {total} total", result.summary)}</span>
                     </div>
-                    <DataTable columns={columns} data={result.items} rowKey="id" />
+                    <DataTable columns={columns} data={result.items.slice((resultPage - 1) * resultsPerPage, resultPage * resultsPerPage)} rowKey="id" />
+                    <Pagination currentPage={resultPage} totalPages={Math.ceil(result.items.length / resultsPerPage)}
+                        onPageChange={setResultPage} />
                 </>}
             </section>
         </div>

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using MDMS.Domain.Entities;
 using MDMS.Infrastructure.Features.BulkCommands;
@@ -102,28 +101,10 @@ public sealed class MeterCommandWorker(
         var command = rows.SingleOrDefault();
         if (command is null || command.Status is MeterCommandStatus.Succeeded or MeterCommandStatus.Failed) return;
 
-        var meter = await db.Meters.FindAsync([command.MeterId], cancellationToken);
         var request = await db.BulkCommandRequests.FindAsync([command.BulkCommandRequestId], cancellationToken);
-        var result = failure is not null || meter?.IsActive != true
-            ? null
-            : request!.Type == BulkMeterCommandType.PingMeter
-                ? "Meter responded to simulated ping."
-                : await GetLatestReadingAsync(db, meter.Id, cancellationToken);
-        command.Status = result is null ? MeterCommandStatus.Failed : MeterCommandStatus.Succeeded;
-        command.Result = result ?? failure ?? (meter?.IsActive != true ? "Meter is inactive." : "No reading is available.");
-        command.CompletedAt = clock.GetUtcNow();
+        await MeterCommandExecution.CompleteAsync(db, [command], request!.Type, clock.GetUtcNow(), failure, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         logger.LogInformation("Meter command {CommandId} finished with {Status}.", command.Id, command.Status);
-    }
-
-    private static async Task<string?> GetLatestReadingAsync(
-        ApplicationDbContext db, Guid meterId, CancellationToken cancellationToken)
-    {
-        var reading = await db.MeterReadings.Where(item => item.MeterId == meterId)
-            .OrderByDescending(item => item.RecordedAt).ThenByDescending(item => item.Id)
-            .Select(item => new { item.ReadingKwh, item.RecordedAt }).FirstOrDefaultAsync(cancellationToken);
-        return reading is null ? null : string.Create(CultureInfo.InvariantCulture,
-            $"{reading.ReadingKwh:0.##} kWh at {reading.RecordedAt:u}");
     }
 }
