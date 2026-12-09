@@ -18,7 +18,7 @@
     place-items: center;
     border-radius: 50%;
     background-color: var(--accent-bg, #eff6ff);
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
 }
 
 .empty-state__icon svg {

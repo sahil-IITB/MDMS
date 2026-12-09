@@ -42,7 +42,7 @@
 }
 
 .status-badge--info {
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
     background-color: var(--accent-bg, #eff6ff);
     border-color: color-mix(in srgb, var(--accent, #2563eb) 24%, var(--surface, #fff));
 }

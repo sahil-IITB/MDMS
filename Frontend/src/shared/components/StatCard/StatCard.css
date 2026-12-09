@@ -22,7 +22,7 @@
 
 .stat-card__icon {
     font-size: 1.25rem;
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
 }
 
 .stat-card__value {
@@ -46,7 +46,7 @@
     margin-top: 6px;
     font-size: 0.8125rem;
     font-weight: 600;
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
     text-decoration: none;
 }
 

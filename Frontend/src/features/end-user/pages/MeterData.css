@@ -46,7 +46,7 @@
     place-items: center;
     border-radius: 10px;
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .meter-date-filter h2,
@@ -104,7 +104,7 @@
 }
 
 .meter-readings-panel__meter svg {
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .meter-readings-panel .empty-state {

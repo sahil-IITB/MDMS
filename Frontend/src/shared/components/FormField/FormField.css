@@ -29,11 +29,11 @@
 }
 
 .form-field__input::placeholder {
-    color: #9ca3af;
+    color: var(--text-muted, #64748b);
 }
 
 .form-field__input:focus {
-    border-color: var(--accent);
+    border-color: var(--accent-text);
     box-shadow: 0 0 0 3px var(--accent-bg);
 }
 

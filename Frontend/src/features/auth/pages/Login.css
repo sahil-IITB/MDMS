@@ -1,67 +1,3 @@
-/* Light Theme */
-.login-page--light {
-    --background: #e3f2c1;
-    --surface: #f6ffde;
-    --text-primary: #233324;
-    --text-secondary: #4c6148;
-    --text-muted: var(--text-secondary);
-    --border: #c9dbb2;
-    --primary: #365437;
-    --accent: #aac8a7;
-    --accent-hover: #96b894;
-    --accent-border: #758b6d;
-    --accent-bg: var(--background);
-    --background-start: #f6ffde;
-    --background-end: #aac8a7;
-}
-
-.login-page--light .login-brand__logo,
-.login-page--light .btn-primary {
-    background-color: var(--accent);
-    color: var(--text-primary);
-}
-
-.login-page--light .btn-primary:hover {
-    background-color: var(--accent-hover);
-}
-
-.login-page--light .form-field__input::placeholder {
-    color: var(--text-secondary);
-}
-
-.login-page--light .form-field__input:focus:not(.form-field__input--error) {
-    border-color: var(--primary);
-}
-
-/* Dark Theme */
-.login-page--dark {
-    --background: #1d356d;
-    --surface: #52366f;
-    --text-primary: #ffffff;
-    --text-secondary: #e9d9ed;
-    --text-muted: var(--text-secondary);
-    --border: #86396e;
-    --primary: #ffd1e3;
-    --accent: #c23e73;
-    --accent-hover: #9e3361;
-    --accent-border: #bd9cbd;
-    --accent-bg: #c23e7340;
-    --background-start: #1d356d;
-    --background-end: #86396e;
-}
-
-.login-page--dark .login-brand__logo {
-    background-color: var(--accent);
-}
-
-.login-page--dark .form-field__input::placeholder {
-    color: var(--text-secondary);
-}
-
-.login-page--dark .form-field__input:focus:not(.form-field__input--error) {
-    border-color: var(--primary);
-}
-
 .login-page {
     position: relative;
     min-height: 100dvh;
@@ -70,7 +6,7 @@
     justify-content: center;
     padding: 24px;
 
-    background: linear-gradient(135deg, var(--background-start), var(--background-end));
+    background: var(--page-gradient);
     color: var(--text-primary, #172033);
 }
 
@@ -127,8 +63,8 @@
     justify-content: center;
 
     border-radius: 14px;
-    background: var(--primary, #2563eb);
-    color: #ffffff;
+    background: var(--accent);
+    color: var(--accent-contrast);
 
     font-size: 26px;
     font-weight: 700;
@@ -186,7 +122,7 @@
     background: transparent;
     box-shadow: none;
 
-    color: var(--primary, #2563eb);
+    color: var(--accent-text);
     font-size: 13px;
     font-weight: 500;
 }
@@ -216,7 +152,7 @@
 }
 
 .login-remember input {
-    accent-color: var(--primary, #2563eb);
+    accent-color: var(--accent-text);
     cursor: pointer;
 }
 
@@ -227,7 +163,7 @@
     background: transparent;
     box-shadow: none;
 
-    color: var(--primary, #2563eb);
+    color: var(--accent-text);
     font-size: 13px;
     font-weight: 500;
 }

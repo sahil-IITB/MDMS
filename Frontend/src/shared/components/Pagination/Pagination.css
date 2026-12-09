@@ -32,7 +32,7 @@
 
 .pagination__button:hover:not(:disabled) {
     border-color: var(--accent, #2563eb);
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
 }
 
 .pagination__button:focus-visible {

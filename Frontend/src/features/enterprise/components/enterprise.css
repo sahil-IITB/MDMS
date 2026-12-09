@@ -67,11 +67,7 @@
 .ent-btn--primary {
     border-color: var(--accent, #2563eb);
     background: var(--accent, #2563eb);
-    color: #fff;
-}
-
-.app-layout--dark .ent-btn--primary {
-    color: var(--accent-contrast, #171300);
+    color: var(--accent-contrast, #fff);
 }
 
 .ent-btn--danger {
@@ -266,7 +262,7 @@
 
 .ent-tabs button[aria-pressed="true"] {
     background: var(--accent, #2563eb);
-    color: #fff;
+    color: var(--accent-contrast, #fff);
 }
 
 .ent-tabs button:focus-visible {
@@ -319,7 +315,7 @@
 }
 
 .ent-link {
-    color: var(--accent, #2563eb);
+    color: var(--accent-text);
     font-size: 0.875rem;
     font-weight: 600;
     text-decoration: none;

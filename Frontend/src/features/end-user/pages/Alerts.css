@@ -50,7 +50,7 @@
     place-items: center;
     border-radius: 10px;
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .alerts-panel__heading h2 {
@@ -113,7 +113,7 @@
 }
 
 .alert-item__type-icon--bill-generated {
-    color: var(--accent);
+    color: var(--accent-text);
     background: var(--accent-bg);
 }
 

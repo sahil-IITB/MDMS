@@ -68,7 +68,7 @@
     place-items: center;
     border-radius: 11px;
     background: var(--accent-bg);
-    color: var(--accent);
+    color: var(--accent-text);
 }
 
 .bill-summary__heading p,

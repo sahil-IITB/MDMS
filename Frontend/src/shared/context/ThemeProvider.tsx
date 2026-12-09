@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { ThemeContext, type Theme } from "./ThemeContext";
 
 const THEME_STORAGE_KEY = "mdms-theme";
@@ -14,9 +14,20 @@ function ThemeProvider({ children }: ThemeProviderProps) {
             : "light",
     );
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        document.documentElement.dataset.theme = theme;
         window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     }, [theme]);
+
+    useEffect(() => {
+        const syncTheme = (event: StorageEvent) => {
+            if (event.storageArea === window.localStorage && event.key === THEME_STORAGE_KEY) {
+                setTheme(event.newValue === "dark" ? "dark" : "light");
+            }
+        };
+        window.addEventListener("storage", syncTheme);
+        return () => window.removeEventListener("storage", syncTheme);
+    }, []);
 
     const toggleTheme = () => {
         setTheme((prevTheme) => (prevTheme === "light" ? "dark" : "light"));
