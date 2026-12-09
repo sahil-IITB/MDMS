@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "../shared/layout/AppLayout/AppLayout";
 import Login from "../features/auth/pages/Login";
@@ -47,14 +47,6 @@ const AuditLogsPage = lazy(
 const SettingsPage = lazy(
     () => import("../features/enterprise/pages/SettingsPage"),
 );
-
-function LazyPage({ Component }: { Component: ComponentType }) {
-    return (
-        <Suspense fallback={<div role="status">Loading Enterprise page...</div>}>
-            <Component />
-        </Suspense>
-    );
-}
 
 function AppRoutes() {
     return (
@@ -107,39 +99,39 @@ function AppRoutes() {
                     />
                     <Route
                         path="/enterprise/dashboard"
-                        element={<LazyPage Component={EnterpriseDashboardPage} />}
+                        element={<EnterpriseDashboardPage />}
                     />
                     <Route
                         path="/enterprise/zones"
-                        element={<LazyPage Component={ZoneManagementPage} />}
+                        element={<ZoneManagementPage />}
                     />
                     <Route
                         path="/enterprise/zones/:zoneId"
-                        element={<LazyPage Component={ZoneDetailsPage} />}
+                        element={<ZoneDetailsPage />}
                     />
                     <Route
                         path="/enterprise/meters"
-                        element={<LazyPage Component={MeterManagementPage} />}
+                        element={<MeterManagementPage />}
                     />
                     <Route
                         path="/enterprise/users"
-                        element={<LazyPage Component={UserRoleManagementPage} />}
+                        element={<UserRoleManagementPage />}
                     />
                     <Route
                         path="/enterprise/reports"
-                        element={<LazyPage Component={ReportsAnalyticsPage} />}
+                        element={<ReportsAnalyticsPage />}
                     />
                     <Route
                         path="/enterprise/alerts"
-                        element={<LazyPage Component={AlertsPage} />}
+                        element={<AlertsPage />}
                     />
                     <Route
                         path="/enterprise/audit-logs"
-                        element={<LazyPage Component={AuditLogsPage} />}
+                        element={<AuditLogsPage />}
                     />
                     <Route
                         path="/enterprise/settings"
-                        element={<LazyPage Component={SettingsPage} />}
+                        element={<SettingsPage />}
                     />
                 </Route>
             </Route>

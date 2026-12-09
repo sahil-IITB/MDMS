@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Outlet, useLocation, useOutletContext } from "react-router-dom";
 import Sidebar from "../Sidebar/Sidebar";
 import Header from "../Header/Header";
 import '../../theme/theme.css';
 import './AppLayout.css';
 import { useTheme } from "../../context/useTheme";
-import type { AuthUser } from "../../../features/auth/services/authService";
+import type { AuthOutletContext } from "../../../app/RequireAuth";
+import Loader from "../../components/Loader/Loader";
 import { LanguageContext } from "../LanguageContext";
 import { translateLabel, type AppLanguage } from "../i18n";
 import { useIdleLogout } from "./useIdleLogout";
@@ -26,11 +27,11 @@ import { useIdleLogout } from "./useIdleLogout";
  */
 
 function AppLayout() {
-    const user = useOutletContext<AuthUser>();
-    return <AccountLayout key={user.id} user={user} />;
+    const { user, checking } = useOutletContext<AuthOutletContext>();
+    return <AccountLayout key={user.id} user={user} checking={checking} />;
 }
 
-function AccountLayout({ user }: { user: AuthUser }) {
+function AccountLayout({ user, checking }: AuthOutletContext) {
     const { theme, toggleTheme } = useTheme();
     const languageKey = `mdms-language-${user.id}`;
     const [language, setLanguage] = useState<AppLanguage>(() => localStorage.getItem(languageKey) === "hi" ? "hi" : "en");
@@ -51,6 +52,8 @@ function AccountLayout({ user }: { user: AuthUser }) {
         <p>{translateLabel("Waiting for the server to finish signing you out.", language)}</p>
     </main>;
 
+    const loading = <div className="app-layout__page-loading"><Loader size="lg" /></div>;
+
     return (
         <LanguageContext.Provider value={language}>
             <div lang={language} className={`app-layout app-layout--${theme}`} data-theme={theme}>
@@ -66,7 +69,11 @@ function AccountLayout({ user }: { user: AuthUser }) {
                     />
 
                     <main className="app-layout__content">
-                        <Outlet />
+                        {checking ? loading : (
+                            <Suspense key={location.pathname} fallback={loading}>
+                                <Outlet />
+                            </Suspense>
+                        )}
                     </main>
                 </div>
             </div>
