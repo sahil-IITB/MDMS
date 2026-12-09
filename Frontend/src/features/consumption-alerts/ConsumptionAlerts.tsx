@@ -9,10 +9,10 @@ import { useAppLanguage } from "../../shared/layout/LanguageContext";
 
 type Alert = {
     id: string;
-    meterNumber: string;
-    consumptionKwh: number;
-    thresholdKwh: number;
-    period: string;
+    meterNumber: string | null;
+    consumptionKwh: number | null;
+    thresholdKwh: number | null;
+    period: string | null;
     createdAt: string;
     status: string;
 };
@@ -25,7 +25,10 @@ export default function ConsumptionAlerts() {
     useEffect(() => {
         const controller = new AbortController();
         backendApi.get<{ items: Alert[]; totalPages: number }>("/consumption-alerts", { params: { page }, signal: controller.signal })
-            .then(result => setResponse({ page, ...result.data }))
+            .then(result => {
+                setFailedPage(undefined);
+                setResponse({ page, ...result.data });
+            })
             .catch(error => { if (!axios.isCancel(error)) setFailedPage(page); });
         return () => controller.abort();
     }, [page]);
@@ -34,10 +37,10 @@ export default function ConsumptionAlerts() {
     const month = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 });
     const columns: DataTableColumn<Alert>[] = [
-        { key: "meterNumber", header: "Meter", accessor: "meterNumber" },
-        { key: "period", header: "Billing period", render: alert => month.format(new Date(`${alert.period}T00:00:00`)) },
-        { key: "consumptionKwh", header: "Consumption (kWh)", render: alert => number.format(alert.consumptionKwh) },
-        { key: "thresholdKwh", header: "Threshold (kWh)", render: alert => number.format(alert.thresholdKwh) },
+        { key: "meterNumber", header: "Meter", render: alert => alert.meterNumber ?? "—" },
+        { key: "period", header: "Billing period", render: alert => alert.period ? month.format(new Date(`${alert.period}T00:00:00`)) : "—" },
+        { key: "consumptionKwh", header: "Consumption (kWh)", render: alert => alert.consumptionKwh === null ? "—" : number.format(alert.consumptionKwh) },
+        { key: "thresholdKwh", header: "Threshold (kWh)", render: alert => alert.thresholdKwh === null ? "—" : number.format(alert.thresholdKwh) },
         { key: "createdAt", header: "Date", render: alert => date.format(new Date(alert.createdAt)) },
         { key: "status", header: "Status", render: alert => <StatusBadge status={alert.status} /> },
     ];
