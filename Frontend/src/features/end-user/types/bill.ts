@@ -4,6 +4,8 @@ export interface Bill {
     id: string;
     month: string;
     monthLabel: string;
+    meterNumber?: string | null;
+    consumptionKwh?: number | null;
     amount: number;
     dueDate: string;
     status: BillStatus;

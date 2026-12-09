@@ -1,4 +1,6 @@
 using MDMS.Application.Features.EndUser;
+using MDMS.Application.Features.BulkCommands;
+using MDMS.Infrastructure.Features.BulkCommands;
 using MDMS.Application.Features.Auth;
 using MDMS.Application.Features.Billing;
 using MDMS.Application.Features.Enterprise;
@@ -35,13 +37,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
-            ?? configuration["DATABASE_URL"]
-            ?? throw new InvalidOperationException(
-                "Database connection is not configured. Set ConnectionStrings:DefaultConnection or provide DATABASE_URL.");
-
-        services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseNpgsql(NormalizeConnectionString(connectionString)));
+        services.AddMdmsPersistence(configuration);
 
         services.AddScoped<IAuthService, IdentityAuthService>();
         services.AddScoped<IZoneQueryService, ZoneQueryService>();
@@ -63,6 +59,21 @@ public static class DependencyInjection
         services.AddScoped<IBillPaymentService, BillPaymentService>();
         services.AddSingleton<IPaymentGateway, MockPaymentGateway>();
         services.AddScoped<IZoneAdminService, ZoneAdminService>();
+        services.AddSingleton<IMeterCommandPublisher, MeterCommandQueue>();
+        services.AddScoped<BulkCommandService>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddMdmsPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? configuration["DATABASE_URL"]
+            ?? throw new InvalidOperationException(
+                "Database connection is not configured. Set ConnectionStrings:DefaultConnection or provide DATABASE_URL.");
+
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseNpgsql(NormalizeConnectionString(connectionString)));
 
         return services;
     }

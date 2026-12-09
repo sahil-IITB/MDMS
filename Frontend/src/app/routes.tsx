@@ -18,6 +18,8 @@ import { ZoneUsers } from "../features/zone/pages/ZoneUsers";
 import { ZoneReports } from "../features/zone/pages/ZoneReports";
 import { ZoneAlerts } from "../features/zone/pages/ZoneAlerts";
 import { ZoneSettings } from "../features/zone/pages/ZoneSettings";
+import BulkCommands from "../features/bulk-commands/BulkCommands";
+import ConsumptionAlerts from "../features/consumption-alerts/ConsumptionAlerts";
 import RequireAuth from "./RequireAuth";
 
 const EnterpriseDashboardPage = lazy(
@@ -70,6 +72,7 @@ function AppRoutes() {
                     <Route path="/user/bills/:billId" element={<BillDetails />} />
                     <Route path="/user/meter-data" element={<MeterData />} />
                     <Route path="/user/alerts" element={<Alerts />} />
+                    <Route path="/user/consumption-alerts" element={<ConsumptionAlerts />} />
                     <Route path="/profile" element={<ProfileSettings />} />
                 </Route>
             </Route>
@@ -84,6 +87,8 @@ function AppRoutes() {
                     <Route path="users" element={<ZoneUsers />} />
                     <Route path="reports" element={<ZoneReports />} />
                     <Route path="alerts" element={<ZoneAlerts />} />
+                    <Route path="consumption-alerts" element={<ConsumptionAlerts />} />
+                    <Route path="commands" element={<BulkCommands />} />
                     <Route path="settings" element={<ZoneSettings />} />
                     <Route path="profile" element={<ProfileSettings />} />
                 </Route>
@@ -92,6 +97,8 @@ function AppRoutes() {
             <Route element={<RequireAuth allowedRoles={["Enterprise Admin"]} />}>
                 <Route element={<AppLayout />}>
                     {/* ================= ENTERPRISE MODULE ================= */}
+                    <Route path="/enterprise/commands" element={<BulkCommands />} />
+                    <Route path="/enterprise/consumption-alerts" element={<ConsumptionAlerts />} />
                     <Route path="/enterprise/profile" element={<ProfileSettings />} />
                     <Route
                         path="/enterprise"

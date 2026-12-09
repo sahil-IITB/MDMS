@@ -20,7 +20,9 @@ public sealed record BillDto(
     string MonthLabel,
     decimal Amount,
     DateOnly DueDate,
-    string Status);
+    string Status,
+    string? MeterNumber = null,
+    decimal? ConsumptionKwh = null);
 
 public sealed record BillDailyReadingDto(
     Guid Id,

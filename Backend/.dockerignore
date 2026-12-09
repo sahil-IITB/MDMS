@@ -7,6 +7,8 @@
 !MDMS.Domain/**
 !MDMS.Infrastructure/
 !MDMS.Infrastructure/**
+!MDMS.Worker/
+!MDMS.Worker/**
 
 **/bin
 **/obj

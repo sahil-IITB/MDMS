@@ -111,6 +111,8 @@ function BillsPayments() {
     const error = currentRequest?.state === "error" ? currentRequest.message : "";
 
     const columns: DataTableColumn<Bill>[] = [
+        { key: "meterNumber", header: "Meter", render: bill => bill.meterNumber ?? "—" },
+        { key: "consumptionKwh", header: "Consumption (kWh)", render: bill => bill.consumptionKwh?.toLocaleString(locale) ?? "—" },
         {
             key: "month",
             header: "Billing month",

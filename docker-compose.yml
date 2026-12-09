@@ -1,0 +1,73 @@
+services:
+  web:
+    build: ./Frontend
+    ports:
+      - "127.0.0.1:${MDMS_WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: ./Backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: &database "Host=postgres;Database=mdms;Username=mdms;Password=${MDMS_POSTGRES_PASSWORD:?Set MDMS_POSTGRES_PASSWORD}"
+      RabbitMq__Uri: &rabbit "amqp://mdms:${MDMS_RABBIT_PASSWORD:?Set MDMS_RABBIT_PASSWORD}@rabbitmq:5672/"
+      Database__MigrateOnStartup: "true"
+      LocalCompose__Http: "true"
+      Billing__FixedTariffPerKwh: "${MDMS_FIXED_TARIFF:-5}"
+      Billing__HighConsumptionThresholdKwh: "${MDMS_HIGH_CONSUMPTION_THRESHOLD:-200}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && head -n 1 <&3 | grep -q '200 OK'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build:
+      context: ./Backend
+      dockerfile: MDMS.Worker/Dockerfile
+    environment:
+      ConnectionStrings__DefaultConnection: *database
+      RabbitMq__Uri: *rabbit
+    depends_on:
+      api:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mdms
+      POSTGRES_USER: mdms
+      POSTGRES_PASSWORD: "${MDMS_POSTGRES_PASSWORD:?Set MDMS_POSTGRES_PASSWORD}"
+    volumes:
+      - mdms-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mdms", "-d", "mdms"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: mdms
+      RABBITMQ_DEFAULT_PASS: "${MDMS_RABBIT_PASSWORD:?Set MDMS_RABBIT_PASSWORD}"
+    volumes:
+      - mdms-rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mdms-postgres:
+  mdms-rabbitmq:

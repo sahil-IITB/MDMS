@@ -74,6 +74,7 @@ function BillDetails() {
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
+    const [simulateFailure, setSimulateFailure] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState("UPI");
     const [confirmPayment, setConfirmPayment] = useState(false);
     const [paymentLoading, setPaymentLoading] = useState(false);
@@ -132,7 +133,7 @@ function BillDetails() {
         setReceipt("");
         setPaymentError(false);
         try {
-            const response = await payUserBill(bill.id, paymentMethod);
+            const response = await payUserBill(bill.id, paymentMethod, simulateFailure);
             if (response.data.status === "Successful") {
                 setDetailsState((current) =>
                     current?.status === "success" && current.bill.id === bill.id
@@ -229,6 +230,7 @@ function BillDetails() {
                             <div>
                                 <p>{t("Billing month")}</p>
                                 <h2>{formatBillMonth(bill.month, locale)}</h2>
+                                {bill.meterNumber && <p>{bill.meterNumber} · {readingFormatter.format(bill.consumptionKwh ?? 0)} kWh</p>}
                             </div>
                         </div>
                         <div className="bill-summary__amount">
@@ -273,6 +275,15 @@ function BillDetails() {
                                         <option value="UPI">UPI</option>
                                         <option value="Card">{t("Card")}</option>
                                         <option value="Net banking">{t("Net banking")}</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    {t("Simulated outcome")}
+                                    <select value={simulateFailure ? "failure" : "success"}
+                                        onChange={event => setSimulateFailure(event.target.value === "failure")}
+                                        disabled={paymentLoading}>
+                                        <option value="success">{t("Success")}</option>
+                                        <option value="failure">{t("Failure")}</option>
                                     </select>
                                 </label>
                                 <Button type="submit" disabled={paymentLoading}>

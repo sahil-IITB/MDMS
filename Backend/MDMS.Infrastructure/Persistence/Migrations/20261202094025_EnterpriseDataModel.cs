@@ -72,100 +72,7 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                     ADD COLUMN IF NOT EXISTS "CreatedAt" timestamp with time zone,
                     ADD COLUMN IF NOT EXISTS "ZoneId" uuid;
 
-                ALTER TABLE "CustomerAccounts"
-                    ADD COLUMN IF NOT EXISTS "ZoneId" uuid;
-
-                ALTER TABLE "Meters"
-                    ADD COLUMN IF NOT EXISTS "Address" character varying(250),
-                    ADD COLUMN IF NOT EXISTS "InstalledOn" date,
-                    ADD COLUMN IF NOT EXISTS "Status" character varying(20),
-                    ADD COLUMN IF NOT EXISTS "Tariff" character varying(60);
-
-                UPDATE "Meters"
-                SET "Status" = CASE
-                    WHEN "IsActive" THEN 'Active'
-                    ELSE 'Deactivated'
-                END
-                WHERE "Status" IS NULL;
-
-                ALTER TABLE "Meters"
-                    ALTER COLUMN "Status" TYPE character varying(20)
-                        USING "Status"::character varying(20),
-                    ALTER COLUMN "Status" SET NOT NULL;
-
-                WITH meter_zones AS (
-                    SELECT "CustomerAccountId",
-                           (array_agg(DISTINCT "ZoneId"))[1] AS "ZoneId"
-                    FROM "Meters"
-                    WHERE "CustomerAccountId" IS NOT NULL
-                      AND "ZoneId" IS NOT NULL
-                    GROUP BY "CustomerAccountId"
-                    HAVING count(DISTINCT "ZoneId") = 1
-                )
-                UPDATE "CustomerAccounts" AS account
-                SET "ZoneId" = meter_zones."ZoneId"
-                FROM meter_zones
-                WHERE account."Id" = meter_zones."CustomerAccountId"
-                  AND account."ZoneId" IS NULL;
-
-                UPDATE "CustomerAccounts" AS account
-                SET "ZoneId" = (
-                    SELECT zone."Id"
-                    FROM "Zones" AS zone
-                    WHERE lower(btrim(account."ZoneName")) IN (
-                        lower(btrim(zone."Name")),
-                        lower(btrim(zone."ZoneCode")),
-                        lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
-                        lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
-                        lower(btrim(COALESCE(zone."Location", ''))))
-                    ORDER BY zone."Id"
-                    LIMIT 1)
-                WHERE account."ZoneId" IS NULL
-                  AND (
-                    SELECT count(*)
-                    FROM "Zones" AS zone
-                    WHERE lower(btrim(account."ZoneName")) IN (
-                        lower(btrim(zone."Name")),
-                        lower(btrim(zone."ZoneCode")),
-                        lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
-                        lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
-                        lower(btrim(COALESCE(zone."Location", ''))))
-                  ) = 1;
-
-                UPDATE "AspNetUsers" AS app_user
-                SET "ZoneId" = zone."Id"
-                FROM "Zones" AS zone
-                WHERE app_user."ZoneId" IS NULL
-                  AND zone."AssignedAdminId" = app_user."Id";
-
-                UPDATE "AspNetUsers" AS app_user
-                SET "ZoneId" = account."ZoneId"
-                FROM "CustomerAccounts" AS account
-                WHERE app_user."ZoneId" IS NULL
-                  AND account."ApplicationUserId" = app_user."Id"
-                  AND account."ZoneId" IS NOT NULL;
                 """);
-
-            migrationBuilder.Sql(
-                """
-                UPDATE "Meters"
-                SET "Status" = CASE
-                    WHEN "IsActive" THEN 'Active'
-                    ELSE 'Deactivated'
-                END
-                WHERE "Status" IS NULL;
-                """);
-
-            migrationBuilder.AlterColumn<string>(
-                name: "Status",
-                table: "Meters",
-                type: "character varying(20)",
-                maxLength: 20,
-                nullable: false,
-                oldClrType: typeof(string),
-                oldType: "character varying(20)",
-                oldMaxLength: 20,
-                oldNullable: true);
 
             migrationBuilder.CreateTable(
                 name: "Alerts",
@@ -202,12 +109,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Alerts", alert => alert.Id);
-                    table.ForeignKey(
-                        name: "FK_Alerts_Meters_MeterId",
-                        column: alert => alert.MeterId,
-                        principalTable: "Meters",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_Alerts_Zones_ZoneId",
                         column: alert => alert.ZoneId,
@@ -438,12 +339,6 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                 table: "AuditLogs",
                 columns: new[] { "UserId", "Status", "Timestamp" });
 
-            migrationBuilder.Sql(
-                """
-                CREATE INDEX IF NOT EXISTS "IX_CustomerAccounts_ZoneId"
-                    ON "CustomerAccounts" ("ZoneId");
-                """);
-
             migrationBuilder.CreateIndex(
                 name: "IX_Notifications_UserId_IsRead_CreatedAt",
                 table: "Notifications",
@@ -490,6 +385,97 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                             ON DELETE RESTRICT;
                     END IF;
 
+
+                END
+                $migration$;
+                """);
+            LinkEndUserTables(migrationBuilder);
+        }
+
+        internal static void LinkEndUserTables(MigrationBuilder migrationBuilder)
+        {
+            migrationBuilder.Sql(
+                """
+                DO $migration$
+                BEGIN
+                    IF to_regclass('"CustomerAccounts"') IS NULL OR to_regclass('"Meters"') IS NULL THEN
+                        RETURN;
+                    END IF;
+                    ALTER TABLE "CustomerAccounts"
+                        ADD COLUMN IF NOT EXISTS "ZoneId" uuid;
+
+                    ALTER TABLE "Meters"
+                        ADD COLUMN IF NOT EXISTS "Address" character varying(250),
+                        ADD COLUMN IF NOT EXISTS "InstalledOn" date,
+                        ADD COLUMN IF NOT EXISTS "Status" character varying(20),
+                        ADD COLUMN IF NOT EXISTS "Tariff" character varying(60);
+
+                    UPDATE "Meters"
+                    SET "Status" = CASE
+                        WHEN "IsActive" THEN 'Active'
+                        ELSE 'Deactivated'
+                    END
+                    WHERE "Status" IS NULL;
+
+                    ALTER TABLE "Meters"
+                        ALTER COLUMN "Status" TYPE character varying(20)
+                            USING "Status"::character varying(20),
+                        ALTER COLUMN "Status" SET NOT NULL;
+
+                    WITH meter_zones AS (
+                        SELECT "CustomerAccountId",
+                               (array_agg(DISTINCT NULLIF(to_jsonb(meter)->>'ZoneId', '')::uuid))[1] AS "ZoneId"
+                        FROM "Meters" AS meter
+                        WHERE "CustomerAccountId" IS NOT NULL
+                          AND NULLIF(to_jsonb(meter)->>'ZoneId', '') IS NOT NULL
+                        GROUP BY "CustomerAccountId"
+                        HAVING count(DISTINCT NULLIF(to_jsonb(meter)->>'ZoneId', '')::uuid) = 1
+                    )
+                    UPDATE "CustomerAccounts" AS account
+                    SET "ZoneId" = meter_zones."ZoneId"
+                    FROM meter_zones
+                    WHERE account."Id" = meter_zones."CustomerAccountId"
+                      AND account."ZoneId" IS NULL;
+
+                    UPDATE "CustomerAccounts" AS account
+                    SET "ZoneId" = (
+                        SELECT zone."Id"
+                        FROM "Zones" AS zone
+                        WHERE lower(btrim(account."ZoneName")) IN (
+                            lower(btrim(zone."Name")),
+                            lower(btrim(zone."ZoneCode")),
+                            lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
+                            lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
+                            lower(btrim(COALESCE(zone."Location", ''))))
+                        ORDER BY zone."Id"
+                        LIMIT 1)
+                    WHERE account."ZoneId" IS NULL
+                      AND (
+                        SELECT count(*)
+                        FROM "Zones" AS zone
+                        WHERE lower(btrim(account."ZoneName")) IN (
+                            lower(btrim(zone."Name")),
+                            lower(btrim(zone."ZoneCode")),
+                            lower(btrim(COALESCE(to_jsonb(zone)->>'Code', ''))),
+                            lower(btrim(COALESCE(to_jsonb(zone)->>'Region', ''))),
+                            lower(btrim(COALESCE(zone."Location", ''))))
+                      ) = 1;
+
+                    UPDATE "AspNetUsers" AS app_user
+                    SET "ZoneId" = zone."Id"
+                    FROM "Zones" AS zone
+                    WHERE app_user."ZoneId" IS NULL
+                      AND zone."AssignedAdminId" = app_user."Id";
+
+                    UPDATE "AspNetUsers" AS app_user
+                    SET "ZoneId" = account."ZoneId"
+                    FROM "CustomerAccounts" AS account
+                    WHERE app_user."ZoneId" IS NULL
+                      AND account."ApplicationUserId" = app_user."Id"
+                      AND account."ZoneId" IS NOT NULL;
+
+                    CREATE INDEX IF NOT EXISTS "IX_CustomerAccounts_ZoneId" ON "CustomerAccounts" ("ZoneId");
+
                     IF NOT EXISTS (
                         SELECT 1
                         FROM pg_constraint
@@ -502,6 +488,14 @@ namespace MDMS.Infrastructure.Persistence.Migrations
                             REFERENCES "Zones" ("Id")
                             ON DELETE RESTRICT;
                     END IF;
+
+                    IF NOT EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conname = 'FK_Alerts_Meters_MeterId' AND conrelid = '"Alerts"'::regclass
+                    ) THEN
+                        ALTER TABLE "Alerts" ADD CONSTRAINT "FK_Alerts_Meters_MeterId"
+                            FOREIGN KEY ("MeterId") REFERENCES "Meters" ("Id") ON DELETE RESTRICT;
+                    END IF;
                 END
                 $migration$;
                 """);
@@ -512,9 +506,7 @@ namespace MDMS.Infrastructure.Persistence.Migrations
             migrationBuilder.DropForeignKey(
                 name: "FK_AspNetUsers_Zones_ZoneId",
                 table: "AspNetUsers");
-            migrationBuilder.DropForeignKey(
-                name: "FK_CustomerAccounts_Zones_ZoneId",
-                table: "CustomerAccounts");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "CustomerAccounts" DROP CONSTRAINT IF EXISTS "FK_CustomerAccounts_Zones_ZoneId";""");
 
             migrationBuilder.DropTable(name: "Alerts");
             migrationBuilder.DropTable(name: "AuditLogs");
@@ -527,17 +519,15 @@ namespace MDMS.Infrastructure.Persistence.Migrations
             migrationBuilder.DropIndex(
                 name: "IX_AspNetUsers_ZoneId",
                 table: "AspNetUsers");
-            migrationBuilder.DropIndex(
-                name: "IX_CustomerAccounts_ZoneId",
-                table: "CustomerAccounts");
+            migrationBuilder.Sql("""DROP INDEX IF EXISTS "IX_CustomerAccounts_ZoneId";""");
 
             migrationBuilder.DropColumn(name: "CreatedAt", table: "AspNetUsers");
             migrationBuilder.DropColumn(name: "ZoneId", table: "AspNetUsers");
-            migrationBuilder.DropColumn(name: "ZoneId", table: "CustomerAccounts");
-            migrationBuilder.DropColumn(name: "Address", table: "Meters");
-            migrationBuilder.DropColumn(name: "InstalledOn", table: "Meters");
-            migrationBuilder.DropColumn(name: "Status", table: "Meters");
-            migrationBuilder.DropColumn(name: "Tariff", table: "Meters");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "CustomerAccounts" DROP COLUMN IF EXISTS "ZoneId";""");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "Meters" DROP COLUMN IF EXISTS "Address";""");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "Meters" DROP COLUMN IF EXISTS "InstalledOn";""");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "Meters" DROP COLUMN IF EXISTS "Status";""");
+            migrationBuilder.Sql("""ALTER TABLE IF EXISTS "Meters" DROP COLUMN IF EXISTS "Tariff";""");
         }
     }
 }
