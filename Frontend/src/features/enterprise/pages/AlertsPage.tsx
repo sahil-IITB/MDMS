@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
@@ -20,6 +21,7 @@ import type { Alert } from "../types/enterprise.types";
 import "./AlertsPage.css";
 
 export default function AlertsPage() {
+    const { locale, t } = useAppLanguage();
     const table = useServerTable({
         sortBy: "createdAt",
         sortOrder: "desc",
@@ -89,7 +91,7 @@ export default function AlertsPage() {
                 />
             ),
         },
-        { key: "type", header: "Type", sortable: true },
+        { key: "type", header: "Type", sortable: true, render: (alert) => t(alert.type) },
         { key: "meterNo", header: "Meter", sortable: true },
         { key: "zoneName", header: "Zone", sortable: true },
         {
@@ -102,7 +104,7 @@ export default function AlertsPage() {
             key: "createdAt",
             header: "Raised at",
             sortable: true,
-            render: (alert) => formatDateTime(alert.createdAt),
+            render: (alert) => formatDateTime(alert.createdAt, locale),
         },
     ];
 

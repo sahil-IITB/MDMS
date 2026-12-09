@@ -222,6 +222,7 @@ public sealed class EndUserController(
     }
 
     [HttpGet("notifications")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<ActionResult<PagedResult<EndUserNotificationDto>>> GetNotifications(
         [FromQuery] bool unreadOnly = false,
         [FromQuery, Range(1, 1_000_000)] int page = 1,

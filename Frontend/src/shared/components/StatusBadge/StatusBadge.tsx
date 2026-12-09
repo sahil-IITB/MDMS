@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import type { ReactNode } from "react";
 import "./StatusBadge.css";
 
@@ -21,6 +22,7 @@ function StatusBadge({
     children,
     className = "",
 }: StatusBadgeProps) {
+    const { t } = useAppLanguage();
     const normalizedStatus = status.trim().toLowerCase();
 
     const statusVariant: StatusBadgeVariant =
@@ -54,7 +56,7 @@ function StatusBadge({
             className={`status-badge status-badge--${statusVariant} ${className}`.trim()}
         >
             <span className="status-badge__dot" aria-hidden="true" />
-            <span className="status-badge__text">{label}</span>
+            <span className="status-badge__text">{typeof label === "string" ? t(label) : label}</span>
         </span>
     );
 }

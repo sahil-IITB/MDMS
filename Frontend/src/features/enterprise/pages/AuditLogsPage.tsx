@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import Button from "../../../shared/components/Button/Button";
 import type { DataTableColumn } from "../../../shared/components/DataTable/DataTable";
@@ -17,6 +18,7 @@ import { downloadCsv } from "../../../shared/utils/downloadCsv";
 import "./AuditLogsPage.css";
 
 export default function AuditLogsPage() {
+    const { locale, t } = useAppLanguage();
     const table = useServerTable({
         sortBy: "timestamp",
         sortOrder: "desc",
@@ -46,7 +48,7 @@ export default function AuditLogsPage() {
                     rows.map((log) => [log.logCode, log.timestamp, log.user, log.action, log.resource, log.status]));
             } else {
                 const lines = rows.flatMap((log) => [
-                    `${log.logCode} | ${formatDateTime(log.timestamp)} | ${log.status}`,
+                    `${log.logCode} | ${formatDateTime(log.timestamp, locale)} | ${log.status}`,
                     ...[log.user, log.action, log.resource].flatMap((value) =>
                         value.replace(/\s+/g, " ").match(/.{1,72}/gu) ?? []),
                     "",
@@ -72,10 +74,10 @@ export default function AuditLogsPage() {
             key: "timestamp",
             header: "Timestamp",
             sortable: true,
-            render: (log) => formatDateTime(log.timestamp),
+            render: (log) => formatDateTime(log.timestamp, locale),
         },
         { key: "user", header: "User", sortable: true },
-        { key: "action", header: "Action", sortable: true },
+        { key: "action", header: "Action", sortable: true, render: (log) => t(log.action) },
         { key: "resource", header: "Resource", sortable: true },
         {
             key: "status",

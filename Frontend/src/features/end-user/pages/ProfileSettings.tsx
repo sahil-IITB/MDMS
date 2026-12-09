@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { isAxiosError } from "axios";
 import { useSearchParams } from "react-router-dom";
@@ -29,6 +30,7 @@ const TAB_INFO: Record<ProfileTab, { label: string; icon: ReactNode }> = {
 };
 
 function ProfileSettings() {
+    const { t } = useAppLanguage();
     const [searchParams, setSearchParams] = useSearchParams();
     const requestedTab = searchParams.get("tab");
     const activeTab: ProfileTab =
@@ -200,8 +202,8 @@ function ProfileSettings() {
                     action={<Button onClick={() => setLoadAttempt((attempt) => attempt + 1)}>Try again</Button>}
                 />
             ) : (
-                <section className="profile-settings-panel" aria-label="Profile settings">
-                    <div className="profile-settings-tabs" role="tablist" aria-label="Profile settings sections">
+                <section className="profile-settings-panel" aria-label={t("Profile settings")}>
+                    <div className="profile-settings-tabs" role="tablist" aria-label={t("Profile settings sections")}>
                         {(Object.keys(TAB_INFO) as ProfileTab[]).map((tab) => (
                             <button
                                 className={`profile-settings-tabs__tab${activeTab === tab ? " profile-settings-tabs__tab--active" : ""}`}
@@ -233,7 +235,7 @@ function ProfileSettings() {
                                 <div className="profile-settings-section-heading">
                                     <div className="profile-settings-section-heading__icon"><UserRound size={18} /></div>
                                     <div>
-                                        <h2>Personal information</h2>
+                                        <h2>{t("Personal information")}</h2>
                                         <p>Keep your contact details up to date.</p>
                                     </div>
                                 </div>
@@ -291,7 +293,7 @@ function ProfileSettings() {
                                 <div className="profile-settings-section-heading">
                                     <div className="profile-settings-section-heading__icon"><LockKeyhole size={18} /></div>
                                     <div>
-                                        <h2>Security</h2>
+                                        <h2>{t("Security")}</h2>
                                         <p>Choose a strong password to protect your account.</p>
                                     </div>
                                 </div>
@@ -359,14 +361,14 @@ function ProfileSettings() {
                                 <div className="profile-settings-section-heading">
                                     <div className="profile-settings-section-heading__icon"><Bell size={18} /></div>
                                     <div>
-                                        <h2>Notification preferences</h2>
+                                        <h2>{t("Notification preferences")}</h2>
                                         <p>Choose how you’d like to receive account updates.</p>
                                     </div>
                                 </div>
                                 <div className="notification-preferences">
                                     <label className="notification-preference" htmlFor="notification-email">
                                         <span className="notification-preference__copy">
-                                            <strong>Email notifications</strong>
+                                            <strong>{t("Email notifications")}</strong>
                                             <small>Bill reminders, payment receipts, and important account updates.</small>
                                         </span>
                                         <input
@@ -380,7 +382,7 @@ function ProfileSettings() {
                                     </label>
                                     <label className="notification-preference" htmlFor="notification-sms">
                                         <span className="notification-preference__copy">
-                                            <strong>SMS notifications</strong>
+                                            <strong>{t("SMS notifications")}</strong>
                                             <small>Time-sensitive reminders and service announcements by text.</small>
                                         </span>
                                         <input

@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import "./Search&filter.css";
 
 export interface SearchFilterOption {
@@ -29,6 +30,7 @@ function SearchFilter({
     placeholder = "Search...",
     className = "",
 }: SearchFilterProps) {
+    const { t } = useAppLanguage();
     return (
         <div className={`search-filter ${className}`.trim()}>
             <label className="search-filter__search">
@@ -46,24 +48,24 @@ function SearchFilter({
                     type="search"
                     value={searchValue}
                     onChange={(event) => onSearchChange(event.target.value)}
-                    placeholder={placeholder}
-                    aria-label={placeholder}
+                    placeholder={t(placeholder)}
+                    aria-label={t(placeholder)}
                 />
             </label>
 
             {filters.map((filter) => (
                 <label className="search-filter__field" key={filter.name}>
-                    <span className="search-filter__label">{filter.label}</span>
+                    <span className="search-filter__label">{t(filter.label)}</span>
                     <select
                         className="search-filter__select"
                         name={filter.name}
                         value={filter.value}
                         onChange={(event) => filter.onChange(event.target.value)}
                     >
-                        <option value="">{filter.allLabel ?? "All"}</option>
+                        <option value="">{t(filter.allLabel ?? "All")}</option>
                         {filter.options.map((option) => (
                             <option key={option.value} value={option.value}>
-                                {option.label}
+                                {t(option.label)}
                             </option>
                         ))}
                     </select>

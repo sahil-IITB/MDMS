@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import { useEffect, type ReactNode } from "react";
 import "./Modal.css";
 import Button from "../Button/Button";
@@ -50,6 +51,7 @@ function Modal({
     width = "500px",
     } : ModalProps
 ) {
+    const { t } = useAppLanguage();
     useEffect(() => {
         if(!isOpen) return;
 
@@ -79,14 +81,14 @@ function Modal({
                 onClick={(event) => event.stopPropagation()}
             >
                 <div className="modal-header">
-                    <h2 id="modal-title">{title}</h2>
+                    <h2 id="modal-title">{t(title)}</h2>
 
                     <Button
                         variant="secondary"
                         size="sm"
                         className="modal-close"
                         onClick={onClose}
-                        aria-label="Close Modal"
+                        aria-label={t("Close Modal")}
                     >
                         &times;
                     </Button>

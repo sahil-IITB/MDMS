@@ -393,6 +393,7 @@ public sealed class EndUserService(
                 payment.Id,
                 payment.BillId,
                 payment.Bill.BillingMonthLabel,
+                payment.Bill.BillingMonth,
                 payment.PaymentDate,
                 payment.Amount,
                 payment.Method,

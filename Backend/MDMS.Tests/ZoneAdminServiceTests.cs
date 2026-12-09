@@ -5,8 +5,12 @@ using MDMS.Domain.Enums;
 using MDMS.Infrastructure.Identity;
 using MDMS.Infrastructure.Persistence;
 using MDMS.Infrastructure.Services;
+using System.Text;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -219,9 +223,44 @@ public sealed class ZoneAdminServiceTests
         Assert.Equal(1, await dbContext.ZoneMeterOperations.CountAsync());
     }
 
+    [Fact]
+    public async Task CreatingAConsumerEmailsAWorkingPasswordSetupLink()
+    {
+        await using var db = CreateDbContext();
+        var administrator = CreateUser();
+        var zone = CreateZone(administrator.Id);
+        db.Users.Add(administrator);
+        db.Zones.Add(zone);
+        await db.SaveChangesAsync();
+
+        using var provider = CreateIdentityProvider(db);
+        var service = CreateService(db, provider);
+        const string email = "new.consumer@example.test";
+        var created = await service.CreateConsumerAsync(administrator.Id, "New consumer", email, "9000000001", CancellationToken.None);
+
+        Assert.NotNull(created);
+        Assert.True(created.CredentialsSent);
+        var sender = Assert.IsType<TestPasswordResetEmailSender>(provider.GetRequiredService<IPasswordResetEmailSender>());
+        Assert.Equal(email, sender.SetupEmail);
+        var link = new Uri(Assert.IsType<string>(sender.SetupLink));
+        Assert.StartsWith("/reset-password/", link.AbsolutePath);
+        Assert.Equal(email, QueryHelpers.ParseQuery(link.Query)["email"].ToString());
+
+        var users = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = Assert.IsType<ApplicationUser>(await users.FindByEmailAsync(email));
+        Assert.True(await users.IsInRoleAsync(user, "End-user"));
+        Assert.False(await users.HasPasswordAsync(user));
+        var token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(link.Segments[^1]));
+        const string password = "New-Consumer-Setup9!";
+        Assert.True((await users.ResetPasswordAsync(user, token, password)).Succeeded);
+        Assert.True(await users.CheckPasswordAsync(user, password));
+        Assert.Equal(zone.Id, (await db.CustomerAccounts.SingleAsync()).ZoneId);
+    }
+
     private static ApplicationDbContext CreateDbContext() =>
         new(new DbContextOptionsBuilder<ApplicationDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .ConfigureWarnings(warnings => warnings.Ignore(InMemoryEventId.TransactionIgnoredWarning))
             .Options);
 
     private static ApplicationUser CreateUser() => new()
@@ -265,11 +304,17 @@ public sealed class ZoneAdminServiceTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddScoped(_ => dbContext);
+        services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>();
         services.AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<ApplicationDbContext>();
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
         services.AddSingleton<IPasswordResetEmailSender, TestPasswordResetEmailSender>();
-        services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
+        services.AddSingleton<IConfiguration>(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Auth:PasswordReset:ResetPageUrl"] = "https://mdms.example.test/reset-password"
+            }).Build());
         return services.BuildServiceProvider();
     }
 
@@ -282,10 +327,21 @@ public sealed class ZoneAdminServiceTests
             provider.GetRequiredService<RoleManager<IdentityRole<Guid>>>(),
             provider.GetRequiredService<IPasswordResetEmailSender>(),
             provider.GetRequiredService<IConfiguration>(),
-            TimeProvider.System);
+            TimeProvider.System,
+            provider.GetRequiredService<ILogger<ZoneAdminService>>());
 
     private sealed class TestPasswordResetEmailSender : IPasswordResetEmailSender
     {
+        public string? SetupEmail { get; private set; }
+        public string? SetupLink { get; private set; }
+
+        public Task SendAccountSetupLinkAsync(string email, string setupLink, CancellationToken cancellationToken = default)
+        {
+            SetupEmail = email;
+            SetupLink = setupLink;
+            return Task.CompletedTask;
+        }
+
         public Task SendCredentialsAsync(string email, string password) => Task.CompletedTask;
 
         public Task SendPasswordResetLinkAsync(

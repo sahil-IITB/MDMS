@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import "./FormField.css";
 
 /**
@@ -75,6 +76,7 @@ function FormField({
     options,
     className="",
 } : FormFieldProps ){
+    const { t } = useAppLanguage();
     const wrapperClassName = ["form-field", className, error ? "form-field--error" : ""]
         .filter(Boolean)
         .join(" ");
@@ -83,7 +85,7 @@ function FormField({
     return(
         <div className={wrapperClassName}>
             <label className="form-field__label" htmlFor={name}>
-                {label}
+                {t(label)}
                 {required && <span className="form-field__required">*</span>}
             </label>
 
@@ -99,14 +101,14 @@ function FormField({
                     aria-invalid={Boolean(error)}
                 >
                     {options.map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
+                        <option key={option.value} value={option.value}>{t(option.label)}</option>
                     ))}
                 </select>
             ) : multiline ? (
                 <textarea
                     id={name}
                     name={name}
-                    placeholder={placeholder}
+                    placeholder={placeholder ? t(placeholder) : undefined}
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     required={required}
@@ -121,7 +123,7 @@ function FormField({
                     id={name}
                     name={name}
                     type={type}
-                    placeholder={placeholder}
+                    placeholder={placeholder ? t(placeholder) : undefined}
                     value={value}
                     onChange={(event) => onChange(event.target.value)}
                     required={required}
@@ -135,9 +137,9 @@ function FormField({
             )}
 
             {error ? (
-                <p className="form-field__error">{error}</p>
+                <p className="form-field__error">{t(error)}</p>
             ) : helperText ? (
-                <p className="form-field__helper">{helperText}</p>
+                <p className="form-field__helper">{t(helperText)}</p>
             ) : null}
         </div>
     );

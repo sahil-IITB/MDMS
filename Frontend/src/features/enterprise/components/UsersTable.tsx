@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
@@ -29,6 +30,7 @@ interface UsersTableProps {
 }
 
 export function UsersTable({ scope, zoneId }: UsersTableProps) {
+    const { locale } = useAppLanguage();
     const fixedFilters: Record<string, string> = {};
     if (scope === "admins") fixedFilters["role:ne"] = ROLES.consumer;
     if (scope === "consumers") fixedFilters.role = ROLES.consumer;
@@ -227,7 +229,7 @@ export function UsersTable({ scope, zoneId }: UsersTableProps) {
                         },
                         {
                             label: "Created on",
-                            value: formatDate(selected.createdOn),
+                            value: formatDate(selected.createdOn, locale),
                         },
                     ]}
                 />

@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import "./Pagination.css";
 
 interface PaginationProps {
@@ -15,6 +16,8 @@ function Pagination({
     siblingCount = 1,
     className = "",
 }: PaginationProps) {
+    const { t, locale } = useAppLanguage();
+    const number = new Intl.NumberFormat(locale);
     const safeCurrentPage = Math.min(
         Math.max(currentPage, 1),
         Math.max(totalPages, 1),
@@ -51,14 +54,14 @@ function Pagination({
     return (
         <nav
             className={`pagination ${className}`.trim()}
-            aria-label="Pagination"
+            aria-label={t("Pagination")}
         >
             <button
                 type="button"
                 className="pagination__button pagination__button--direction"
                 onClick={() => changePage(safeCurrentPage - 1)}
                 disabled={safeCurrentPage === 1}
-                aria-label="Previous page"
+                aria-label={t("Previous page")}
             >
                 ‹
             </button>
@@ -83,9 +86,9 @@ function Pagination({
                         }`.trim()}
                         onClick={() => changePage(page)}
                         aria-current={page === safeCurrentPage ? "page" : undefined}
-                        aria-label={`Page ${page}`}
+                        aria-label={t("Page {page}", { page: number.format(page) })}
                     >
-                        {page}
+                        {number.format(page)}
                     </button>
                 ),
             )}
@@ -95,7 +98,7 @@ function Pagination({
                 className="pagination__button pagination__button--direction"
                 onClick={() => changePage(safeCurrentPage + 1)}
                 disabled={safeCurrentPage === totalPages}
-                aria-label="Next page"
+                aria-label={t("Next page")}
             >
                 ›
             </button>

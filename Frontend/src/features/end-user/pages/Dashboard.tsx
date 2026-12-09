@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEffect, useState } from "react";
 import { ArrowDownToLine, ArrowUpRight, Bell, CalendarDays, CreditCard, Gauge, ReceiptText, Zap } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -11,26 +12,20 @@ import { getConsumption, getDashboardSummary } from "../services/consumptionServ
 import type { ConsumptionPoint, DashboardSummary } from "../types/consumption";
 import "./Dashboard.css";
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-});
-
-function formatDate(date: string | null) {
+function formatDate(date: string | null, locale: string) {
     if (!date) return "—";
 
-    return new Intl.DateTimeFormat("en-IN", {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
     }).format(new Date(`${date}T00:00:00`));
 }
 
-function formatTimestamp(value: string | null | undefined) {
+function formatTimestamp(value: string | null | undefined, locale: string) {
     if (!value) return "—";
 
-    return new Intl.DateTimeFormat("en-IN", {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -39,8 +34,8 @@ function formatTimestamp(value: string | null | undefined) {
     }).format(new Date(value));
 }
 
-function formatToday() {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatToday(locale: string) {
+    return new Intl.DateTimeFormat(locale, {
         weekday: "long",
         day: "numeric",
         month: "long",
@@ -49,6 +44,13 @@ function formatToday() {
 }
 
 function Dashboard() {
+    const { locale, t } = useAppLanguage();
+    const currencyFormatter = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2,
+    });
+
     const navigate = useNavigate();
     const [range, setRange] = useState<TimeRange>("Day");
     const [summaryState, setSummaryState] = useState<
@@ -108,28 +110,28 @@ function Dashboard() {
     const isChartLoading = currentChartState === null;
     const chartData = currentChartState?.status === "success" ? currentChartState.data : [];
     const chartError = currentChartState?.status === "error" ? currentChartState.message : "";
-    const greetingName = summary?.userName ?? "there";
+    const greetingName = summary?.userName ?? t("there");
 
     return (
         <div className="end-user-dashboard">
-            <section className="dashboard-welcome" aria-label="Account overview">
+            <section className="dashboard-welcome" aria-label={t("Account overview")}>
                 <div className="dashboard-welcome__main">
                     <PageHeader
-                        title={`Welcome back, ${greetingName}`}
-                        description={`Here’s your electricity overview for ${formatToday()}.`}
+                        title={t("Welcome back, {name}", { name: greetingName })}
+                        description={t("Here’s your electricity overview for {date}.", { date: formatToday(locale) })}
                     />
                     <div className="dashboard-welcome__zone">
                         <span className="dashboard-welcome__zone-icon"><Zap size={16} /></span>
-                        <span>{summary?.zoneName ?? "Your zone"}</span>
+                        <span>{summary?.zoneName ?? t("Your zone")}</span>
                     </div>
                 </div>
                 <div className="dashboard-welcome__sync">
                     <div className="dashboard-welcome__sync-item">
-                        <span className="dashboard-welcome__sync-label"><CalendarDays size={15} /> Last synced</span>
-                        <strong>{formatTimestamp(summary?.lastSynced)}</strong>
+                        <span className="dashboard-welcome__sync-label"><CalendarDays size={15} /> {t("Last synced")}</span>
+                        <strong>{formatTimestamp(summary?.lastSynced, locale)}</strong>
                     </div>
                     <div className="dashboard-welcome__sync-item">
-                        <span className="dashboard-welcome__sync-label"><Gauge size={15} /> Data source</span>
+                        <span className="dashboard-welcome__sync-label"><Gauge size={15} /> {t("Data source")}</span>
                         <strong>{summary?.meterNumber ?? "—"}</strong>
                     </div>
                 </div>
@@ -139,7 +141,7 @@ function Dashboard() {
                 <div className="dashboard-error" role="alert">{summaryError}</div>
             ) : null}
 
-            <section className="dashboard-stat-grid" aria-label="Account summary">
+            <section className="dashboard-stat-grid" aria-label={t("Account summary")}>
                 <StatCard
                     label="Current consumption"
                     value={<>{summary?.currentConsumptionKwh.toFixed(1) ?? "—"}<span className="dashboard-stat-unit"> kWh</span></>}
@@ -150,15 +152,15 @@ function Dashboard() {
                 />
                 <StatCard
                     label="This month’s bill"
-                    value={summary ? CURRENCY_FORMATTER.format(summary.currentMonthBill) : "—"}
-                    hint={summary ? `Due ${formatDate(summary.billDueDate)}` : "Billing period"}
+                    value={summary ? currencyFormatter.format(summary.currentMonthBill) : "—"}
+                    hint={summary ? t("Due {date}", { date: formatDate(summary.billDueDate, locale) }) : "Billing period"}
                     icon={<ReceiptText size={20} />}
                     loading={isSummaryLoading}
                     align="left"
                 />
                 <StatCard
                     label="Outstanding balance"
-                    value={summary ? CURRENCY_FORMATTER.format(summary.outstandingBalance) : "—"}
+                    value={summary ? currencyFormatter.format(summary.outstandingBalance) : "—"}
                     hint="Across unpaid bills"
                     icon={<CreditCard size={20} />}
                     loading={isSummaryLoading}
@@ -166,8 +168,8 @@ function Dashboard() {
                 />
                 <StatCard
                     label="Last payment"
-                    value={summary ? CURRENCY_FORMATTER.format(summary.lastPaymentAmount) : "—"}
-                    hint={summary ? `Paid ${formatDate(summary.lastPaymentDate)}` : "Most recent payment"}
+                    value={summary ? currencyFormatter.format(summary.lastPaymentAmount) : "—"}
+                    hint={summary ? t("Paid {date}", { date: formatDate(summary.lastPaymentDate, locale) }) : "Most recent payment"}
                     icon={<ArrowDownToLine size={20} />}
                     loading={isSummaryLoading}
                     align="left"
@@ -187,7 +189,7 @@ function Dashboard() {
                 <LineChartView
                     data={chartData}
                     xKey="label"
-                    series={[{ dataKey: "current", name: "This period", color: "var(--chart-1)" }]}
+                    series={[{ dataKey: "current", name: t("This period"), color: "var(--chart-1)" }]}
                     height={320}
                     unit="kWh"
                 />
@@ -196,29 +198,29 @@ function Dashboard() {
             <section className="dashboard-actions" aria-labelledby="dashboard-actions-title">
                 <div className="dashboard-actions__header">
                     <div>
-                        <h2 id="dashboard-actions-title">Quick actions</h2>
-                        <p>Shortcuts to the things you do most.</p>
+                        <h2 id="dashboard-actions-title">{t("Quick actions")}</h2>
+                        <p>{t("Shortcuts to the things you do most.")}</p>
                     </div>
                 </div>
                 <div className="dashboard-actions__grid">
                     <Button className="dashboard-action" variant="outline" onClick={() => navigate("/user/bills")}>
                         <CreditCard size={19} />
-                        <span><strong>Pay bill</strong><small>Review your amount due</small></span>
+                        <span><strong>{t("Pay bill")}</strong><small>{t("Review your amount due")}</small></span>
                         <ArrowUpRight className="dashboard-action__arrow" size={17} />
                     </Button>
                     <Button className="dashboard-action" variant="outline" onClick={() => navigate("/user/bills")}>
                         <ReceiptText size={19} />
-                        <span><strong>View bill history</strong><small>See previous bills</small></span>
+                        <span><strong>{t("View bill history")}</strong><small>{t("See previous bills")}</small></span>
                         <ArrowUpRight className="dashboard-action__arrow" size={17} />
                     </Button>
                     <Button className="dashboard-action" variant="outline" onClick={() => navigate("/user/meter-data")}>
                         <Gauge size={19} />
-                        <span><strong>View detailed usage</strong><small>Explore meter readings</small></span>
+                        <span><strong>{t("View detailed usage")}</strong><small>{t("Explore meter readings")}</small></span>
                         <ArrowUpRight className="dashboard-action__arrow" size={17} />
                     </Button>
                     <Button className="dashboard-action" variant="outline" onClick={() => navigate("/user/alerts")}>
                         <Bell size={19} />
-                        <span><strong>Manage notifications</strong><small>Review your alerts</small></span>
+                        <span><strong>{t("Manage notifications")}</strong><small>{t("Review your alerts")}</small></span>
                         <ArrowUpRight className="dashboard-action__arrow" size={17} />
                     </Button>
                 </div>

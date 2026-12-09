@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useId } from "react";
 import FormField from "../../../shared/components/FormField/FormField";
 import type { Option } from "../types/enterprise.constants";
@@ -105,13 +106,14 @@ export function ToggleField({
     onChange,
     helper,
 }: ToggleFieldProps) {
+    const { t } = useAppLanguage();
     const id = useId();
 
     return (
         <div className="ent-toggle">
             <label htmlFor={id}>
-                {label}
-                {helper ? <div className="ent-field__helper">{helper}</div> : null}
+                {t(label)}
+                {helper ? <div className="ent-field__helper">{t(helper)}</div> : null}
             </label>
             <input
                 id={id}

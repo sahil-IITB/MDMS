@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { downloadTextPdf } from "../../../shared/utils/downloadTextPdf";
 import { useEffect, useState, type FormEvent } from "react";
 import axios from "axios";
@@ -8,31 +9,22 @@ import DataTable, { type DataTableColumn } from "../../../shared/components/Data
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
 import PageHeader from "../../../shared/components/PageHeader";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
+import ConfirmDialog from "../../../shared/components/ConfirmDialog/ConfirmDialog";
+import { notificationsChangedEvent } from "../services/notificationService";
 import Loader from "../../../shared/components/Loader/Loader";
 import { getBillById, getBillDays, payUserBill } from "../services/billsService";
 import type { Bill, BillDay } from "../types/bill";
 import "./BillDetails.css";
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-});
-
-const READING_FORMATTER = new Intl.NumberFormat("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-});
-
-function formatBillMonth(month: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatBillMonth(month: string, locale = "en-IN") {
+    return new Intl.DateTimeFormat(locale, {
         month: "long",
         year: "numeric",
     }).format(new Date(`${month}-01T00:00:00`));
 }
 
-function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatDate(value: string, locale = "en-IN") {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -67,12 +59,26 @@ interface ApiProblem {
 }
 
 function BillDetails() {
+    const { locale, t } = useAppLanguage();
+    const currencyFormatter = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2,
+    });
+
+    const readingFormatter = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+
     const { billId } = useParams<{ billId: string }>();
     const navigate = useNavigate();
     const [detailsState, setDetailsState] = useState<BillDetailsState>(null);
     const [paymentMethod, setPaymentMethod] = useState("UPI");
+    const [confirmPayment, setConfirmPayment] = useState(false);
     const [paymentLoading, setPaymentLoading] = useState(false);
     const [paymentMessage, setPaymentMessage] = useState("");
+    const [receipt, setReceipt] = useState("");
     const [paymentError, setPaymentError] = useState(false);
 
     useEffect(() => {
@@ -111,22 +117,31 @@ function BillDetails() {
     const days = currentDetails?.status === "success" ? currentDetails.days : [];
     const error = currentDetails?.status === "error" ? currentDetails.message : "";
 
-    const submitPayment = async (event: FormEvent<HTMLFormElement>) => {
+    const reviewPayment = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!bill) return;
+        setConfirmPayment(true);
+    };
+
+    const submitPayment = async () => {
+        if (!bill || bill.status === "Paid" || paymentLoading) return;
+
+        setConfirmPayment(false);
 
         setPaymentLoading(true);
         setPaymentMessage("");
+        setReceipt("");
         setPaymentError(false);
         try {
             const response = await payUserBill(bill.id, paymentMethod);
             if (response.data.status === "Successful") {
                 setDetailsState((current) =>
-                    current?.status === "success"
+                    current?.status === "success" && current.bill.id === bill.id
                         ? { ...current, bill: { ...current.bill, status: "Paid" } }
                         : current,
                 );
-                setPaymentMessage(`Payment received. Receipt: ${response.data.transactionId}`);
+                window.dispatchEvent(new Event(notificationsChangedEvent));
+                setReceipt(response.data.transactionId ?? "");
+                setPaymentMessage("Payment received. Receipt: {receipt}");
             } else {
                 setPaymentError(true);
                 setPaymentMessage(response.data.failureReason ?? "Payment failed. You can try again.");
@@ -153,7 +168,7 @@ function BillDetails() {
             header: "Date",
             accessor: "date",
             sortable: true,
-            render: (day) => formatDate(day.date),
+            render: (day) => formatDate(day.date, locale),
         },
         {
             key: "reading",
@@ -161,7 +176,7 @@ function BillDetails() {
             accessor: "reading",
             align: "right",
             sortable: true,
-            render: (day) => `${READING_FORMATTER.format(day.reading)} kWh`,
+            render: (day) => `${readingFormatter.format(day.reading)} kWh`,
         },
         {
             key: "consumption",
@@ -169,7 +184,7 @@ function BillDetails() {
             accessor: "consumption",
             align: "right",
             sortable: true,
-            render: (day) => `${READING_FORMATTER.format(day.consumption)} kWh`,
+            render: (day) => `${readingFormatter.format(day.consumption)} kWh`,
         },
         {
             key: "cost",
@@ -177,7 +192,7 @@ function BillDetails() {
             accessor: "cost",
             align: "right",
             sortable: true,
-            render: (day) => CURRENCY_FORMATTER.format(day.cost),
+            render: (day) => currencyFormatter.format(day.cost),
         },
     ];
 
@@ -185,10 +200,10 @@ function BillDetails() {
         <div className="bill-details-page">
             <PageHeader
                 title="Bill details"
-                description={bill ? `Daily usage and charges for ${formatBillMonth(bill.month)}.` : "View the daily readings and charges for this bill."}
+                description={bill ? t("Daily usage and charges for {month}.", { month: formatBillMonth(bill.month, locale) }) : "View the daily readings and charges for this bill."}
                 actions={(
                     <Button variant="outline" onClick={() => navigate("/user/bills")}>
-                        <ArrowLeft size={16} /> Back to bills
+                        <ArrowLeft size={16} /> {t("Back to bills")}
                     </Button>
                 )}
             />
@@ -208,66 +223,74 @@ function BillDetails() {
                 />
             ) : bill ? (
                 <>
-                    <section className="bill-summary" aria-label="Bill summary">
+                    <section className="bill-summary" aria-label={t("Bill summary")}>
                         <div className="bill-summary__heading">
                             <span className="bill-summary__icon"><ReceiptText size={20} /></span>
                             <div>
-                                <p>Billing month</p>
-                                <h2>{formatBillMonth(bill.month)}</h2>
+                                <p>{t("Billing month")}</p>
+                                <h2>{formatBillMonth(bill.month, locale)}</h2>
                             </div>
                         </div>
                         <div className="bill-summary__amount">
-                            <span>Total amount</span>
-                            <strong>{CURRENCY_FORMATTER.format(bill.amount)}</strong>
+                            <span>{t("Total amount")}</span>
+                            <strong>{currencyFormatter.format(bill.amount)}</strong>
                         </div>
                         <div className="bill-summary__due">
-                            <span>Due date</span>
-                            <strong>{formatDate(bill.dueDate)}</strong>
+                            <span>{t("Due date")}</span>
+                            <strong>{formatDate(bill.dueDate, locale)}</strong>
                         </div>
                         <div className="bill-summary__status">
-                            <span>Payment status</span>
+                            <span>{t("Payment status")}</span>
                             <StatusBadge status={bill.status} />
                         </div>
                     </section>
 
-                    <section className="bill-readings" aria-label="Daily bill readings">
+                    <section className="bill-readings" aria-label={t("Daily bill readings")}>
                         <div className="bill-readings__header">
                             <div>
-                                <h2>Daily readings & charges</h2>
-                                <p>{days.length} daily readings for this billing period</p>
+                                <h2>{t("Daily readings & charges")}</h2>
+                                <p>{t("{count} daily readings for this billing period", { count: days.length })}</p>
                             </div>
                             <div className="bill-details-actions">
                                 <Button type="button" variant="outline" onClick={() => downloadBillPdf(bill, days)}>
-                                    <Download size={16} /> Download PDF
+                                    <Download size={16} /> {t("Download PDF")}
                                 </Button>
                                 <Button type="button" variant="outline" onClick={() => window.print()}>
-                                    <Printer size={16} /> Print
+                                    <Printer size={16} /> {t("Print")}
                                 </Button>
                             </div>
                         </div>
 
                         {bill.status !== "Paid" ? (
-                            <form className="bill-payment-form" onSubmit={submitPayment}>
+                            <form className="bill-payment-form" onSubmit={reviewPayment}>
                                 <label>
-                                    Payment method
+                                    {t("Payment method")}
                                     <select
                                         value={paymentMethod}
                                         onChange={(event) => setPaymentMethod(event.target.value)}
                                         disabled={paymentLoading}
                                     >
                                         <option value="UPI">UPI</option>
-                                        <option value="Card">Card</option>
-                                        <option value="Net banking">Net banking</option>
+                                        <option value="Card">{t("Card")}</option>
+                                        <option value="Net banking">{t("Net banking")}</option>
                                     </select>
                                 </label>
                                 <Button type="submit" disabled={paymentLoading}>
-                                    {paymentLoading ? "Processing…" : `Pay ${CURRENCY_FORMATTER.format(bill.amount)}`}
+                                    {paymentLoading ? t("Processing…") : t("Pay {amount}", { amount: currencyFormatter.format(bill.amount) })}
                                 </Button>
                             </form>
                         ) : null}
+                        <ConfirmDialog
+                            isOpen={confirmPayment && bill.status !== "Paid"}
+                            title="Confirm payment"
+                            message={t("Pay {amount} using {method}?", { amount: currencyFormatter.format(bill.amount), method: t(paymentMethod) })}
+                            onCancel={() => setConfirmPayment(false)}
+                            onConfirm={() => void submitPayment()}
+                            confirmText="Confirm payment"
+                        />
                         {paymentMessage ? (
                             <p className={`bill-payment-message${paymentError ? " bill-payment-message--error" : ""}`} role={paymentError ? "alert" : "status"}>
-                                {paymentMessage}
+                                {t(paymentMessage, { receipt })}
                             </p>
                         ) : null}
 
@@ -276,7 +299,7 @@ function BillDetails() {
                                 columns={columns}
                                 data={days}
                                 rowKey="id"
-                                caption={`${formatBillMonth(bill.month)} daily readings`}
+                                caption={t("{month} daily readings", { month: formatBillMonth(bill.month, locale) })}
                             />
                         ) : (
                             <EmptyState

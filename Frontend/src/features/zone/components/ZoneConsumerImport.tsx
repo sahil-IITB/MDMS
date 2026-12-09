@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import Button from "../../../shared/components/Button/Button";
 import { downloadCsv } from "./ZoneUtils";
@@ -11,6 +12,7 @@ type ImportRow = {
     input: ZoneConsumerInput;
     error?: string;
     imported?: boolean;
+    setupEmailSent?: boolean;
 };
 
 function parseRows(csv: string): string[][] {
@@ -63,6 +65,7 @@ export default function ZoneConsumerImport({ consumers, onSaved, close }: {
     onSaved: () => void;
     close: () => void;
 }) {
+    const { t } = useAppLanguage();
     const [rows, setRows] = useState<ImportRow[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
@@ -126,10 +129,10 @@ export default function ZoneConsumerImport({ consumers, onSaved, close }: {
         let imported = 0;
         for (const row of rows) {
             try {
-                await saveZoneConsumer(row.input);
+                const { credentialsSent } = await saveZoneConsumer(row.input);
                 imported++;
                 setRows((current) => current.map((item) => item.line === row.line
-                    ? { ...item, imported: true } : item));
+                    ? { ...item, imported: true, setupEmailSent: credentialsSent } : item));
             } catch {
                 setRows((current) => current.map((item) => item.line === row.line
                     ? { ...item, error: "The API could not add this customer. Check its details and email." } : item));
@@ -155,14 +158,14 @@ export default function ZoneConsumerImport({ consumers, onSaved, close }: {
                         void preview(file);
                     }} />
             </label>
-            {error && <p role="alert">{error}</p>}
+            {error && <p role="alert">{t(error)}</p>}
             {!!rows.length && (
                 <table>
                     <thead>
                         <tr>
                             <th>Record</th>
-                            <th>Name</th>
-                            <th>Email</th>
+                            <th>{t("Name")}</th>
+                            <th>{t("Email")}</th>
                             <th>Result</th>
                         </tr>
                     </thead>
@@ -172,7 +175,7 @@ export default function ZoneConsumerImport({ consumers, onSaved, close }: {
                                 <td>{row.line}</td>
                                 <td>{row.input.name}</td>
                                 <td>{row.input.email}</td>
-                                <td>{row.error ?? (row.imported ? "Imported" : "Ready")}</td>
+                                <td>{t(row.error ?? (row.imported ? row.setupEmailSent ? "Imported and setup email sent" : "Imported, email delivery failed" : "Ready"))}</td>
                             </tr>
                         ))}
                     </tbody>

@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import { useEffect } from "react";
 import { AlertCircle, CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import "./ToastNotification.css";
@@ -30,8 +31,9 @@ function ToastNotifications({
     onDismiss,
     duration = 5000,
 }: ToastNotificationsProps) {
+    const { t } = useAppLanguage();
     return (
-        <div className="toast-notifications" aria-label="Notifications">
+        <div className="toast-notifications" aria-label={t("Notifications")}>
             {notifications.map((notification) => (
                 <ToastItem
                     key={notification.id}
@@ -51,6 +53,7 @@ interface ToastItemProps {
 }
 
 function ToastItem({ notification, duration, onDismiss }: ToastItemProps) {
+    const { t } = useAppLanguage();
     const type = notification.type ?? "info";
     const Icon = toastIcons[type];
 
@@ -76,9 +79,9 @@ function ToastItem({ notification, duration, onDismiss }: ToastItemProps) {
             <Icon className="toast__icon" aria-hidden="true" size={20} />
             <div className="toast__content">
                 {notification.title && (
-                    <p className="toast__title">{notification.title}</p>
+                    <p className="toast__title">{t(notification.title)}</p>
                 )}
-                <p className="toast__message">{notification.message}</p>
+                <p className="toast__message">{t(notification.message)}</p>
             </div>
             <button
                 className="toast__dismiss"

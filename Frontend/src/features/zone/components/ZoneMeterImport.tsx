@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import Button from "../../../shared/components/Button/Button";
 import { downloadCsv } from "./ZoneUtils";
@@ -49,6 +50,7 @@ export default function ZoneMeterImport({ customers, tariffPlans, onSaved, close
     onSaved: () => void;
     close: () => void;
 }) {
+    const { t } = useAppLanguage();
     const [rows, setRows] = useState<ImportRow[]>([]);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
@@ -120,7 +122,7 @@ export default function ZoneMeterImport({ customers, tariffPlans, onSaved, close
             }} /></label>
         {error && <p role="alert">{error}</p>}
         {!!rows.length && <table>
-            <thead><tr><th>Record</th><th>Meter</th><th>Owner email</th><th>Result</th></tr></thead>
+            <thead><tr><th>Record</th><th>{t("Meter")}</th><th>Owner email</th><th>Result</th></tr></thead>
             <tbody>{rows.map((row) => <tr key={row.line}><td>{row.line}</td><td>{row.input.meterNumber}</td>
                 <td>{row.input.email}</td><td>{row.error ?? (row.imported ? "Imported" : "Ready")}</td></tr>)}</tbody>
         </table>}

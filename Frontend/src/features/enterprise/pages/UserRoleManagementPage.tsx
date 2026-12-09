@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useMemo, useState } from "react";
 import Button from "../../../shared/components/Button/Button";
 import { ChartCard } from "../../../shared/components/ChartCard/ChartCard";
@@ -12,6 +13,7 @@ import { useAsync } from "../services/useEnterpriseData";
 type UserTab = "admins" | "consumers";
 
 export default function UserRoleManagementPage() {
+    const { t } = useAppLanguage();
     const [tab, setTab] = useState<UserTab>("admins");
     const [year, setYear] = useState<string | null>(null);
     const statuses = useAsync(getUserStatusByYear, []);
@@ -77,7 +79,7 @@ export default function UserRoleManagementPage() {
                 />
             </ChartCard>
 
-            <div className="ent-tabs" role="group" aria-label="User category">
+            <div className="ent-tabs" role="group" aria-label={t("User category")}>
                 <button
                     type="button"
                     aria-pressed={tab === "admins"}

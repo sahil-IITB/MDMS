@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace MDMS.Infrastructure.Services;
 
@@ -19,7 +20,8 @@ public sealed class ZoneAdminService(
     RoleManager<IdentityRole<Guid>> roleManager,
     IPasswordResetEmailSender emailSender,
     IConfiguration configuration,
-    TimeProvider timeProvider) : IZoneAdminService
+    TimeProvider timeProvider,
+    ILogger<ZoneAdminService> logger) : IZoneAdminService
 {
     private static readonly string[] TariffPlans = ["Residential · Standard"];
     private static readonly string[] TeamRoles = ["Zone Admin", "Field Operator", "Customer Support"];
@@ -652,11 +654,10 @@ public sealed class ZoneAdminService(
             PhoneNumber = phone.Trim(),
             ZoneId = zone.Id
         };
-        var password = $"Aa1!{Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16))}";
 
         await using (var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken))
         {
-            var result = await userManager.CreateAsync(user, password);
+            var result = await userManager.CreateAsync(user);
             if (result.Errors.Any(error => error.Code is "DuplicateEmail" or "DuplicateUserName"))
             {
                 throw new ZoneUserAlreadyExistsException();
@@ -683,10 +684,19 @@ public sealed class ZoneAdminService(
         var sent = true;
         try
         {
-            await emailSender.SendCredentialsAsync(email, password);
+            var resetPageUrl = configuration["Auth:PasswordReset:ResetPageUrl"]?.TrimEnd('/');
+            if (string.IsNullOrWhiteSpace(resetPageUrl))
+            {
+                throw new InvalidOperationException("Configure Auth:PasswordReset:ResetPageUrl to send MDMS account setup emails.");
+            }
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+            var setupLink = $"{resetPageUrl}/{Uri.EscapeDataString(encodedToken)}?email={Uri.EscapeDataString(email)}";
+            await emailSender.SendAccountSetupLinkAsync(email, setupLink);
         }
-        catch (Exception)
+        catch (Exception failure)
         {
+            logger.LogWarning("MDMS account setup email failed for user {UserId} ({FailureType}).", user.Id, failure.GetType().Name);
             sent = false;
         }
 

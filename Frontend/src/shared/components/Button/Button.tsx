@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import type { ButtonHTMLAttributes } from "react";
 import "./Button.css";
 
@@ -16,10 +17,11 @@ function Button({
     className="",
     ...props
 } : ButtonProps) {
+    const { t } = useAppLanguage();
     return (
         <button
             type={type}
-            className={`btn btn-${variant} btn-${size} ${fullWidth ? "btn-full-width" : ""} ${className}`} {...props}>{children}</button>
+            className={`btn btn-${variant} btn-${size} ${fullWidth ? "btn-full-width" : ""} ${className}`} {...props}>{typeof children === "string" ? t(children) : children}</button>
     );
 }
 

@@ -6,10 +6,13 @@ using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using MDMS.Domain.Enums;
+using MDMS.Infrastructure.Persistence;
 
 namespace MDMS.Infrastructure.Identity;
 
 public sealed class IdentityAuthService(
+    ApplicationDbContext db,
     UserManager<ApplicationUser> userManager,
     SignInManager<ApplicationUser> signInManager,
     IPasswordResetEmailSender passwordResetEmailSender,
@@ -54,8 +57,17 @@ public sealed class IdentityAuthService(
             return new AuthLoginResult(AuthLoginStatus.InvalidCredentials);
         }
 
-        await signInManager.SignInAsync(user, isPersistent: request.RememberMe);
         var roles = await userManager.GetRolesAsync(user);
+        if (roles.Contains("End-user") && await (
+            from account in db.CustomerAccounts
+            join zone in db.Zones on account.ZoneId equals (Guid?)zone.Id
+            where account.ApplicationUserId == user.Id && zone.Status == ZoneStatus.Deactivated
+            select account.Id).AnyAsync(cancellationToken))
+        {
+            return new AuthLoginResult(AuthLoginStatus.ZoneSuspended);
+        }
+
+        await signInManager.SignInAsync(user, isPersistent: request.RememberMe);
         var userDto = new AuthUserDto(
             user.Id,
             user.Email ?? normalizedEmail,

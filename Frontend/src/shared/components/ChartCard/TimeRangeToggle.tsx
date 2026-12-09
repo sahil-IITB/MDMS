@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import "./TimeRangeToggle.css";
 import { ALL_TIME_RANGES, type TimeRange } from "./timeRange";
 
@@ -16,8 +17,9 @@ export function TimeRangeToggle({
     options = ALL_TIME_RANGES,
     label = "Time range",
 }: TimeRangeToggleProps) {
+    const { t } = useAppLanguage();
     return (
-        <div className="trt" role="group" aria-label={label}>
+        <div className="trt" role="group" aria-label={t(label)}>
             {options.map((option) => (
                 <button
                     key={option}
@@ -26,7 +28,7 @@ export function TimeRangeToggle({
                     aria-pressed={option === value}
                     onClick={() => onChange(option)}
                 >
-                    {option}
+                    {t(option)}
                 </button>
             ))}
         </div>

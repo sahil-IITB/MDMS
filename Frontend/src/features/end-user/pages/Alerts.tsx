@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarClock, CircleCheck, Clock3, ReceiptText, Wrench, Zap } from "lucide-react";
@@ -12,6 +13,7 @@ import {
     getEndUserNotifications,
     markAllNotificationsRead,
     markNotificationRead,
+    notificationsChangedEvent,
 } from "../services/notificationService";
 import type { EndUserNotification, NotificationType } from "../types/notification";
 import "./Alerts.css";
@@ -22,6 +24,8 @@ const TYPE_LABELS: Record<NotificationType, string> = {
     "payment-received": "Payment received",
     "high-consumption": "High consumption",
     maintenance: "Maintenance",
+    Payment: "Payment",
+    Reading: "Meter reading",
 };
 
 const TYPE_ICONS: Record<NotificationType, ReactNode> = {
@@ -30,6 +34,8 @@ const TYPE_ICONS: Record<NotificationType, ReactNode> = {
     "payment-received": <CircleCheck size={19} />,
     "high-consumption": <Zap size={19} />,
     maintenance: <Wrench size={19} />,
+    Payment: <ReceiptText size={19} />,
+    Reading: <Zap size={19} />,
 };
 
 const TYPE_VARIANTS: Record<NotificationType, StatusBadgeVariant> = {
@@ -38,10 +44,12 @@ const TYPE_VARIANTS: Record<NotificationType, StatusBadgeVariant> = {
     "payment-received": "success",
     "high-consumption": "danger",
     maintenance: "neutral",
+    Payment: "info",
+    Reading: "info",
 };
 
-function formatTimestamp(value: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatTimestamp(value: string, locale: string) {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -56,6 +64,7 @@ type NotificationsState =
     | null;
 
 function Alerts() {
+    const { locale, t } = useAppLanguage();
     const navigate = useNavigate();
     const table = useEndUserTableUrl("date");
     const filter = table.params.get("filter") === "unread" ? "unread" : "all";
@@ -99,6 +108,12 @@ function Alerts() {
         };
     }, [page, queryKey, unreadOnly, search, descending]);
 
+    useEffect(() => {
+        const refresh = () => setRefreshVersion((version) => version + 1);
+        window.addEventListener(notificationsChangedEvent, refresh);
+        return () => window.removeEventListener(notificationsChangedEvent, refresh);
+    }, []);
+
     const currentRequest = requestState?.queryKey === queryKey ? requestState : null;
     const loading = currentRequest === null;
     const notifications = currentRequest?.status === "success" ? currentRequest.notifications : [];
@@ -112,7 +127,6 @@ function Alerts() {
 
     const refreshAfterRead = () => {
         if (unreadOnly) setPage(1);
-        setRefreshVersion((version) => version + 1);
     };
 
     const handleMarkRead = async (notificationId: string) => {
@@ -152,16 +166,16 @@ function Alerts() {
                 description="Stay up to date with your bills, payments, meter activity, and service updates."
             />
 
-            <section className="alerts-panel" aria-label="Notifications">
+            <section className="alerts-panel" aria-label={t("Notifications")}>
                 <div className="alerts-panel__header">
                     <div className="alerts-panel__heading">
                         <span className="alerts-panel__icon"><Bell size={19} /></span>
                         <div>
-                            <h2>Notifications</h2>
-                            <p aria-live="polite">{loading ? "Loading notifications…" : `${totalItems} ${filter === "unread" ? "unread " : ""}notifications`}</p>
+                            <h2>{t("Notifications")}</h2>
+                            <p aria-live="polite">{loading ? t("Loading notifications…") : t(filter === "unread" ? "{count} unread notifications" : "{count} notifications", { count: totalItems })}</p>
                         </div>
                     </div>
-                    <div className="alerts-filter" role="group" aria-label="Filter notifications">
+                    <div className="alerts-filter" role="group" aria-label={t("Filter notifications")}>
                         <Button
                             type="button"
                             size="sm"
@@ -182,13 +196,13 @@ function Alerts() {
                         </Button>
                     </div>
                     <div className="alerts-filter">
-                        <input className="alerts-query-control" type="search" aria-label="Search notifications"
-                            value={search} maxLength={120} placeholder="Search notifications"
+                        <input className="alerts-query-control" type="search" aria-label={t("Search notifications")}
+                            value={search} maxLength={120} placeholder={t("Search notifications")}
                             onChange={(event) => table.filter("search", event.target.value)} />
-                        <select className="alerts-query-control" aria-label="Notification order" value={descending ? "desc" : "asc"}
+                        <select className="alerts-query-control" aria-label={t("Notification order")} value={descending ? "desc" : "asc"}
                             onChange={(event) => table.filter("order", event.target.value)}>
-                            <option value="desc">Newest first</option>
-                            <option value="asc">Oldest first</option>
+                            <option value="desc">{t("Newest first")}</option>
+                            <option value="asc">{t("Oldest first")}</option>
                         </select>
                     </div>
                     {hasUnreadNotifications && (
@@ -204,9 +218,9 @@ function Alerts() {
                     )}
                 </div>
 
-                {mutationError ? <div className="alerts-error" role="alert">{mutationError}</div> : null}
+                {mutationError ? <div className="alerts-error" role="alert">{t(mutationError)}</div> : null}
                 {error ? (
-                    <div className="alerts-error" role="alert">{error}</div>
+                    <div className="alerts-error" role="alert">{t(error)}</div>
                 ) : currentRequest?.status === "success" && notifications.length === 0 ? (
                     <EmptyState
                         className="alerts-empty"
@@ -217,7 +231,7 @@ function Alerts() {
                 ) : (
                     <div className="alerts-list" aria-busy={loading}>
                         {loading ? (
-                            <div className="alerts-loading" role="status"><Clock3 size={18} /> Loading notifications…</div>
+                            <div className="alerts-loading" role="status"><Clock3 size={18} /> {t("Loading notifications…")}</div>
                         ) : notifications.map((notification) => (
                             <article
                                 className={`alert-item${notification.isRead ? "" : " alert-item--unread"}`}
@@ -228,15 +242,15 @@ function Alerts() {
                                 </span>
                                 <div className="alert-item__content">
                                     <div className="alert-item__title-row">
-                                        <h3>{notification.title}</h3>
-                                        {!notification.isRead && <span className="alert-item__unread-dot" aria-label="Unread" />}
+                                        <h3>{t(notification.title)}</h3>
+                                        {!notification.isRead && <span className="alert-item__unread-dot" aria-label={t("Unread")} />}
                                     </div>
-                                    <p className="alert-item__message">{notification.message}</p>
+                                    <p className="alert-item__message">{t(notification.message)}</p>
                                     <div className="alert-item__meta">
                                         <StatusBadge status={notification.type} variant={TYPE_VARIANTS[notification.type]}>
                                             {TYPE_LABELS[notification.type]}
                                         </StatusBadge>
-                                        <span className="alert-item__time"><Clock3 size={13} />{formatTimestamp(notification.createdAt)}</span>
+                                        <span className="alert-item__time"><Clock3 size={13} />{formatTimestamp(notification.createdAt, locale)}</span>
                                     </div>
                                 </div>
                                 {notification.actionLabel && notification.actionTo || !notification.isRead ? (
@@ -248,7 +262,7 @@ function Alerts() {
                                                 size="sm"
                                                 className="alert-item__action"
                                                 onClick={() => {
-                                                    if (notification.actionTo) navigate(notification.actionTo);
+                                                    if (notification.actionTo) navigate(notification.actionTo === "/user/readings" ? "/user/meter-data" : notification.actionTo);
                                                 }}
                                             >
                                                 {notification.actionLabel}
@@ -275,7 +289,7 @@ function Alerts() {
 
                 {totalItems > 0 ? (
                     <footer className="alerts-panel__footer">
-                        <span>Notifications are shown newest first.</span>
+                        <span>{t(descending ? "Notifications are shown newest first." : "Notifications are shown oldest first.")}</span>
                         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
                     </footer>
                 ) : null}

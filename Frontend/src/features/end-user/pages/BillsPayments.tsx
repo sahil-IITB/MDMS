@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, CalendarDays, ReceiptText } from "lucide-react";
@@ -14,21 +15,15 @@ import type { Bill, BillStatus, BillsQuery, Payment } from "../types/bill";
 import { getUserPayments } from "../services/billsService";
 import "./BillsPayments.css";
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-});
-
-function formatBillMonth(month: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatBillMonth(month: string, locale = "en-IN") {
+    return new Intl.DateTimeFormat(locale, {
         month: "long",
         year: "numeric",
     }).format(new Date(`${month}-01T00:00:00`));
 }
 
-function formatDate(date: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatDate(date: string, locale = "en-IN") {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -36,6 +31,13 @@ function formatDate(date: string) {
 }
 
 function BillsPayments() {
+    const { locale, t } = useAppLanguage();
+    const currencyFormatter = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2,
+    });
+
     const navigate = useNavigate();
     const table = useEndUserTableUrl("month");
     const { page, setPage, sort, descending } = table;
@@ -114,21 +116,21 @@ function BillsPayments() {
             header: "Billing month",
             accessor: "month",
             sortable: true,
-            render: (bill) => <span className="bill-month">{formatBillMonth(bill.month)}</span>,
+            render: (bill) => <span className="bill-month">{formatBillMonth(bill.month, locale)}</span>,
         },
         {
             key: "amount",
             header: "Amount",
             accessor: "amount",
             sortable: true,
-            render: (bill) => <span className="bill-amount">{CURRENCY_FORMATTER.format(bill.amount)}</span>,
+            render: (bill) => <span className="bill-amount">{currencyFormatter.format(bill.amount)}</span>,
         },
         {
             key: "dueDate",
             header: "Due date",
             accessor: "dueDate",
             sortable: true,
-            render: (bill) => formatDate(bill.dueDate),
+            render: (bill) => formatDate(bill.dueDate, locale),
         },
         {
             key: "status",
@@ -149,7 +151,7 @@ function BillsPayments() {
                     className="bill-action-button"
                     onClick={() => navigate(`/user/bills/${bill.id}`)}
                 >
-                    View
+                    {t("View")}
                     <ArrowUpRight size={14} aria-hidden="true" />
                 </Button>
             ),
@@ -162,11 +164,19 @@ function BillsPayments() {
             header: "Payment date",
             accessor: "paymentDate",
             sortable: true,
-            render: (payment) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric" }).format(new Date(payment.paymentDate)),
+            render: (payment) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date(payment.paymentDate)),
         },
-        { key: "billMonthLabel", header: "Bill", accessor: "billMonthLabel", sortable: true },
-        { key: "amount", header: "Amount", accessor: "amount", sortable: true, render: (payment) => CURRENCY_FORMATTER.format(payment.amount) },
-        { key: "method", header: "Method", accessor: "method" },
+        {
+            key: "billMonthLabel",
+            header: "Bill",
+            accessor: "billMonthLabel",
+            sortable: true,
+            render: (payment) => payment.billingMonth
+                ? formatBillMonth(payment.billingMonth.slice(0, 7), locale)
+                : payment.billMonthLabel,
+        },
+        { key: "amount", header: "Amount", accessor: "amount", sortable: true, render: (payment) => currencyFormatter.format(payment.amount) },
+        { key: "method", header: "Method", accessor: "method", render: (payment) => t(payment.method) },
         { key: "transactionId", header: "Transaction ID", accessor: "transactionId" },
         { key: "status", header: "Status", render: (payment) => <StatusBadge status={payment.status} variant={payment.status === "Successful" ? "success" : "danger"} /> },
     ];
@@ -187,16 +197,16 @@ function BillsPayments() {
                 actions={(
                     <div className="bills-page__total" aria-live="polite">
                         <ReceiptText size={17} />
-                        <span>{isLoading ? "Loading bills" : `${totalItems} bills`}</span>
+                        <span>{isLoading ? t("Loading bills") : t("{count} bills", { count: totalItems })}</span>
                     </div>
                 )}
             />
 
-            <section className="bills-panel" aria-label="Bill history">
+            <section className="bills-panel" aria-label={t("Bill history")}>
                 <div className="bills-panel__toolbar">
                     <div className="bills-panel__intro">
-                        <h2>Bill history</h2>
-                        <p>Latest bills appear first.</p>
+                        <h2>{t("Bill history")}</h2>
+                        <p>{t("Latest bills appear first.")}</p>
                     </div>
                     <SearchFilter
                         className="bills-panel__filters"
@@ -221,7 +231,7 @@ function BillsPayments() {
                 </div>
 
                 {error ? (
-                    <div className="bills-page__error" role="alert">{error}</div>
+                    <div className="bills-page__error" role="alert">{t(error)}</div>
                 ) : currentRequest?.state === "success" && bills.length === 0 ? (
                     <EmptyState
                         className="bills-page__empty"
@@ -242,22 +252,22 @@ function BillsPayments() {
                 )}
 
                 <div className="bills-panel__footer">
-                    <p>All bills are generated on the 1st of every month.</p>
+                    <p>{t("All bills are generated on the 1st of every month.")}</p>
                     {totalItems > 0 ? (
                         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
                     ) : null}
                 </div>
             </section>
 
-            <section className="bills-panel" aria-label="Payment history">
+            <section className="bills-panel" aria-label={t("Payment history")}>
                 <div className="bills-panel__toolbar">
                     <div className="bills-panel__intro">
-                        <h2>Payment history</h2>
+                        <h2>{t("Payment history")}</h2>
                         <p>Payments recorded for your bills.</p>
                     </div>
                 </div>
                 {paymentsError ? (
-                    <div className="bills-page__error" role="alert">{paymentsError}</div>
+                    <div className="bills-page__error" role="alert">{t(paymentsError)}</div>
                 ) : payments.length === 0 && !paymentsLoading ? (
                     <EmptyState
                         className="bills-page__empty"

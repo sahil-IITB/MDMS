@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import type { TimeRange } from "../../../shared/components/ChartCard/TimeRangeToggle";
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -14,6 +15,7 @@ import { useZoneData } from "../components/ZoneHooks";
 import "./ZoneDashboard.css";
 
 export function ZoneDashboard() {
+    const { t } = useAppLanguage();
     const { data: profiles } = useZoneData<ZoneProfile>("zones");
     const { data: statsRecords } = useZoneData<ZoneDashboardStats>("zoneDashboardStats");
     const { data: alerts } = useZoneData<ZoneAlert>("zoneAlerts");
@@ -49,7 +51,7 @@ export function ZoneDashboard() {
                     </AreaChart></ResponsiveContainer>
                 </ChartCard>
                 <ChartCard title="Meter connectivity" subtitle="Current fleet status" height={300}>
-                    <div className="za-donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusData} dataKey="value" nameKey="name" innerRadius={68} outerRadius={98} paddingAngle={3} stroke="none">{statusData.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip {...tooltipProps()} /></PieChart></ResponsiveContainer><div className="za-donut-center"><strong>{(stats?.totalMeters ?? 0).toLocaleString("en-IN")}</strong><span>Total meters</span></div></div>
+                    <div className="za-donut-wrap"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={statusData} dataKey="value" nameKey="name" innerRadius={68} outerRadius={98} paddingAngle={3} stroke="none">{statusData.map((item) => <Cell key={item.name} fill={item.color} />)}</Pie><Tooltip {...tooltipProps()} /></PieChart></ResponsiveContainer><div className="za-donut-center"><strong>{(stats?.totalMeters ?? 0).toLocaleString("en-IN")}</strong><span>{t("Total meters")}</span></div></div>
                     <div className="za-legend">{statusData.map((item) => <span key={item.name}><i style={{ background: item.color }} />{item.name}<strong>{item.value.toLocaleString("en-IN")}</strong></span>)}</div>
                 </ChartCard>
             </div>
@@ -57,7 +59,7 @@ export function ZoneDashboard() {
                 <Panel title="Needs attention" subtitle="Alerts and equipment requiring follow-up" action={<Link className="za-text-link" to="/zone/alerts">View all <ChevronRight size={15} /></Link>}>
                     <div className="za-compact-list">{alerts.filter((alert) => alert.status !== "Resolved").slice(0, 4).map((alert) => <Link className="za-alert-row" to="/zone/alerts" key={alert.id}><span className={`za-alert-row__icon za-alert-row__icon--${alert.severity.toLowerCase()}`}><AlertTriangle size={17} /></span><span className="za-alert-row__content"><strong>{alert.title}</strong><small>{alert.meterNumber} · {alert.location}</small></span><StatusBadge status={alert.severity} /><span className="za-alert-row__time">{alert.createdAt}</span></Link>)}</div>
                 </Panel>
-                <Panel title="Meter sync status" subtitle="Recent fleet communication" action={<Link className="za-text-link" to="/zone/meters">Meter inventory <ChevronRight size={15} /></Link>}>
+                <Panel title="Meter sync status" subtitle="Recent fleet communication" action={<Link className="za-text-link" to="/zone/meters">{t("Meter inventory")} <ChevronRight size={15} /></Link>}>
                     <div className="za-sync-summary"><span className="za-sync-summary__icon"><RefreshCw size={19} /></span><div><strong>{(stats?.onlineMeters ?? 0).toLocaleString("en-IN")} meters synced</strong><small>Last fleet sync completed {stats?.lastFleetSync ?? "—"}</small></div><StatusBadge status="Healthy" variant="success" /></div>
                     <div className="za-progress"><span style={{ width: `${stats?.onlineRate ?? 0}%` }} /></div><div className="za-sync-foot"><span>{stats?.onlineRate ?? 0}% reporting within 15 minutes</span><span>{stats?.metersNeedingReview ?? 0} need review</span></div>
                     <div className="za-coverage-note"><MapPin size={15} /> Highest coverage: {stats?.highestCoverageArea ?? "—"} · {stats?.highestCoveragePercent ?? 0}% online</div>

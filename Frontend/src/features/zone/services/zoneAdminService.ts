@@ -1,3 +1,4 @@
+import { notificationsChangedEvent } from "../../end-user/services/notificationService";
 import type { ZoneConsumer, ZoneMeter } from "../types/zoneAdmin";
 import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
 
@@ -126,6 +127,7 @@ export async function updateZoneRecord<T extends { id: string }>(
     } else {
         throw new Error(`Updating zone records is not supported for ${resource}.`);
     }
+    if (resource === "zoneAlerts") window.dispatchEvent(new Event(notificationsChangedEvent));
     return response.data;
 }
 

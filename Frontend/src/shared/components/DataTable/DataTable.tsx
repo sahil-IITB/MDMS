@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import { useMemo, useState, type ReactNode } from "react";
 import "./DataTable.css";
 
@@ -43,6 +44,7 @@ function DataTable<T>({
     className = "",
     serverSort,
 }: DataTableProps<T>) {
+    const { t } = useAppLanguage();
     const [localSort, setLocalSort] = useState<TableSort | null>(null);
     const sort = serverSort?.value ?? localSort;
 
@@ -97,7 +99,7 @@ function DataTable<T>({
         <div className={`data-table ${className}`.trim()}>
             <div className="data-table__wrapper">
                 <table className="data-table__table">
-                    {caption && <caption className="data-table__caption">{caption}</caption>}
+                    {caption && <caption className="data-table__caption">{t(caption)}</caption>}
 
                     <thead>
                         <tr>
@@ -123,7 +125,7 @@ function DataTable<T>({
                                                 className="data-table__sort"
                                                 onClick={() => handleSort(column)}
                                             >
-                                                <span>{column.header}</span>
+                                                <span>{typeof column.header === "string" ? t(column.header) : column.header}</span>
                                                 <span
                                                     className={`data-table__sort-icon ${
                                                         isSorted ? "data-table__sort-icon--active" : ""
@@ -138,7 +140,7 @@ function DataTable<T>({
                                                 </span>
                                             </button>
                                         ) : (
-                                            column.header
+                                            typeof column.header === "string" ? t(column.header) : column.header
                                         )}
                                     </th>
                                 );
@@ -154,7 +156,7 @@ function DataTable<T>({
                                     colSpan={columns.length}
                                     role="status"
                                 >
-                                    {loadingMessage}
+                                    {t(loadingMessage)}
                                 </td>
                             </tr>
                         ) : sortedData.length === 0 ? (
@@ -163,7 +165,7 @@ function DataTable<T>({
                                     className="data-table__status"
                                     colSpan={columns.length}
                                 >
-                                    {emptyMessage}
+                                    {typeof emptyMessage === "string" ? t(emptyMessage) : emptyMessage}
                                 </td>
                             </tr>
                         ) : (
