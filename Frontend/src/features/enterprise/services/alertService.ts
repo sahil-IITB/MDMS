@@ -1,3 +1,4 @@
+import { notificationsChangedEvent } from "../../end-user/services/notificationService";
 import BackendAPI from "../../../services/backendApi";
 import { getCsrfToken } from "../../auth/services/authService";
 import type {
@@ -37,6 +38,7 @@ export async function updateAlertStatus(
         { status },
         { headers: { "X-XSRF-TOKEN": token } },
     );
+    window.dispatchEvent(new Event(notificationsChangedEvent));
 }
 
 export async function getOpenCriticalAlertCount(): Promise<number> {

@@ -61,6 +61,7 @@ public sealed class AuthController(
                 Detail = result.Status switch
                 {
                     AuthLoginStatus.UnknownEmail => "No account matches this email address.",
+                    AuthLoginStatus.ZoneSuspended => "Your zone has been suspended. Contact your administrator to restore sign-in access.",
                     AuthLoginStatus.Inactive => "This account has been deactivated. Contact your administrator.",
                     AuthLoginStatus.LockedOut => "Too many sign-in attempts. Wait and try again.",
                     _ => "The password is incorrect."

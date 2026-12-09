@@ -21,6 +21,17 @@ internal sealed class ResendPasswordResetEmailSender(
         message.TextBody = $"We received a request to reset the password for {email}.\n\nReset your password: {resetLink}\n\nThis link expires in one hour. If you did not request a reset, you can ignore this email.";
         await SendAsync(message, cancellationToken);
     }
+    public async Task SendAccountSetupLinkAsync(
+        string email, string setupLink, CancellationToken cancellationToken = default)
+    {
+        var message = CreateMessage(email);
+        message.Subject = "Your MDMS account has been created";
+        var safeLink = HtmlEncoder.Default.Encode(setupLink);
+        message.HtmlBody = $"<p>Your zone administrator created an MDMS account for you.</p><p><a href=\"{safeLink}\">Set your MDMS password</a></p><p>This link expires in one hour. You can request a new link from the MDMS sign-in page.</p>";
+        message.TextBody = $"Your zone administrator created an MDMS account for you. Set your password: {setupLink}\n\nThis link expires in one hour.";
+        await SendAsync(message, cancellationToken);
+    }
+
     public async Task SendCredentialsAsync(string email, string password)
     {
         var message = CreateMessage(email);

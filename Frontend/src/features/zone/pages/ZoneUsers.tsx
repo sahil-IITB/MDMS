@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState, type FormEvent } from "react";
 import { isAxiosError } from "axios";
 import { CheckCircle2, Clock3, Users } from "lucide-react";
@@ -58,6 +59,7 @@ function ConsumerForm({ consumer, save, cancel }: {
 }
 
 export function ZoneUsers() {
+    const { t } = useAppLanguage();
     const table = useZoneTable<ZoneConsumer>("consumers", "name");
     const { data, loading, error } = table;
     const { search, status } = table.query;
@@ -199,7 +201,7 @@ export function ZoneUsers() {
                     const { consumer, credentialsSent } = await saveZoneConsumer(input, form.consumer?.id);
                     table.refresh();
                     setForm(null);
-                    if (credentialsSent) notify(`${consumer.name} was saved.`);
+                    if (credentialsSent) notify(t(form.consumer ? "{name} was saved." : "{name} was added and a setup email was sent.", { name: consumer.name }));
                     else notify("Customer added. Email delivery failed. Ask the customer to use Forgot password.", "error");
                 }} />
             </Modal>}

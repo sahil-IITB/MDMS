@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import type { ReactNode } from "react";
 import { TimeRangeToggle, type TimeRange } from "./TimeRangeToggle";
 import "./ChartCard.css";
@@ -31,19 +32,20 @@ export function ChartCard({
     height = 300,
     children,
 }: ChartCardProps) {
+    const { t } = useAppLanguage();
     let body: ReactNode = children;
     if (loading) {
         body = <div className="chart-card__skeleton" style={{ height }} aria-busy="true" />;
     } else if (error) {
         body = (
             <div className="chart-card__state" style={{ height }} role="alert">
-                {error}
+                {t(error)}
             </div>
         );
     } else if (isEmpty) {
         body = (
             <div className="chart-card__state" style={{ height }}>
-                {emptyMessage}
+                {t(emptyMessage)}
             </div>
         );
     }
@@ -52,8 +54,8 @@ export function ChartCard({
         <section className="chart-card">
             <header className="chart-card__header">
                 <div>
-                    <h3 className="chart-card__title">{title}</h3>
-                    {subtitle ? <p className="chart-card__subtitle">{subtitle}</p> : null}
+                    <h3 className="chart-card__title">{t(title)}</h3>
+                    {subtitle ? <p className="chart-card__subtitle">{t(subtitle)}</p> : null}
                 </div>
                 <div className="chart-card__controls">
                     {actions}

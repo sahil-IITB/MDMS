@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import type { ReportPeriod } from "../types/enterprise.types";
 import EnterpriseZoneMap from "../components/EnterpriseZoneMap";
 import { useState, type FormEvent } from "react";
@@ -20,6 +21,7 @@ import { formatNumber } from "../components/format";
 import "./EnterpriseDashboardPage.css";
 
 export default function EnterpriseDashboardPage() {
+    const { locale, t } = useAppLanguage();
     const stats = useAsync(getEnterpriseDashboard, []);
     const averages = useAsync(getZoneAverages, []);
     const [consumptionRange, setConsumptionRange] = useState<ReportPeriod>("Month");
@@ -74,14 +76,14 @@ export default function EnterpriseDashboardPage() {
             <div className="ent-grid-3">
                 <StatCard
                     label="Total zones"
-                    value={stats.data ? formatNumber(stats.data.totalZones) : "—"}
+                    value={stats.data ? formatNumber(stats.data.totalZones, locale) : "—"}
                     loading={stats.loading && !stats.data}
                     linkLabel="Zones"
                     linkTo="/enterprise/zones"
                 />
                 <StatCard
                     label="Total meters"
-                    value={stats.data ? formatNumber(stats.data.totalMeters) : "—"}
+                    value={stats.data ? formatNumber(stats.data.totalMeters, locale) : "—"}
                     loading={stats.loading && !stats.data}
                     linkLabel="Meters"
                     linkTo="/enterprise/meters"
@@ -90,7 +92,7 @@ export default function EnterpriseDashboardPage() {
                     label="Critical alerts"
                     value={
                         stats.data
-                            ? formatNumber(stats.data.openCriticalAlertCount)
+                            ? formatNumber(stats.data.openCriticalAlertCount, locale)
                             : "—"
                     }
                     hint="Open critical alerts"
@@ -104,7 +106,7 @@ export default function EnterpriseDashboardPage() {
                 <h3 id="bill-generation-title">Generate monthly bills</h3>
                 <form className="ent-bill-generation" onSubmit={submitBillGeneration}>
                     <label className="ent-field">
-                        Billing month
+                        {t("Billing month")}
                         <input
                             type="month"
                             value={billingMonth}

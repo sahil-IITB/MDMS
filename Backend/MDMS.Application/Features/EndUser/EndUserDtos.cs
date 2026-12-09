@@ -41,6 +41,7 @@ public sealed record PaymentDto(
     Guid Id,
     Guid BillId,
     string BillMonthLabel,
+    DateOnly BillingMonth,
     DateTimeOffset PaymentDate,
     decimal Amount,
     string Method,

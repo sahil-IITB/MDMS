@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import { useId, type ReactNode } from "react";
 import "./EmptyState.css";
 
@@ -16,6 +17,7 @@ function EmptyState({
     action,
     className = "",
 }: EmptyStateProps) {
+    const { t } = useAppLanguage();
     const titleId = useId();
 
     return (
@@ -43,11 +45,11 @@ function EmptyState({
             </div>
 
             <h2 className="empty-state__title" id={titleId}>
-                {title}
+                {t(title)}
             </h2>
 
             {description && (
-                <p className="empty-state__description">{description}</p>
+                <p className="empty-state__description">{t(description)}</p>
             )}
 
             {action && <div className="empty-state__action">{action}</div>}

@@ -134,7 +134,7 @@ function Header({
 
             {/* Header Actions */}
             <div className="header__actions">
-                <select className="header__language" aria-label="Language" value={language}
+                <select className="header__language" aria-label={translateLabel("Language", language)} value={language}
                     onChange={(event) => onLanguageChange(event.target.value === "hi" ? "hi" : "en")}>
                     <option value="en">English</option>
                     <option value="hi">हिन्दी</option>
@@ -168,7 +168,7 @@ function Header({
 
                         <span className="header__user-info">
                             <span className="header__user-name">MDMS User</span>
-                            <span className="header__user-role">{role}</span>
+                            <span className="header__user-role">{translateLabel(role, language)}</span>
                         </span>
                         <ChevronDown className="header__user-chevron" size={15} aria-hidden="true" />
                     </button>

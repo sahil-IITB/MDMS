@@ -6,7 +6,8 @@ public enum AuthLoginStatus
     InvalidCredentials,
     LockedOut,
     Inactive,
-    UnknownEmail
+    UnknownEmail,
+    ZoneSuspended
 }
 
 public sealed record AuthLoginResult(

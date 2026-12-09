@@ -6,8 +6,8 @@ import '../../theme/theme.css';
 import './AppLayout.css';
 import { useTheme } from "../../context/useTheme";
 import type { AuthUser } from "../../../features/auth/services/authService";
-import type { Theme } from "../../context/ThemeContext";
-import type { AppLanguage } from "../i18n";
+import { LanguageContext } from "../LanguageContext";
+import { translateLabel, type AppLanguage } from "../i18n";
 import { useIdleLogout } from "./useIdleLogout";
 
 /**
@@ -31,20 +31,10 @@ function AppLayout() {
 }
 
 function AccountLayout({ user }: { user: AuthUser }) {
-    const { theme: defaultTheme } = useTheme();
-    const themeKey = `mdms-theme-${user.id}`;
+    const { theme, toggleTheme } = useTheme();
     const languageKey = `mdms-language-${user.id}`;
-    const [theme, setTheme] = useState<Theme>(() => {
-        const stored = localStorage.getItem(themeKey);
-        return stored === "light" || stored === "dark" ? stored : defaultTheme;
-    });
     const [language, setLanguage] = useState<AppLanguage>(() => localStorage.getItem(languageKey) === "hi" ? "hi" : "en");
     const needsRetry = useIdleLogout(user.id);
-    const toggleTheme = () => {
-        const next = theme === "light" ? "dark" : "light";
-        localStorage.setItem(themeKey, next);
-        setTheme(next);
-    };
     const updateLanguage = (value: AppLanguage) => {
         localStorage.setItem(languageKey, value);
         setLanguage(value);
@@ -57,28 +47,30 @@ function AccountLayout({ user }: { user: AuthUser }) {
           : "Consumer";
 
     if (needsRetry) return <main role="alert" style={{ padding: "2rem" }}>
-        <h1>Session expired</h1>
-        <p>Waiting for the server to finish signing you out.</p>
+        <h1>{translateLabel("Session expired", language)}</h1>
+        <p>{translateLabel("Waiting for the server to finish signing you out.", language)}</p>
     </main>;
 
     return (
-        <div lang={language} className={`app-layout app-layout--${theme}`} data-theme={theme}>
-            <Sidebar language={language} />
+        <LanguageContext.Provider value={language}>
+            <div lang={language} className={`app-layout app-layout--${theme}`} data-theme={theme}>
+                <Sidebar language={language} />
 
-            <div className="app-layout__main">
-                <Header
-                    theme={theme}
-                    onToggleTheme={toggleTheme}
-                    role={role}
-                    language={language}
-                    onLanguageChange={updateLanguage}
-                />
+                <div className="app-layout__main">
+                    <Header
+                        theme={theme}
+                        onToggleTheme={toggleTheme}
+                        role={role}
+                        language={language}
+                        onLanguageChange={updateLanguage}
+                    />
 
-                <main className="app-layout__content">
-                    <Outlet />
-                </main>
+                    <main className="app-layout__content">
+                        <Outlet />
+                    </main>
+                </div>
             </div>
-        </div>
+        </LanguageContext.Provider>
     );
 }
 

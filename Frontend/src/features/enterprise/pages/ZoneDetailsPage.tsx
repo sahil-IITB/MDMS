@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import Button from "../../../shared/components/Button/Button";
 import EmptyState from "../../../shared/components/EmptyState/EmptyState";
@@ -15,6 +16,7 @@ import "./ZoneDetailsPage.css";
 type ZoneView = "meters" | "users";
 
 export default function ZoneDetailsPage() {
+    const { locale, t } = useAppLanguage();
     const { zoneId = "" } = useParams<{ zoneId: string }>();
     const zone = useAsync(() => getZoneById(zoneId), [zoneId]);
     const summary = useAsync(() => getZoneSummary(zoneId), [zoneId]);
@@ -63,7 +65,7 @@ export default function ZoneDetailsPage() {
     const summaryData = summary.data;
     const cardsLoading = summary.loading && !summaryData;
     const summaryValue = (value: number | undefined) =>
-        value === undefined ? "—" : formatNumber(value);
+        value === undefined ? "—" : formatNumber(value, locale);
 
     return (
         <div className="ent-page">
@@ -79,15 +81,15 @@ export default function ZoneDetailsPage() {
 
             <section className="ent-card">
                 <dl className="ent-details">
-                    <dt>Status</dt>
+                    <dt>{t("Status")}</dt>
                     <dd>
                         <StatusBadge status={zoneData.status} />
                     </dd>
-                    <dt>Assigned admin</dt>
+                    <dt>{t("Assigned admin")}</dt>
                     <dd>{zoneData.adminName || "—"}</dd>
-                    <dt>Pincode</dt>
+                    <dt>{t("Pincode")}</dt>
                     <dd>{zoneData.pincode ?? "Not provided"}</dd>
-                    <dt>Description</dt>
+                    <dt>{t("Description")}</dt>
                     <dd>{zoneData.description || "—"}</dd>
                 </dl>
             </section>
@@ -126,20 +128,20 @@ export default function ZoneDetailsPage() {
                 />
             </div>
 
-            <div className="ent-tabs" role="group" aria-label="Zone data view">
+            <div className="ent-tabs" role="group" aria-label={t("Zone data view")}>
                 <button
                     type="button"
                     aria-pressed={view === "meters"}
                     onClick={() => setView("meters")}
                 >
-                    Meters
+                    {t("Meters")}
                 </button>
                 <button
                     type="button"
                     aria-pressed={view === "users"}
                     onClick={() => setView("users")}
                 >
-                    Users
+                    {t("Users")}
                 </button>
             </div>
 

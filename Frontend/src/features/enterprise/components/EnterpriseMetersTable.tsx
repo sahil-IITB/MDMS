@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import { isAxiosError } from "axios";
 import Button from "../../../shared/components/Button/Button";
@@ -32,6 +33,7 @@ export function EnterpriseMetersTable({
     showZoneColumn = false,
     showZoneFilter = false,
 }: EnterpriseMetersTableProps) {
+    const { locale } = useAppLanguage();
     const table = useServerTable({
         urlPrefix: zoneId ? "meters." : undefined,
         sortBy: "meterNo",
@@ -131,7 +133,7 @@ export function EnterpriseMetersTable({
             key: "lastReading",
             header: "Last reading",
             sortable: true,
-            render: (meter) => formatDateTime(meter.lastReading),
+            render: (meter) => formatDateTime(meter.lastReading, locale),
         },
     ];
 
@@ -239,7 +241,7 @@ export function EnterpriseMetersTable({
                         },
                         {
                             label: "Installed on",
-                            value: formatDate(selected.installedOn),
+                            value: formatDate(selected.installedOn, locale),
                         },
                         {
                             label: "Tariff category",
@@ -247,7 +249,7 @@ export function EnterpriseMetersTable({
                         },
                         {
                             label: "Last reading",
-                            value: formatDateTime(selected.lastReading),
+                            value: formatDateTime(selected.lastReading, locale),
                         },
                     ]}
                 />

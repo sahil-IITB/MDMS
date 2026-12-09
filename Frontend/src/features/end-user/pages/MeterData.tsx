@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEndUserTableUrl } from "../services/useEndUserTableUrl";
 import { useEffect, useState } from "react";
 import { Activity, CalendarDays, Gauge } from "lucide-react";
@@ -27,8 +28,8 @@ function getMonthStart() {
     return toLocalDateInput(new Date(today.getFullYear(), today.getMonth(), 1));
 }
 
-function formatDate(value: string) {
-    return new Intl.DateTimeFormat("en-IN", {
+function formatDate(value: string, locale: string) {
+    return new Intl.DateTimeFormat(locale, {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -46,6 +47,7 @@ type ChartState =
     | null;
 
 function MeterData() {
+    const { locale, t } = useAppLanguage();
     const today = toLocalDateInput(new Date());
     const table = useEndUserTableUrl("date");
     const { page, setPage, sort, descending } = table;
@@ -129,7 +131,7 @@ function MeterData() {
             header: "Date",
             accessor: "date",
             sortable: true,
-            render: (reading) => formatDate(reading.date),
+            render: (reading) => formatDate(reading.date, locale),
         },
         {
             key: "reading",
@@ -169,12 +171,12 @@ function MeterData() {
                 description="Review detailed readings and compare your electricity usage over time."
             />
 
-            <section className="meter-date-filter" aria-label="Meter reading date range">
+            <section className="meter-date-filter" aria-label={t("Meter reading date range")}>
                 <div className="meter-date-filter__heading">
                     <span className="meter-date-filter__icon"><CalendarDays size={18} /></span>
                     <div>
-                        <h2>Date range</h2>
-                        <p>Choose which daily meter readings to view.</p>
+                        <h2>{t("Date range")}</h2>
+                        <p>{t("Choose which daily meter readings to view.")}</p>
                     </div>
                 </div>
                 <div className="meter-date-filter__fields">
@@ -215,20 +217,20 @@ function MeterData() {
                     xKey="label"
                     series={[
                         { dataKey: "current", name: "Current period", color: "var(--chart-1)" },
-                        { dataKey: "previous", name: "Previous period", color: "var(--chart-2)" },
+                        { dataKey: "previous", name: t("Previous period"), color: "var(--chart-2)" },
                     ]}
                     height={320}
                     unit="kWh"
                 />
             </ChartCard>
 
-            <section className="meter-readings-panel" aria-label="Meter readings table">
+            <section className="meter-readings-panel" aria-label={t("Meter readings table")}>
                 <div className="meter-readings-panel__header">
                     <div className="meter-readings-panel__title">
                         <span className="meter-readings-panel__icon"><Activity size={18} /></span>
                         <div>
-                            <h2>Daily readings</h2>
-                            <p>{readingsLoading ? "Loading readings…" : `${totalItems} readings from ${formatDate(startDate)} to ${formatDate(endDate)}`}</p>
+                            <h2>{t("Daily readings")}</h2>
+                            <p>{readingsLoading ? t("Loading readings…") : t("{count} readings from {start} to {end}", { count: totalItems, start: formatDate(startDate, locale), end: formatDate(endDate, locale) })}</p>
                         </div>
                     </div>
                     <span className="meter-readings-panel__meter"><Gauge size={15} /> {readings[0]?.meterNumber ?? "—"}</span>

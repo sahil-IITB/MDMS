@@ -3,7 +3,9 @@ export type NotificationType =
     | "payment-due"
     | "payment-received"
     | "high-consumption"
-    | "maintenance";
+    | "maintenance"
+    | "Payment"
+    | "Reading";
 
 export interface EndUserNotification {
     id: string;

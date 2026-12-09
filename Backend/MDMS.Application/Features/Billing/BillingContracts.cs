@@ -8,8 +8,8 @@ public sealed record MonthlyBillGenerationResult(
     int SkippedExistingCount);
 
 public sealed record BillPaymentRequest(
-    [property: Required]
-    [property: StringLength(40)]
+    [Required]
+    [StringLength(40)]
     string Method);
 
 public sealed record BillPaymentDto(

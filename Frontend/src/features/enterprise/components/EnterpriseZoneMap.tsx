@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useEffect, useRef } from "react";
 import { divIcon, latLngBounds, map, marker, tileLayer } from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -29,6 +30,7 @@ function createZonePopup(zone: ZoneMapPoint) {
 }
 
 export default function EnterpriseZoneMap() {
+    const { t } = useAppLanguage();
     const host = useRef<HTMLDivElement>(null);
     const { data, loading, error } = useAsync(getZoneMap, []);
 
@@ -64,7 +66,7 @@ export default function EnterpriseZoneMap() {
             height={340} loading={loading} error={error}
             isEmpty={!data?.some((zone) => zone.latitude != null && zone.longitude != null)}
             emptyMessage="Add latitude and longitude in Zone management to display markers.">
-            <div ref={host} className="enterprise-zone-map" role="region" aria-label="Interactive zone map" />
+            <div ref={host} className="enterprise-zone-map" role="region" aria-label={t("Interactive zone map")} />
         </ChartCard>
     );
 }

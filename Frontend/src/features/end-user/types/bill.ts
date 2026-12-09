@@ -21,6 +21,7 @@ export interface Payment {
     id: string;
     billId: string;
     billMonthLabel: string;
+    billingMonth?: string;
     paymentDate: string;
     amount: number;
     method: string;

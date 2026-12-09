@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState, type FormEvent } from "react";
 import { Activity, CheckCircle2, Download, Gauge } from "lucide-react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -44,6 +45,7 @@ export function ZoneReports() {
 }
 
 function MeterConsumptionReport({ meters, notify }: { meters: ZoneMeter[]; notify: () => void }) {
+    const { t } = useAppLanguage();
     const [start, setStart] = useState("");
     const [end, setEnd] = useState("");
     const [meterIds, setMeterIds] = useState<string[]>([]);
@@ -76,7 +78,7 @@ function MeterConsumptionReport({ meters, notify }: { meters: ZoneMeter[]; notif
 
     return <Panel title="Meter consumption report" subtitle="Export readings aggregated by meter and local date range">
         <form className="za-report-controls" onSubmit={(event) => void exportReport(event)}>
-            <label className="za-field"><span>From</span><input type="date" required value={start} onChange={(event) => setStart(event.target.value)} /></label>
+            <label className="za-field"><span>{t("From")}</span><input type="date" required value={start} onChange={(event) => setStart(event.target.value)} /></label>
             <label className="za-field"><span>Through</span><input type="date" required min={start || undefined} value={end} onChange={(event) => setEnd(event.target.value)} /></label>
             <label className="za-field"><span>Meters (leave empty for all)</span><select multiple value={meterIds}
                 onChange={(event) => setMeterIds(Array.from(event.target.selectedOptions, (option) => option.value))}>

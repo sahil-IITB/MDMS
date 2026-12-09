@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../layout/LanguageContext";
 import type { ReactNode } from "react";
 import "./PageHeader.css";
 
@@ -31,13 +32,14 @@ interface PageHeaderProps{
 }
 
 function PageHeader({title, description, actions}: PageHeaderProps){
+    const { t } = useAppLanguage();
     return (
         <div className="page-header">
             <div className="page-header__content">
-                <h1 className="page-header__title">{title}</h1>
+                <h1 className="page-header__title">{t(title)}</h1>
 
                 {description && (
-                    <p className="page-header__description">{description}</p>
+                    <p className="page-header__description">{t(description)}</p>
                 )}
             </div>
 

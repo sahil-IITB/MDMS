@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { isAxiosError } from "axios";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -30,6 +31,7 @@ function meterError(error: unknown) {
 function MeterForm({ meter, onSave, onCancel }: {
     meter?: ZoneMeter; onSave: (input: ZoneMeterInput) => Promise<void>; onCancel: () => void;
 }) {
+    const { t } = useAppLanguage();
     const [meterNumber, setMeterNumber] = useState(meter?.meterNumber ?? "");
     const [email, setEmail] = useState(meter?.email ?? "");
     const [address, setAddress] = useState(meter?.address ?? "");
@@ -60,13 +62,13 @@ function MeterForm({ meter, onSave, onCancel }: {
     };
     return <form className="za-form" onSubmit={submit}>
         <FormField label="Meter number" name="meter-number" value={meterNumber} onChange={setMeterNumber} placeholder="e.g. MNG-20430" required />
-        <label className="za-field"><span>Customer</span><select value={email} onChange={(event) => setEmail(event.target.value)} required>
+        <label className="za-field"><span>{t("Customer")}</span><select value={email} onChange={(event) => setEmail(event.target.value)} required>
             <option value="">Select customer</option>
             {owners.map((owner) => <option key={owner.id} value={owner.email}>{owner.name} ({owner.email})</option>)}
         </select></label>
         {error && <p role="alert">{error}</p>}
         <FormField label="Service address" name="meter-address" value={address} onChange={setAddress} placeholder="Street, area, city" required />
-        <label className="za-field"><span>Meter type</span><select value={meterType} onChange={(event) => setMeterType(event.target.value as ZoneMeter["meterType"])}><option>Smart meter</option><option>Prepaid meter</option></select></label>
+        <label className="za-field"><span>{t("Meter type")}</span><select value={meterType} onChange={(event) => setMeterType(event.target.value as ZoneMeter["meterType"])}><option>{t("Smart meter")}</option><option>{t("Prepaid meter")}</option></select></label>
         <label className="za-field"><span>Tariff plan</span><select value={tariffPlan} onChange={(event) => setTariffPlan(event.target.value)} required>
             <option value="">Select tariff plan</option>
             {meter?.tariffPlan && !tariffPlans.some((plan) => plan.name === meter.tariffPlan) && <option>{meter.tariffPlan}</option>}
@@ -78,6 +80,7 @@ function MeterForm({ meter, onSave, onCancel }: {
 }
 
 export function ZoneMeters() {
+    const { t } = useAppLanguage();
     const navigate = useNavigate();
     const table = useZoneTable<ZoneMeter>("meters", "meterNumber");
     const { data, loading, error } = table;
@@ -163,7 +166,7 @@ export function ZoneMeters() {
         {container}
         <PageHeader title="Meter management" description={`${zoneName} · Review connectivity, readings, and customer assignments`} actions={<><Button variant="outline" disabled={exporting || loading} onClick={() => void exportMeters()}>
             <ArrowDownToLine size={16} /> {exporting ? "Exporting…" : "Export"}
-        </Button><Button variant="outline" disabled={loading || customersLoading || plansLoading || !!(error || customersError || plansError)} onClick={() => setImportOpen(true)}>Import CSV</Button><Button onClick={() => setForm({})}><Plus size={17} /> Add meter</Button></>} />
+        </Button><Button variant="outline" disabled={loading || customersLoading || plansLoading || !!(error || customersError || plansError)} onClick={() => setImportOpen(true)}>Import CSV</Button><Button onClick={() => setForm({})}><Plus size={17} /> {t("Add meter")}</Button></>} />
         <div className="za-summary-strip"><span><strong>{filteredTotal.toLocaleString("en-IN")}</strong> meters shown</span><span><i className="za-dot za-dot--green" />{data?.counts.Active ?? 0} active</span><span><i className="za-dot za-dot--amber" />{data?.counts.Offline ?? 0} offline</span><span><i className="za-dot za-dot--slate" />{data?.counts.Maintenance ?? 0} in maintenance</span></div>
         <Panel title="Meter inventory" subtitle="Search and filter meters assigned to your zone">
             {selected.length > 0 && <Button variant="outline" onClick={() => confirmStatus(selected, false)}>Deactivate selected ({selected.length})</Button>}

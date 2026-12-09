@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import { useState } from "react";
 import Button from "../../../shared/components/Button/Button";
 import Loader from "../../../shared/components/Loader/Loader";
@@ -80,6 +81,7 @@ function validate(settings: EnterpriseSettings): Record<string, string> {
 }
 
 function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
+    const { t } = useAppLanguage();
     const [form, setForm] = useState<EnterpriseSettings>(initial);
     const [savedSettings, setSavedSettings] = useState(initial);
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -320,7 +322,7 @@ function SettingsForm({ initial }: { initial: EnterpriseSettings }) {
             ) : null}
             <div className="ent-modal-actions">
                 <button className="ent-btn" type="button" onClick={reset}>
-                    Reset
+                    {t("Reset")}
                 </button>
                 <button
                     className="ent-btn ent-btn--primary"

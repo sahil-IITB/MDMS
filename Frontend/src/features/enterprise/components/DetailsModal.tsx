@@ -1,3 +1,4 @@
+import { useAppLanguage } from "../../../shared/layout/LanguageContext";
 import type { ReactNode } from "react";
 import Button from "../../../shared/components/Button/Button";
 import Modal from "../../../shared/components/Modal/Modal";
@@ -14,12 +15,13 @@ interface DetailsModalProps {
 }
 
 export function DetailsModal({ title, items, onClose }: DetailsModalProps) {
+    const { t } = useAppLanguage();
     return (
         <Modal isOpen onClose={onClose} title={title}>
             <dl className="ent-details">
                 {items.map((item) => (
                     <div key={item.label} style={{ display: "contents" }}>
-                        <dt>{item.label}</dt>
+                        <dt>{t(item.label)}</dt>
                         <dd>{item.value}</dd>
                     </div>
                 ))}

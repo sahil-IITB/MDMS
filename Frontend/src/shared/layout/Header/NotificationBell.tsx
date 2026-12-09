@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bell } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, type LinkProps } from "react-router-dom";
 import {
     getEndUserNotifications,
     markAllNotificationsRead,
@@ -8,9 +8,15 @@ import {
     notificationsChangedEvent,
 } from "../../../features/end-user/services/notificationService";
 import backendApi, { getBackendCsrfToken } from "../../../services/backendApi";
+import { useAppLanguage } from "../LanguageContext";
 import type { EndUserNotification } from "../../../features/end-user/types/notification";
 
-type BellNotification = Pick<EndUserNotification, "id" | "title" | "message" | "isRead">;
+const closeNotificationPanel: LinkProps["onClick"] = (event) => {
+    const details = event.currentTarget.closest("details");
+    if (details) details.open = false;
+};
+
+type BellNotification = Pick<EndUserNotification, "id" | "title" | "message" | "isRead"> & { source?: "alert" | "audit" };
 
 async function getNotifications(consumer: boolean): Promise<{ latest: BellNotification[]; unread: number }> {
     if (!consumer) {
@@ -23,6 +29,7 @@ async function getNotifications(consumer: boolean): Promise<{ latest: BellNotifi
 }
 
 export default function NotificationBell({ role }: { role: string }) {
+    const { t } = useAppLanguage();
     const consumer = role === "Consumer";
     const alertPath = consumer ? "/user/alerts" : role === "Zone Admin" ? "/zone/alerts" : "/enterprise/alerts";
     const { pathname } = useLocation();
@@ -36,7 +43,11 @@ export default function NotificationBell({ role }: { role: string }) {
 
     useEffect(() => {
         window.addEventListener(notificationsChangedEvent, refresh);
-        return () => window.removeEventListener(notificationsChangedEvent, refresh);
+        window.addEventListener("focus", refresh);
+        return () => {
+            window.removeEventListener(notificationsChangedEvent, refresh);
+            window.removeEventListener("focus", refresh);
+        };
     }, [refresh]);
 
     useEffect(() => {
@@ -78,33 +89,34 @@ export default function NotificationBell({ role }: { role: string }) {
         <details className="header__notifications" onToggle={(event) => {
             if (event.currentTarget.open) refresh();
         }}>
-            <summary aria-label={unread === undefined ? "Notifications" : `Notifications, ${unread} unread`}>
+            <summary aria-label={unread === undefined ? t("Notifications") : t("Notifications, {count} unread", { count: unread })}>
                 <Bell size={20} />
                 {!!unread && <span aria-hidden="true">{unread}</span>}
             </summary>
             <div className="header__user-menu header__notifications-panel">
-                <strong>Notifications</strong>
-                {loadError && <p role="alert">Could not load notifications.</p>}
-                {saveError && <p role="alert">Could not update notifications. Try again.</p>}
-                {!loadError && unread === undefined && <p>Loading…</p>}
-                {!loadError && unread !== undefined && !notifications.length && <p>No notifications yet.</p>}
+                <strong>{t("Notifications")}</strong>
+                {loadError && <p role="alert">{t("Could not load notifications.")}</p>}
+                {saveError && <p role="alert">{t("Could not update notifications. Try again.")}</p>}
+                {!loadError && unread === undefined && <p>{t("Loading…")}</p>}
+                {!loadError && unread !== undefined && !notifications.length && <p>{t("No notifications yet.")}</p>}
                 {!!unread && <button type="button" disabled={saving} onClick={() => void markRead()}>
-                    Mark all as read
+                    {t("Mark all as read")}
                 </button>}
                 <ul>
                     {notifications.map((notification) => (
                         <li key={notification.id}>
-                            <strong>{notification.title}</strong>
-                            <p>{notification.message}</p>
+                            <Link to={notification.source === "audit" ? "/enterprise/audit-logs" : alertPath}
+                                onClick={closeNotificationPanel}>{t(notification.title)}</Link>
+                            <p>{t(notification.message)}</p>
                             {!notification.isRead && <button type="button" disabled={saving}
-                                onClick={() => void markRead(notification.id)}>Mark as read</button>}
+                                onClick={() => void markRead(notification.id)}>{t("Mark as read")}</button>}
                         </li>
                     ))}
                 </ul>
-                <Link to={alertPath} onClick={(event) => {
-                    const details = event.currentTarget.closest("details");
-                    if (details) details.open = false;
-                }}>{consumer ? "View all notifications" : "View alerts"}</Link>
+                <Link to={alertPath} onClick={closeNotificationPanel}>{t(consumer ? "View all notifications" : "View alerts")}</Link>
+                {role === "Enterprise Admin" && (
+                    <Link to="/enterprise/audit-logs" onClick={closeNotificationPanel}>{t("View audit logs")}</Link>
+                )}
             </div>
         </details>
     );
