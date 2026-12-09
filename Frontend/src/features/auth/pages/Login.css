@@ -1,47 +1,118 @@
 /* Light Theme */
 .login-page--light {
-    --background: #efe9e3;
-    --surface: #f9f8f6;
-    --text-primary: #302a24;
-    --text-secondary: #75695d;
-    --border: #d9cfc7;
-    --primary: #80684f;
+    --background: #e3f2c1;
+    --surface: #f6ffde;
+    --text-primary: #233324;
+    --text-secondary: #4c6148;
+    --text-muted: var(--text-secondary);
+    --border: #c9dbb2;
+    --primary: #365437;
+    --accent: #aac8a7;
+    --accent-hover: #96b894;
+    --accent-border: #758b6d;
+    --accent-bg: var(--background);
+    --login-glow: var(--surface);
+    --login-counter-glow: var(--accent);
+    --login-grid: #36543718;
+    --login-dial: #36543738;
+    --login-dial-tick: #36543760;
+}
+
+.login-page--light .login-brand__logo,
+.login-page--light .btn-primary {
+    background-color: var(--accent);
+    color: var(--text-primary);
+}
+
+.login-page--light .btn-primary:hover {
+    background-color: var(--accent-hover);
+}
+
+.login-page--light .form-field__input::placeholder {
+    color: var(--text-secondary);
+}
+
+.login-page--light .form-field__input:focus:not(.form-field__input--error) {
+    border-color: var(--primary);
 }
 
 /* Dark Theme */
 .login-page--dark {
-    --background: #080808;
-    --surface: #141414;
-    --text-primary: #f5f5f5;
-    --text-secondary: #a3a3a3;
-    --border: #333333;
-    --primary: #facc15;
-    --accent: #facc15;
-    --accent-hover: #eab308;
+    --background: #1d356d;
+    --surface: #52366f;
+    --text-primary: #ffffff;
+    --text-secondary: #e9d9ed;
+    --text-muted: var(--text-secondary);
+    --border: #86396e;
+    --primary: #ffd1e3;
+    --accent: #c23e73;
+    --accent-hover: #9e3361;
+    --accent-border: #bd9cbd;
+    --accent-bg: #c23e7340;
+    --login-glow: var(--surface);
+    --login-counter-glow: var(--border);
+    --login-grid: #f0c1de19;
+    --login-dial: #f0a3c93d;
+    --login-dial-tick: #f0a3c976;
 }
 
 .login-page--dark .login-brand__logo {
-    color: #171300;
+    background-color: var(--accent);
 }
 
-.login-page--dark .btn-primary {
-    color: #171300;
+.login-page--dark .form-field__input::placeholder {
+    color: var(--text-secondary);
+}
+
+.login-page--dark .form-field__input:focus:not(.form-field__input--error) {
+    border-color: var(--primary);
 }
 
 .login-page {
-    min-height: 100vh;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px;
 
-    background: var(--background, #f3f6fb);
+    background:
+        radial-gradient(ellipse at 18% 18%, var(--login-glow), transparent 55%),
+        radial-gradient(ellipse at 88% 86%, var(--login-counter-glow), transparent 52%),
+        var(--background);
     color: var(--text-primary, #172033);
 }
 
-/* Login Theme Toggle */
-.login-page {
-    position: relative;
+.login-page::before,
+.login-page::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.login-page::before {
+    inset: 0;
+    background-image:
+        linear-gradient(var(--login-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--login-grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(115deg, #000, transparent 47%, transparent 56%, #000);
+}
+
+.login-page::after {
+    /* Meter dial marks stay outside the central form. */
+    width: clamp(320px, 48vw, 820px);
+    aspect-ratio: 1;
+    left: clamp(-360px, -18vw, -100px);
+    bottom: clamp(-350px, -17vw, -150px);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle closest-side, transparent 74%, var(--login-dial) 74% 74.5%, transparent 74.5%),
+        repeating-conic-gradient(from 1deg, var(--login-dial-tick) 0deg 0.5deg, transparent 0.5deg 6deg);
+    mask-image: radial-gradient(circle closest-side, transparent 74%, #000 74% 74.5%, transparent 74.5% 87%, #000 87% 91%, transparent 91%);
 }
 
 .login-theme-toggle {
@@ -251,7 +322,11 @@
 /* Responsive */
 @media (max-width: 480px) {
     .login-page {
-        padding: 16px;
+        padding: 68px 16px 24px;
+    }
+
+    .login-page::after {
+        opacity: 0.6;
     }
 
     .login-card {
