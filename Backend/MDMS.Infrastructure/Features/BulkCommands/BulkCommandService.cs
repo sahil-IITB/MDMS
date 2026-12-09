@@ -3,13 +3,14 @@ using MDMS.Domain.Entities;
 using MDMS.Domain.Enums;
 using MDMS.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace MDMS.Infrastructure.Features.BulkCommands;
 
 public sealed class BulkCommandService(
     ApplicationDbContext db, IMeterCommandPublisher publisher,
-    TimeProvider clock, ILogger<BulkCommandService> logger)
+    TimeProvider clock, ILogger<BulkCommandService> logger, IConfiguration configuration)
 {
     public IQueryable<Meter> EligibleMeters(Guid userId, bool enterprise) =>
         ScopedMeters(userId, enterprise).Where(meter => meter.IsActive &&
@@ -41,7 +42,7 @@ public sealed class BulkCommandService(
             nameof(BulkMeterCommandType.RequestLatestReading) => BulkMeterCommandType.RequestLatestReading,
             _ => (BulkMeterCommandType?)null
         };
-        if (type is null || input.MeterIds is not { Length: >= 2 and <= 100 }
+        if (type is null || input.MeterIds is not { Length: >= 1 and <= 100 }
             || input.MeterIds.Distinct().Count() != input.MeterIds.Length) return null;
 
         var allowed = await EligibleMeters(userId, enterprise).CountAsync(
@@ -56,8 +57,18 @@ public sealed class BulkCommandService(
             CreatedAt = clock.GetUtcNow(),
             Commands = input.MeterIds.Select(id => new MeterCommand { Id = Guid.NewGuid(), MeterId = id }).ToList()
         };
+        var useBroker = !string.IsNullOrWhiteSpace(configuration["RabbitMq:Uri"]);
+        if (!useBroker)
+        {
+            // These commands use the same simulation and stored readings as the worker.
+            await MeterCommandExecution.CompleteAsync(db, request.Commands, request.Type, clock.GetUtcNow(),
+                failure: null, cancellationToken);
+        }
+
         db.BulkCommandRequests.Add(request);
         await db.SaveChangesAsync(cancellationToken);
+
+        if (!useBroker) return request.Id;
 
         // Finish dispatching a committed request even if the browser disconnects.
         using var dispatchTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));

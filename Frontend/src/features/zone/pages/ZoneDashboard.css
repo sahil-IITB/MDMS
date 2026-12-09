@@ -1,6 +1,5 @@
 @import "../components/ZoneShared.css";
 
-.za-meter-consumption {
-    max-height: 300px;
-    overflow-y: auto;
+.za-meter-consumption .pagination {
+    margin-top: 4px;
 }

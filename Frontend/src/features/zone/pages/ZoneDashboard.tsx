@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Bell, ChevronRight, Download, Gauge, MapPin, RefreshCw, Users, Wifi } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import Pagination from "../../../shared/components/Pagination/Pagination";
 import PageHeader from "../../../shared/components/PageHeader/PageHeader";
 import Button from "../../../shared/components/Button/Button";
 import StatusBadge from "../../../shared/components/StatusBadge/StatusBadge";
@@ -20,10 +21,15 @@ export function ZoneDashboard() {
     const { data: statsRecords } = useZoneData<ZoneDashboardStats>("zoneDashboardStats");
     const { data: alerts } = useZoneData<ZoneAlert>("zoneAlerts");
     const [range, setRange] = useState<TimeRange>("Year");
+    const [meterPage, setMeterPage] = useState(1);
     const { data, loading: consumptionLoading, error: consumptionError } =
         useZoneData<ZoneMeterConsumption>(`zoneMeterConsumption/${range}`);
     const consumption = data.filter((meter) => meter.readings > 0)
         .sort((first, second) => second.consumptionKwh - first.consumptionKwh);
+    const metersPerPage = 8;
+    const meterPages = Math.ceil(consumption.length / metersPerPage);
+    const pageStart = (meterPage - 1) * metersPerPage;
+    const visibleMeters = consumption.slice(pageStart, pageStart + metersPerPage);
     const profile = profiles[0];
     const stats = statsRecords[0];
     const openAlerts = alerts.filter((alert) => alert.status === "Open").length;
@@ -45,18 +51,19 @@ export function ZoneDashboard() {
                 <ChartCard title="Zone energy consumption" subtitle="Consumption by meter (kWh)" height={300}
                     loading={consumptionLoading} error={consumptionError && "Could not load meter consumption."}
                     isEmpty={consumption.length === 0} emptyMessage="No consumption data for this period."
-                    range={{ value: range, onChange: setRange, options: ["Day", "Week", "Month", "Year"] }}>
+                    range={{ value: range, onChange: (value) => { setRange(value); setMeterPage(1); }, options: ["Day", "Week", "Month", "Year"] }}>
                     <div className="za-meter-consumption">
-                        <ResponsiveContainer width="100%" height={Math.max(110, consumption.length * 30 + 32)}>
-                            <BarChart data={consumption} layout="vertical" margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
+                        <ResponsiveContainer width="100%" height={240}>
+                            <BarChart data={visibleMeters} layout="vertical" margin={{ top: 8, right: 16, bottom: 0, left: 4 }}>
                                 <CartesianGrid strokeDasharray="4 4" horizontal={false} stroke="var(--chart-grid)" />
-                                <XAxis type="number" tick={{ fill: "var(--chart-axis)", fontSize: 12 }} />
+                                <XAxis type="number" domain={[0, consumption[0]?.consumptionKwh ?? 0]} tick={{ fill: "var(--chart-axis)", fontSize: 12 }} />
                                 <YAxis type="category" dataKey="meterNumber" width={120} interval={0}
                                     tick={{ fill: "var(--chart-axis)", fontSize: 12 }} />
                                 <Tooltip {...tooltipProps()} />
-                                <Bar dataKey="consumptionKwh" name="Consumption (kWh)" fill="var(--chart-1)" radius={[0, 4, 4, 0]} />
+                                <Bar dataKey="consumptionKwh" name="Consumption (kWh)" maxBarSize={20} fill="var(--chart-1)" radius={[0, 4, 4, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
+                        <Pagination currentPage={meterPage} totalPages={meterPages} onPageChange={setMeterPage} />
                     </div>
                 </ChartCard>
                 <ChartCard title="Meter connectivity" subtitle="Current fleet status" height={300}>

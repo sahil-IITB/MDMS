@@ -36,7 +36,7 @@ public sealed class BulkCommandsController(BulkCommandService service) : Control
     {
         var id = await service.CreateAsync(UserId, Enterprise, input, cancellationToken);
         return id is Guid requestId ? AcceptedAtAction(nameof(Get), new { requestId }, new { id = requestId })
-            : BadRequest(new ProblemDetails { Detail = "Select 2–100 distinct, active meters in your permitted zones and a supported command." });
+            : BadRequest(new ProblemDetails { Detail = "Select 1–100 distinct, active meters in your permitted zones and a supported command." });
     }
 
     [HttpGet]
