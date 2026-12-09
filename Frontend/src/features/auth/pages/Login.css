@@ -11,11 +11,8 @@
     --accent-hover: #96b894;
     --accent-border: #758b6d;
     --accent-bg: var(--background);
-    --login-glow: var(--surface);
-    --login-counter-glow: var(--accent);
-    --login-grid: #36543718;
-    --login-dial: #36543738;
-    --login-dial-tick: #36543760;
+    --background-start: #f6ffde;
+    --background-end: #aac8a7;
 }
 
 .login-page--light .login-brand__logo,
@@ -49,11 +46,8 @@
     --accent-hover: #9e3361;
     --accent-border: #bd9cbd;
     --accent-bg: #c23e7340;
-    --login-glow: var(--surface);
-    --login-counter-glow: var(--border);
-    --login-grid: #f0c1de19;
-    --login-dial: #f0a3c93d;
-    --login-dial-tick: #f0a3c976;
+    --background-start: #1d356d;
+    --background-end: #86396e;
 }
 
 .login-page--dark .login-brand__logo {
@@ -70,49 +64,14 @@
 
 .login-page {
     position: relative;
-    isolation: isolate;
-    overflow: clip;
     min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px;
 
-    background:
-        radial-gradient(ellipse at 18% 18%, var(--login-glow), transparent 55%),
-        radial-gradient(ellipse at 88% 86%, var(--login-counter-glow), transparent 52%),
-        var(--background);
+    background: linear-gradient(135deg, var(--background-start), var(--background-end));
     color: var(--text-primary, #172033);
-}
-
-.login-page::before,
-.login-page::after {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    pointer-events: none;
-}
-
-.login-page::before {
-    inset: 0;
-    background-image:
-        linear-gradient(var(--login-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--login-grid) 1px, transparent 1px);
-    background-size: 48px 48px;
-    mask-image: linear-gradient(115deg, #000, transparent 47%, transparent 56%, #000);
-}
-
-.login-page::after {
-    /* Meter dial marks stay outside the central form. */
-    width: clamp(320px, 48vw, 820px);
-    aspect-ratio: 1;
-    left: clamp(-360px, -18vw, -100px);
-    bottom: clamp(-350px, -17vw, -150px);
-    border-radius: 50%;
-    background:
-        radial-gradient(circle closest-side, transparent 74%, var(--login-dial) 74% 74.5%, transparent 74.5%),
-        repeating-conic-gradient(from 1deg, var(--login-dial-tick) 0deg 0.5deg, transparent 0.5deg 6deg);
-    mask-image: radial-gradient(circle closest-side, transparent 74%, #000 74% 74.5%, transparent 74.5% 87%, #000 87% 91%, transparent 91%);
 }
 
 .login-theme-toggle {
@@ -323,10 +282,6 @@
 @media (max-width: 480px) {
     .login-page {
         padding: 68px 16px 24px;
-    }
-
-    .login-page::after {
-        opacity: 0.6;
     }
 
     .login-card {
