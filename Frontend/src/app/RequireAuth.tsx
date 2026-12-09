@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import Loader from "../shared/components/Loader/Loader";
 import {
     getCurrentUser,
     isUnauthenticatedError,
@@ -7,6 +8,11 @@ import {
 } from "../features/auth/services/authService";
 
 type AuthStatus = "checking" | "authenticated" | "unauthenticated" | "error";
+
+export interface AuthOutletContext {
+    user: AuthUser;
+    checking: boolean;
+}
 
 export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }) {
     const location = useLocation();
@@ -37,8 +43,17 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
         };
     }, [location.pathname]);
 
-    if (status === "checking" || checkedPath !== location.pathname) {
-        return null;
+    const checking = status === "checking" || checkedPath !== location.pathname;
+    const roles = currentUser?.roles.map((role) => role.trim()) ?? [];
+    const hasAccess = roles.some((role) => allowedRoles.includes(role));
+
+    if (checking) {
+        if (currentUser && hasAccess) {
+            const context: AuthOutletContext = { user: currentUser, checking: true };
+            return <Outlet context={context} />;
+        }
+
+        return <main className="app-layout__initial-loading"><Loader size="lg" /></main>;
     }
 
     if (status === "unauthenticated") {
@@ -58,11 +73,7 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
         );
     }
 
-    if (
-        status === "authenticated" &&
-        !currentUser?.roles.some((role) => allowedRoles.includes(role.trim()))
-    ) {
-        const roles = currentUser?.roles.map((role) => role.trim()) ?? [];
+    if (!currentUser || !hasAccess) {
         const dashboard = roles.includes("Enterprise Admin") ? "/enterprise/dashboard"
             : roles.includes("Zone Admin") ? "/zone/dashboard"
             : roles.includes("End-user") ? "/dashboard"
@@ -77,5 +88,6 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
         );
     }
 
-    return <Outlet context={currentUser} />;
+    const context: AuthOutletContext = { user: currentUser, checking: false };
+    return <Outlet context={context} />;
 }
