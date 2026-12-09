@@ -15,7 +15,7 @@
 }
 
 :root[data-theme="dark"] {
-    --chart-1: #f5a6c4;
+    --chart-1: var(--accent);
     --chart-2: #38bdf8;
     --chart-3: #4ade80;
     --chart-4: #fb923c;

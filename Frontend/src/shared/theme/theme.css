@@ -30,21 +30,21 @@
 
 :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #1d356d;
-    --surface: #52366f;
-    --surface-raised: #5d4179;
-    --page-gradient: linear-gradient(135deg, #1d356d, #86396e);
+    --bg: #0b132b;
+    --surface: #1c2541;
+    --surface-raised: #26344f;
+    --page-gradient: linear-gradient(135deg, #0b132b, #3a506b);
 
     --text: #ffffff;
-    --text-muted: #e9d9ed;
-    --border: #89609b;
+    --text-muted: #bdcddd;
+    --border: #3a506b;
 
-    --accent: #c23e73;
-    --accent-hover: #9e3361;
-    --accent-contrast: #ffffff;
-    --accent-text: #ffd1e3;
-    --accent-bg: #743669;
-    --accent-border: #bd9cbd;
+    --accent: #5bc0be;
+    --accent-hover: #79d0ce;
+    --accent-contrast: #0b132b;
+    --accent-text: #8edbd9;
+    --accent-bg: #243f55;
+    --accent-border: #7795ac;
 
     --danger: #fca5a5;
     --success: #86efac;
