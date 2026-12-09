@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
-import Loader from "../shared/components/Loader/Loader";
 import {
     getCurrentUser,
     isUnauthenticatedError,
@@ -53,7 +52,7 @@ export default function RequireAuth({ allowedRoles }: { allowedRoles: string[] }
             return <Outlet context={context} />;
         }
 
-        return <main className="app-layout__initial-loading"><Loader size="lg" /></main>;
+        return null;
     }
 
     if (status === "unauthenticated") {
