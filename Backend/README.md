@@ -54,6 +54,15 @@ The data seed is repeatable. Re-running it rotates passwords for the determinist
 
 For dotenv-based local development, put `DATABASE_URL` and any Resend settings in the Git-ignored `Backend/.env`. Run `npm run backend` from `Backend/` with Node.js 22 or later to load that file and start the HTTPS API.
 
+To use a locally running RabbitMQ broker for bulk meter commands, set `RabbitMq__Uri` in `Backend/.env` to the broker's AMQP connection URI on port 5672. Run `npm run worker` from `Backend/` in a second terminal. Both processes load the same database and broker settings. The queue appears as `mdms.meter-commands.worker` in RabbitMQ Management.
+
+### Hosted bulk meter commands on Render
+
+1. Provision a RabbitMQ broker reachable by Render that supports durable quorum queues. Keep its connection URI in Render's secret environment settings.
+2. Deploy a Docker background worker from the same revision as the API. Set the Docker build context to `Backend` and select `Backend/MDMS.Worker/Dockerfile` when paths are relative to the repository root. Give the worker the same PostgreSQL connection setting as the API and set `RabbitMq__Uri` to the hosted broker URI.
+3. In RabbitMQ Management, check that `mdms.meter-commands.worker` has a consumer. Then add the same `RabbitMq__Uri` to the API and redeploy it.
+4. Submit a bulk command from the hosted frontend. Verify publish and acknowledgement activity in RabbitMQ and the per-meter result in MDMS.
+
 When running `dotnet run` directly, configure `ConnectionStrings:DefaultConnection` in User Secrets or supply `ConnectionStrings__DefaultConnection` or `DATABASE_URL` in the process environment. For deployments, use the hosting platform's environment variables and secrets. Set `Cors__AllowedOrigins__0` to override the first allowed frontend origin.
 
 The production defaults currently allow the Vercel frontend at `https://mdms-tawny.vercel.app` and send reset links to its `/reset-password` route. Update `MDMS.API/appsettings.Production.json` if the frontend domain changes; deployment environment variables can override these values.
